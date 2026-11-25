@@ -1008,6 +1008,36 @@ export function generateOpenApiSpec(options?: { includeAdmin?: boolean }) {
         },
       },
     },
+    '/governance/overview': {
+      get: {
+        tags: ['Product Governance'],
+        summary: 'Retrieve Document 20 governance principles, release channels, 10 acceptance gates, architecture stages/triggers, debt register, compatibility rules, and 12 final rules',
+        responses: { '200': { description: 'Document 20 product governance & evolution strategy overview' } },
+      },
+    },
+    '/governance/status': {
+      get: {
+        tags: ['Product Governance'],
+        summary: 'Evaluate live 10 release acceptance gates, measured architecture evolution triggers, and aggregate database success metrics',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Live product governance & release readiness report' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+        },
+      },
+    },
+    '/governance/evaluate-feature': {
+      post: {
+        tags: ['Product Governance'],
+        summary: 'Score a proposed feature against the 9 evaluation questions and 6 mandatory rejection criteria',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Feature proposal evaluation scorecard' },
+          '401': { $ref: '#/components/responses/Unauthorized' },
+          '422': { description: 'Validation error' },
+        },
+      },
+    },
   };
 
   if (includeAdmin) {
@@ -1029,6 +1059,17 @@ export function generateOpenApiSpec(options?: { includeAdmin?: boolean }) {
         security: [{ bearerAuth: [] }],
         responses: {
           '200': { description: 'Audited environment preflight verification report' },
+          '403': { description: 'Forbidden for learner role' },
+        },
+      },
+    };
+    paths['/governance/release-verify'] = {
+      post: {
+        tags: ['Product Governance'],
+        summary: 'Execute audited release channel promotion check across all 10 Release Acceptance Gates (Instructor/Admin)',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': { description: 'Audited release acceptance gate verification report' },
           '403': { description: 'Forbidden for learner role' },
         },
       },

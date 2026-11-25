@@ -52,15 +52,15 @@ neural-network-engineering-academy/
 │   ├── db/                           # Drizzle ORM schema, PostgreSQL pool & user store
 │   └── backend/
 │       ├── api/v1/                   # Thin HTTP routers & OpenAPI 3.1.0 generator
-│       ├── modules/                  # Domain logic (identity, learning, simulation, execution, experiments, quality, operations, delivery, standards, environment)
+│       ├── modules/                  # Domain logic (identity, learning, simulation, execution, experiments, quality, operations, delivery, standards, environment, productGovernance)
 │       ├── assistant/                # Grounded AI tutor, RAG knowledge base & Controlled Tool Gateway
 │       ├── execution/                # Isolated Python sandbox, runtime profiles & job manager
 │       ├── storage/                  # Object storage adapter & SHA-256 artifact handling
 │       └── core/                     # Runtime config validation, redacted observability, events & envelopes
 ├── runtime-images/                   # Multi-stage Python/PyTorch execution container definitions
 ├── infrastructure/                   # Multi-env Dockerfiles, Compose files, alerts, preflight/DR/smoke scripts & runbooks
-├── docs/                             # Synchronized Architecture, API, Database, Security specs & ADR-001..ADR-019
-├── tests/                            # Modular test suites (academy, simulation, security, resilience, operations, delivery, standards, environment)
+├── docs/                             # Synchronized Architecture, API, Database, Security specs & ADR-001..ADR-020
+├── tests/                            # Modular test suites (academy, simulation, security, resilience, operations, delivery, standards, environment, governance)
 └── .github/workflows/                # CI quality gates & staging smoke CD workflows
 ```
 
@@ -121,6 +121,7 @@ All verified task targets are available via `Makefile` or `npm run`:
 | `make test-delivery` | Run milestone DAG, Core Loop, and backlog governance tests |
 | `make test-standards` | Run Document 18 boundary scanner & workflow hygiene checks |
 | `make test-environment` | Run Document 19 preflight, Milestones A–F & runbook checks |
+| `make test-governance` | Run Document 20 release gates, triggers, debt & feature gate checks |
 | `make preflight` | Execute `infrastructure/scripts/dev-preflight.mjs` host & DB check |
 | `make db-push` | Push Drizzle schema (`src/db/schema.ts`) to PostgreSQL |
 | `make smoke` | Run live post-boot HTTP smoke suite against `http://127.0.0.1:3000` |
@@ -141,6 +142,7 @@ All test suites use deterministic fixtures and clean up any temporary database o
 - `tests/delivery_backlog.test.ts` — Milestone `M0`–`M10` DAG validation, live readiness probes, and Core MVP Loop execution
 - `tests/repository_standards.test.ts` — Cross-layer dependency boundaries, workflow hygiene, and `/api/v1/standards/*` governance verification
 - `tests/environment_runbook.test.ts` — Machine prerequisites, honest Milestones A–F evaluation, CLI preflight, live `/api/v1/environment/*` diagnostics, and `EnvironmentRunbookPanel` SSR verification
+- `tests/product_governance.test.ts` — Document 20 release acceptance gates, measured evolution triggers, technical debt scoring, feature proposal gate, live `/api/v1/governance/*` RBAC, and `ProductGovernancePanel` SSR verification
 
 ---
 

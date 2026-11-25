@@ -1,4 +1,4 @@
-.PHONY: install dev start build lint test test-simulation test-security test-resilience test-operations test-delivery test-standards test-environment preflight db-push smoke dr-verify qa-gate clean
+.PHONY: install dev start build lint test test-simulation test-security test-resilience test-operations test-delivery test-standards test-environment test-governance preflight db-push smoke dr-verify qa-gate clean
 
 install:
 	npm install
@@ -38,6 +38,9 @@ test-standards:
 
 test-environment:
 	npm run test:environment
+
+test-governance:
+	npm run test:governance
 
 preflight:
 	node infrastructure/scripts/dev-preflight.mjs

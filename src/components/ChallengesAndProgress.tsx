@@ -20,6 +20,7 @@ import { OperationsReliabilityPanel } from './OperationsReliabilityPanel';
 import { DeliveryBacklogPanel } from './DeliveryBacklogPanel';
 import { EngineeringStandardsPanel } from './EngineeringStandardsPanel';
 import { EnvironmentRunbookPanel } from './EnvironmentRunbookPanel';
+import { ProductGovernancePanel } from './ProductGovernancePanel';
 import { CheckCircle2, ArrowRight, RotateCcw } from 'lucide-react';
 
 interface ChallengesSectionProps {
@@ -521,6 +522,8 @@ export const ProgressSection: React.FC<ProgressSectionProps> = ({
       <EngineeringStandardsPanel />
 
       <EnvironmentRunbookPanel />
+
+      <ProductGovernancePanel />
 
       {(progress.researchDossier?.length ?? 0) > 0 && (
         <div className="studio-card p-5 space-y-3">

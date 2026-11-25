@@ -75,7 +75,12 @@ The frontend shell (`src/App.tsx`, `src/main.tsx`, `src/stores/workspaceStore.ts
 2. **Honest Milestone A–F Evaluation (`evaluateDevEnvironmentMilestones`):** Probes live host binaries (`node`, `npm`, `python3`, `git`, `docker`, `make`), repository configuration files, PostgreSQL `SELECT current_database(), version()`, Object Storage SHA-256 round-trip, `probeHostRuntimeCapabilities()` (NumPy/PyTorch/Docker availability), and `REDIS_URL` TLS mode, explicitly flagging `CONDITIONAL` when Docker or PyTorch wheels are absent on the host container.
 3. **Executable Local Preflight & Deployment Governance (`dev-preflight.mjs`, `EnvironmentRunbookPanel.tsx`):** Provides `make preflight` CLI checks, `/api/v1/environment/*` diagnostics, the 6-case troubleshooting runbook (`TRB-01`..`TRB-06`), Staging 9-step pipeline, and 10-point Pre-Production Checklist inside `ChallengesAndProgress.tsx`.
 
-## 12. Target Future Extensions (When Workload Justifies)
+## 12. Document 20: Release Management, Product Governance & Evolution Strategy (`src/engine/productGovernance.ts`, `src/backend/modules/productGovernance.ts`)
+1. **10 Mandatory Release Acceptance Gates & Channel Promotion (`evaluateDocument20ReleaseReadiness`):** Evaluates Functional, Mathematical, API, Security, Execution Isolation, Data Integrity, Reliability, Performance, Accessibility, and Operations gates against live Cloud SQL counts, Object Storage checksums, math verification, and telemetry, blocking `Stable` channel promotion outside verified `APP_ENV=production` or whenever non-waivable gates fail.
+2. **Evidence-Based Architecture Evolution & Technical Debt Register:** Tracks the 5 Architecture Maturity Stages (`1`–`5`), 6 measurable scaling triggers (`TRG-01`..`TRG-06`), compatibility rules across `/api/v1/`, PostgreSQL schema, model/experiment manifests, and curriculum history, plus prioritized technical debt (`Impact × Likelihood × Urgency`).
+3. **Feature Evaluation Gate & Governance Console (`ProductGovernancePanel.tsx`):** Scores feature proposals against the 9 evaluation questions and 6 §9.3 rejection rules, surfaces live PostgreSQL learning/research indicators, and exposes audited release verification (`POST /api/v1/governance/release-verify`) inside `ChallengesAndProgress.tsx`.
+
+## 13. Target Future Extensions (When Workload Justifies)
 - Dedicated rootless gVisor/Firecracker worker containers built from `/runtime-images/*` with `--network=none`, `--cap-drop=ALL`, and authorized CUDA GPU worker pools.
 - External managed S3/GCS bucket backing implementing the same `ObjectStorageAdapter` contract.
 - External Redis coordinator (`REDIS_URL`) and horizontal API replicas at Stage 4 when measured load justifies distribution.

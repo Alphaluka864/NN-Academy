@@ -38,4 +38,6 @@ export const ACADEMY_QUERY_KEYS = {
   standardsOverview: () => ['academy', 'standards-overview'] as const,
   environmentRunbook: () => ['academy', 'environment-runbook'] as const,
   environmentStatus: (uid: string | null) => ['academy', 'environment-status', uid ?? 'guest'] as const,
+  governanceOverview: () => ['academy', 'governance-overview'] as const,
+  governanceStatus: (uid: string | null) => ['academy', 'governance-status', uid ?? 'guest'] as const,
 };

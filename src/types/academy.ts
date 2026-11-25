@@ -1543,3 +1543,233 @@ export interface EnvironmentPreflightReport {
   };
 }
 
+// ============================================================================
+// DOCUMENT 20: RELEASE MANAGEMENT, PRODUCT GOVERNANCE & EVOLUTION STRATEGY TYPES
+// ============================================================================
+
+export type ReleaseChannelName = 'Development' | 'Alpha' | 'Beta' | 'Stable';
+export type ReleaseGateStatus = 'PASS' | 'CONDITIONAL' | 'FAIL';
+export type GovernanceDecisionCategory =
+  | 'Product'
+  | 'Architecture'
+  | 'Security'
+  | 'Research'
+  | 'Operations';
+export type IncidentSeverityCode = 'SEV-1' | 'SEV-2' | 'SEV-3' | 'SEV-4';
+
+export interface ProductGovernancePrincipleSpec {
+  id: string;
+  title: string;
+  rule: string;
+  enforcementInAcademy: string;
+}
+
+export interface DecisionCategorySpec {
+  category: GovernanceDecisionCategory;
+  examples: string;
+  approvalRequirement: string;
+}
+
+export interface ReleaseChannelSpec {
+  channel: ReleaseChannelName;
+  purpose: string;
+  stability: string;
+  envMapping: string;
+}
+
+export interface ReleaseAcceptanceGateSpec {
+  id: string;
+  gate: string;
+  requiredEvidence: string;
+  waivableForCritical: boolean;
+}
+
+export interface IncidentSeveritySpec {
+  severity: IncidentSeverityCode;
+  description: string;
+  responsePolicy: string;
+}
+
+export interface ArchitectureMaturityStageSpec {
+  stage: number;
+  name: string;
+  goal: string;
+  capabilities: string[];
+  currentAcademyStatus: 'ACTIVE_MVP' | 'PARTIAL_NEXT' | 'FUTURE_STAGE';
+}
+
+export interface ArchitectureEvolutionTriggerSpec {
+  id: string;
+  proposedChange: string;
+  evidenceRequired: string;
+  currentTriggerMet: boolean;
+  measuredObservation: string;
+}
+
+export interface CompatibilityGovernanceRule {
+  area: 'API (/api/v1/)' | 'PostgreSQL Schema' | 'Model & Experiment Formats' | 'Curriculum History';
+  ruleSummary: string;
+  requiredArtifacts: string[];
+}
+
+export interface TechnicalDebtRegisterEntry {
+  debtId: string;
+  category:
+    | 'Architectural'
+    | 'Code'
+    | 'Security'
+    | 'Data'
+    | 'Testing'
+    | 'Operational'
+    | 'Performance'
+    | 'Documentation';
+  description: string;
+  affectedComponent: string;
+  rootCause: string;
+  impactScore: number; // 1-5
+  likelihoodScore: number; // 1-5
+  urgencyScore: number; // 1-5
+  priorityScore: number; // Impact * Likelihood * Urgency (1-125)
+  remediationProposal: string;
+  estimatedEffort: string;
+  owner: string;
+  targetMilestone: string;
+  status: 'OPEN' | 'MITIGATED_BY_GUARD' | 'TRACKED';
+}
+
+export interface ProductSuccessMetricGroup {
+  category:
+    | 'Learning Effectiveness'
+    | 'Engineering Competence'
+    | 'Platform Reliability'
+    | 'Security Metrics'
+    | 'Product Adoption';
+  indicators: string[];
+  antiVanityGuard: string;
+}
+
+export interface GovernanceReviewCadenceItem {
+  review: string;
+  frequency: string;
+  purpose: string;
+}
+
+export interface GovernanceArtifactEntry {
+  artifact: string;
+  purpose: string;
+  repoLocation: string;
+}
+
+export interface LongTermEvolutionPhaseSpec {
+  phase: 'A' | 'B' | 'C' | 'D' | 'E';
+  title: string;
+  primaryObjective: string;
+  deliverables: string[];
+}
+
+export interface Document20GovernanceOverview {
+  version: string;
+  currentSemver: string;
+  principles: ProductGovernancePrincipleSpec[];
+  decisionCategories: DecisionCategorySpec[];
+  adrRequiredSections: string[];
+  changeManagementChecklist: string[];
+  releaseChannels: ReleaseChannelSpec[];
+  releaseLifecycle12Steps: string[];
+  releaseAcceptanceGates10: ReleaseAcceptanceGateSpec[];
+  rollbackConsiderations: string[];
+  incidentSeverities: IncidentSeveritySpec[];
+  architectureMaturityStages: ArchitectureMaturityStageSpec[];
+  architectureTriggers: ArchitectureEvolutionTriggerSpec[];
+  compatibilityRules: CompatibilityGovernanceRule[];
+  technicalDebtCategories: string[];
+  technicalDebtRegister: TechnicalDebtRegisterEntry[];
+  featureEvaluationQuestions9: string[];
+  featureRejectionCriteria6: string[];
+  productSuccessMetrics: ProductSuccessMetricGroup[];
+  scientificIntegrityRules: string[];
+  securityGovernancePrinciples: string[];
+  openSourceContributionChecklist: string[];
+  resourceQuotaControls: string[];
+  reviewCadence: GovernanceReviewCadenceItem[];
+  governanceArtifacts12: GovernanceArtifactEntry[];
+  longTermEvolutionPhases: LongTermEvolutionPhaseSpec[];
+  finalGovernanceRules12: string[];
+  fiveConnectedOutcomes: string[];
+  finalPrincipleStatement: string;
+}
+
+export interface ReleaseAcceptanceGateEvaluation {
+  id: string;
+  gate: string;
+  status: ReleaseGateStatus;
+  waivableForCritical: boolean;
+  measuredEvidence: string;
+  blockerReason: string | null;
+}
+
+export interface LiveProductGovernanceReport {
+  evaluatedAt: string;
+  currentSemver: string;
+  environmentName: string;
+  activeChannel: ReleaseChannelName;
+  overallReleasePosture: 'RELEASE_READY' | 'CONDITIONAL_MVP' | 'BLOCKED';
+  gatesPassedCount: number;
+  gatesTotalCount: number;
+  acceptanceGates: ReleaseAcceptanceGateEvaluation[];
+  evolutionTriggers: ArchitectureEvolutionTriggerSpec[];
+  measuredDbMetrics: {
+    databaseConnected: boolean;
+    schemaTablesCount: number;
+    registeredUsersCount: number;
+    lessonCompletionsCount: number;
+    competencyAssessmentsCount: number;
+    executionJobsCount: number;
+    experimentRunsCount: number;
+    auditEventsCount: number;
+  };
+  technicalDebtRegister: TechnicalDebtRegisterEntry[];
+}
+
+export interface FeatureProposalEvaluationInput {
+  title: string;
+  category: GovernanceDecisionCategory;
+  priority: 'P0' | 'P1' | 'P2' | 'P3';
+  hasObservableUserProblem: boolean;
+  hasSupportingEvidence: boolean;
+  duplicatesExistingCapability: boolean;
+  complexityProportional: boolean;
+  securityControllable: boolean;
+  mathematicallyOrEmpiricallyVerifiable: boolean;
+  supportsCoreLifecycle: boolean;
+  rollbackPlanDefined: boolean;
+  estimatedMaintenanceCost: 'low' | 'medium' | 'high';
+}
+
+export interface FeatureProposalEvaluationReport {
+  title: string;
+  category: GovernanceDecisionCategory;
+  priority: 'P0' | 'P1' | 'P2' | 'P3';
+  decision: 'APPROVED_FOR_BACKLOG' | 'REDESIGN_REQUIRED' | 'REJECTED';
+  scoreOutOf9: number;
+  triggeredRejectionReasons: string[];
+  requiredReviews: string[];
+  recommendation: string;
+}
+
+export interface ReleaseApprovalVerificationReport {
+  verifiedAt: string;
+  targetChannel: ReleaseChannelName;
+  semverCandidate: string;
+  approved: boolean;
+  gatesPassedCount: number;
+  gatesTotalCount: number;
+  gates: ReleaseAcceptanceGateEvaluation[];
+  blockingReasons: string[];
+  verifiedBy: {
+    userId: number;
+    role: string;
+  };
+}
+
+

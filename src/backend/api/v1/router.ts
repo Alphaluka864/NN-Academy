@@ -206,6 +206,12 @@ import {
   evaluateLiveEnvironmentRunbook,
   runLiveEnvironmentPreflightVerification,
 } from '../../modules/environment.ts';
+import { getDocument20GovernanceOverview } from '../../../engine/productGovernance.ts';
+import {
+  evaluateFeatureProposalRequest,
+  evaluateLiveProductGovernance,
+  runAuditedReleaseGovernanceGate,
+} from '../../modules/productGovernance.ts';
 import {
   ExperimentConfigurationInput,
   ExperimentRunStatus,
@@ -3571,6 +3577,71 @@ fetch('/api/v1/openapi.json').then(r=>r.json()).then(spec=>{
         jobManager
       );
       sendEnvelope(res, req, { preflight });
+    })
+  );
+
+  // ============================================================================
+  // 26. DOCUMENT 20: RELEASE MANAGEMENT, PRODUCT GOVERNANCE & EVOLUTION STRATEGY
+  // ============================================================================
+
+  const featureEvaluationSchema = z.object({
+    title: z.string().trim().min(3).max(160),
+    category: z.enum(['Product', 'Architecture', 'Security', 'Research', 'Operations']),
+    priority: z.enum(['P0', 'P1', 'P2', 'P3']),
+    hasObservableUserProblem: z.boolean(),
+    hasSupportingEvidence: z.boolean(),
+    duplicatesExistingCapability: z.boolean(),
+    complexityProportional: z.boolean(),
+    securityControllable: z.boolean(),
+    mathematicallyOrEmpiricallyVerifiable: z.boolean(),
+    supportsCoreLifecycle: z.boolean(),
+    rollbackPlanDefined: z.boolean(),
+    estimatedMaintenanceCost: z.enum(['low', 'medium', 'high']),
+  });
+
+  const releaseVerifySchema = z.object({
+    targetChannel: z.enum(['Development', 'Alpha', 'Beta', 'Stable']).optional(),
+  });
+
+  router.get(
+    '/governance/overview',
+    asyncHandler(async (req, res) => {
+      sendEnvelope(res, req, { overview: getDocument20GovernanceOverview() });
+    })
+  );
+
+  router.get(
+    '/governance/status',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const status = await evaluateLiveProductGovernance(jobManager);
+      sendEnvelope(res, req, { status });
+    })
+  );
+
+  router.post(
+    '/governance/evaluate-feature',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const input = parseWithSchema(featureEvaluationSchema, req.body);
+      const evaluation = evaluateFeatureProposalRequest(input);
+      sendEnvelope(res, req, { evaluation });
+    })
+  );
+
+  router.post(
+    '/governance/release-verify',
+    requireAuth,
+    requireRole('instructor', 'admin'),
+    asyncHandler(async (req, res) => {
+      const body = parseWithSchema(releaseVerifySchema, req.body ?? {});
+      const verification = await runAuditedReleaseGovernanceGate(
+        req.dbUser!,
+        req.correlationId ?? 'unknown',
+        jobManager,
+        body.targetChannel
+      );
+      sendEnvelope(res, req, { verification });
     })
   );
 

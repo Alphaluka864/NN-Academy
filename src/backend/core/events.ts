@@ -23,7 +23,8 @@ export type DomainEventType =
   | 'operations.smoke_check_executed'
   | 'delivery.loop_verified'
   | 'standards.audit_executed'
-  | 'environment.preflight_verified';
+  | 'environment.preflight_verified'
+  | 'governance.release_verified';
 
 export interface DomainEventEnvelope {
   eventType: DomainEventType;

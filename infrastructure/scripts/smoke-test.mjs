@@ -104,6 +104,15 @@ async function main() {
   });
   checks.push({ step: 'environment-runbook', status: 200 });
 
+  // 9. Product governance & release management endpoint
+  await assertJson('/api/v1/governance/overview', (status, json) => {
+    const overview = json?.data?.overview;
+    if (status !== 200 || overview?.releaseAcceptanceGates10?.length !== 10 || overview?.finalGovernanceRules12?.length !== 12) {
+      throw new Error('/api/v1/governance/overview failed');
+    }
+  });
+  checks.push({ step: 'governance-overview', status: 200 });
+
   console.log(
     JSON.stringify({
       ok: true,

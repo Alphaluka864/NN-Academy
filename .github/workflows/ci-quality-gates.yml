@@ -43,6 +43,8 @@ jobs:
         run: npm run test:standards
       - name: Document 19 environment setup, preflight & troubleshooting runbook verification
         run: npm run test:environment
+      - name: Document 20 release management, product governance & evolution verification
+        run: npm run test:governance
 
   main-integration-and-e2e-gates:
     name: Main Branch Integration, Resilience & E2E Gates (§20.2)

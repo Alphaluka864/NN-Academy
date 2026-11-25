@@ -18,6 +18,7 @@
     "test:delivery": "tsx --test tests/delivery_backlog.test.ts",
     "test:standards": "tsx --test --test-force-exit tests/repository_standards.test.ts",
     "test:environment": "tsx --test --test-force-exit tests/environment_runbook.test.ts",
+    "test:governance": "tsx --test --test-force-exit tests/product_governance.test.ts",
     "qa:gate": "npm run lint && npm run build && tsx --test --test-force-exit tests/*.test.ts"
   },
   "dependencies": {
