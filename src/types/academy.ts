@@ -126,6 +126,8 @@ export interface CurriculumLevel {
 
 export interface LessonProgress {
   viewed: boolean;
+  completed?: boolean;
+  quickCheckPassed?: boolean;
   practicalPassed: boolean;
   quizScore: number | null; // percentage 0..100
   mastered: boolean;

@@ -39,15 +39,18 @@ import {
   PanelRightOpen,
   RotateCcw,
   MessageSquare,
+  ClipboardCheck,
 } from 'lucide-react';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import { ExecutionEnvironmentBadge } from './ui/DesignSystem';
+import { QuickKnowledgeCheckModal } from './QuickKnowledgeCheckModal';
 
 interface CurriculumWorkspaceProps {
   activeLessonId: string;
   onSelectLesson: (lessonId: string) => void;
   progress: AcademyProgressState;
   onMarkViewed: (lessonId: string) => void;
+  onMarkLessonCompleted?: (lessonId: string, completed: boolean) => void;
   onMarkPracticalPassed: (lessonId: string) => void;
   onValidationCheck?: (checkType: string) => void;
   onSubmitQuizScore: (lessonId: string, scorePct: number) => void;
@@ -84,6 +87,7 @@ export const CurriculumWorkspace: React.FC<CurriculumWorkspaceProps> = ({
   onSelectLesson,
   progress,
   onMarkViewed,
+  onMarkLessonCompleted,
   onMarkPracticalPassed,
   onValidationCheck,
   onSubmitQuizScore,
@@ -102,6 +106,7 @@ export const CurriculumWorkspace: React.FC<CurriculumWorkspaceProps> = ({
   const resetPanelLayout = useWorkspaceStore((s) => s.resetPanelLayout);
 
   const [activeTab, setActiveTab] = useState<LessonTab>('concept');
+  const [quickCheckOpen, setQuickCheckOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [quizFeedback, setQuizFeedback] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<'numpy' | 'pytorch' | null>(null);
@@ -136,6 +141,7 @@ export const CurriculumWorkspace: React.FC<CurriculumWorkspaceProps> = ({
 
   useEffect(() => {
     onMarkViewed(lesson.id);
+    setQuickCheckOpen(false);
     setAnswers({});
     setQuizFeedback(null);
     setCopiedCode(null);
@@ -210,10 +216,13 @@ export const CurriculumWorkspace: React.FC<CurriculumWorkspaceProps> = ({
 
   const lessonProg: LessonProgress = progress.lessons[lesson.id] ?? {
     viewed: true,
+    completed: false,
+    quickCheckPassed: false,
     practicalPassed: false,
     quizScore: null,
     mastered: false,
   };
+  const isLessonCompleted = Boolean(lessonProg.completed);
 
   const handleValidation = (checkType: string) => {
     onValidationCheck?.(checkType);
@@ -365,6 +374,62 @@ export const CurriculumWorkspace: React.FC<CurriculumWorkspaceProps> = ({
               </div>
             </div>
 
+            {/* Lesson Completion Gate via Quick Knowledge Check */}
+            <div className="studio-card-inset px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                {isLessonCompleted ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 text-[var(--emerald)] shrink-0" aria-hidden="true" />
+                    <span className="font-semibold text-[var(--emerald)]">
+                      Lesson Completed
+                    </span>
+                    <span className="text-[var(--muted)] truncate">
+                      · Quick Knowledge Check verified
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <ClipboardCheck className="w-4 h-4 text-[var(--teal)] shrink-0" aria-hidden="true" />
+                    <span className="text-[var(--ink-2)]">
+                      Pass a short Quick Knowledge Check to mark this lesson completed.
+                    </span>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {isLessonCompleted ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setQuickCheckOpen(true)}
+                      className="btn-studio inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
+                    >
+                      <ClipboardCheck className="w-3.5 h-3.5 text-[var(--teal)]" />
+                      Review Quick Check
+                    </button>
+                    {onMarkLessonCompleted && (
+                      <button
+                        type="button"
+                        onClick={() => onMarkLessonCompleted(lesson.id, false)}
+                        className="btn-studio px-2.5 py-1.5 text-xs text-[var(--muted)] hover:text-[var(--ink)] whitespace-nowrap shrink-0"
+                      >
+                        Unmark
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setQuickCheckOpen(true)}
+                    className="btn-pop inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
+                  >
+                    <ClipboardCheck className="w-3.5 h-3.5" />
+                    Mark Lesson as Completed
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* 4-Stage Lesson Navigation Tabs */}
             <div className="flex flex-wrap gap-2 pt-3 border-t border-[var(--line)]">
               {[
@@ -452,6 +517,21 @@ export const CurriculumWorkspace: React.FC<CurriculumWorkspaceProps> = ({
                   Engineering Application
                 </div>
                 <p className="text-xs text-[var(--ink-2)]">{lesson.engineeringApplication}</p>
+              </div>
+              <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span className="text-[var(--muted)]">
+                  {isLessonCompleted
+                    ? 'Quick Knowledge Check completed for this lesson.'
+                    : 'Ready to verify understanding of this lesson before moving on?'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuickCheckOpen(true)}
+                  className={`${isLessonCompleted ? 'btn-studio' : 'btn-pop'} inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0`}
+                >
+                  <ClipboardCheck className="w-3.5 h-3.5" />
+                  {isLessonCompleted ? 'Review Quick Knowledge Check' : 'Quick Check & Complete Lesson'}
+                </button>
               </div>
             </div>
           )}
@@ -1108,6 +1188,14 @@ export const CurriculumWorkspace: React.FC<CurriculumWorkspaceProps> = ({
           </aside>
         )}
       </div>
+
+      <QuickKnowledgeCheckModal
+        open={quickCheckOpen}
+        lesson={lesson}
+        alreadyCompleted={isLessonCompleted}
+        onClose={() => setQuickCheckOpen(false)}
+        onPassAndComplete={() => onMarkLessonCompleted?.(lesson.id, true)}
+      />
     </div>
   );
 };

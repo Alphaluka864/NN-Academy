@@ -21,6 +21,7 @@ import { DeliveryBacklogPanel } from './DeliveryBacklogPanel';
 import { EngineeringStandardsPanel } from './EngineeringStandardsPanel';
 import { EnvironmentRunbookPanel } from './EnvironmentRunbookPanel';
 import { ProductGovernancePanel } from './ProductGovernancePanel';
+import { BadgesSection } from './BadgesSection';
 import { CheckCircle2, ArrowRight, RotateCcw } from 'lucide-react';
 
 interface ChallengesSectionProps {
@@ -353,6 +354,9 @@ export const ProgressSection: React.FC<ProgressSectionProps> = ({
         </div>
       </div>
 
+      {/* Milestone Achievement Badges */}
+      <BadgesSection progress={progress} onOpenLesson={onOpenLesson} />
+
       {/* Six Independent Progress Dimensions (Document 12 §21.2) */}
       <section className="studio-card p-5 space-y-4">
         <div>
@@ -594,6 +598,8 @@ export const ProgressSection: React.FC<ProgressSectionProps> = ({
                       <td className="px-4 py-3 font-semibold">
                         {p?.mastered ? (
                           <span className="text-[var(--emerald)]">Mastered</span>
+                        ) : p?.completed ? (
+                          <span className="text-[var(--teal)]">Completed</span>
                         ) : p?.viewed ? (
                           <span className="text-[var(--amber)]">In Progress</span>
                         ) : (

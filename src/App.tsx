@@ -167,6 +167,8 @@ export default function App() {
             const ex = mergedLessons[lid];
             mergedLessons[lid] = {
               viewed: Boolean(ex?.viewed || lp.viewed),
+              completed: Boolean(ex?.completed || lp.completed),
+              quickCheckPassed: Boolean(ex?.quickCheckPassed || lp.quickCheckPassed),
               practicalPassed: Boolean(ex?.practicalPassed || lp.practicalPassed),
               quizScore:
                 ex?.quizScore !== null && ex?.quizScore !== undefined
@@ -221,6 +223,28 @@ export default function App() {
           ...prev.lessons,
           [lessonId]: {
             viewed: true,
+            completed: existing?.completed ?? false,
+            quickCheckPassed: existing?.quickCheckPassed ?? false,
+            practicalPassed: existing?.practicalPassed ?? false,
+            quizScore: existing?.quizScore ?? null,
+            mastered: existing?.mastered ?? false,
+          },
+        },
+      };
+    });
+  }, []);
+
+  const handleMarkLessonCompleted = useCallback((lessonId: string, completed: boolean) => {
+    setProgress((prev) => {
+      const existing = prev.lessons[lessonId];
+      return {
+        ...prev,
+        lessons: {
+          ...prev.lessons,
+          [lessonId]: {
+            viewed: true,
+            completed,
+            quickCheckPassed: completed ? true : existing?.quickCheckPassed ?? false,
             practicalPassed: existing?.practicalPassed ?? false,
             quizScore: existing?.quizScore ?? null,
             mastered: existing?.mastered ?? false,
@@ -460,6 +484,7 @@ export default function App() {
                 onSelectLesson={setActiveLessonId}
                 progress={progress}
                 onMarkViewed={handleMarkViewed}
+                onMarkLessonCompleted={handleMarkLessonCompleted}
                 onMarkPracticalPassed={handleMarkPracticalPassed}
                 onValidationCheck={handleChallengeUnlock}
                 onSubmitQuizScore={handleSubmitQuizScore}

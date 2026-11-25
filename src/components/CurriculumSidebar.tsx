@@ -147,6 +147,10 @@ export const CurriculumSidebar: React.FC<CurriculumSidebarProps> = ({
                             <CheckCircle2
                               className="w-3.5 h-3.5 shrink-0 text-[var(--emerald)]"
                             />
+                          ) : lp?.completed ? (
+                            <Check
+                              className="w-3.5 h-3.5 shrink-0 text-[var(--teal)]"
+                            />
                           ) : (
                             <Circle
                               className={`w-3 h-3 shrink-0 ${
