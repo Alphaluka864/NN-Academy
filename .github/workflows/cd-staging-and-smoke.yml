@@ -1,0 +1,46 @@
+name: CD Staging Build, Backup Verification & Smoke Suite
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-containers-and-smoke:
+    name: Build Deployment Images, DR Check & Live Smoke Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      - name: Verify Backup & Restoration Integrity Script
+        run: node infrastructure/scripts/backup-and-restore-verify.mjs
+
+      - name: Build App & Isolated Worker Containers
+        run: |
+          docker build -f infrastructure/docker/app/Dockerfile -t nna-app:staging-${{ github.sha }} .
+          docker build -f infrastructure/docker/worker/Dockerfile -t nna-worker:staging-${{ github.sha }} .
+
+      - name: Boot Staging App Container & Execute Post-Deploy Smoke Suite
+        env:
+          APP_ENV: staging
+          NODE_ENV: production
+          PORT: "3000"
+        run: |
+          docker run -d --name nna-smoke-app -p 3000:3000 \
+            -e APP_ENV=staging -e NODE_ENV=production -e PORT=3000 \
+            nna-app:staging-${{ github.sha }}
+          trap 'docker logs nna-smoke-app || true; docker rm -f nna-smoke-app || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3000/health/live >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          node infrastructure/scripts/smoke-test.mjs --base-url http://127.0.0.1:3000

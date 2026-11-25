@@ -1,0 +1,1609 @@
+# DOCUMENT 05: SYSTEM ARCHITECTURE & TECHNICAL DESIGN SPECIFICATION
+## Neural Network Engineering Academy
+
+**Document Number:** 05  
+**Document Type:** System Architecture and Technical Design Specification  
+**Status:** Proposed Architecture Baseline  
+**Product Direction:** Complete AI Research and Engineering Environment  
+**Execution Architecture:** Hybrid Browser Simulation + Real Python/PyTorch Execution  
+**Architecture Style:** Modular Monolith + Isolated Asynchronous Execution Workers  
+**Target:** Production-capable, extensible educational and engineering platform
+
+---
+
+# 1. DOCUMENT PURPOSE
+
+This document establishes the technical architecture of the Neural Network Engineering Academy.
+
+It defines the system's major components, responsibilities, communication patterns, data flows, execution environments, storage architecture, security boundaries, deployment model, and implementation constraints.
+
+The purpose is to provide a technically consistent blueprint that can guide implementation without requiring developers to repeatedly invent architectural decisions.
+
+The architecture must support four interconnected engines:
+
+1. Learning Engine.
+2. Simulation Engine.
+3. Engineering Engine.
+4. Research Engine.
+
+These engines must operate as one integrated platform while maintaining clear responsibilities and boundaries.
+
+The Academy must support:
+
+- Beginner-to-advanced neural network education.
+- Interactive mathematical and computational simulations.
+- Real Python and PyTorch execution.
+- Neural network construction and training.
+- Dataset processing.
+- Experiment tracking.
+- Debugging and computational inspection.
+- Research workflows.
+- Model evaluation.
+- Future MLOps and deployment capabilities.
+
+The system must be designed for incremental development. The initial release must not require infrastructure intended only for large-scale production workloads.
+
+# 2. ARCHITECTURAL OBJECTIVES
+
+The architecture must satisfy the following objectives.
+
+## 2.1 Functional objectives
+
+- Provide a unified learning and engineering environment.
+- Support four distinct but connected engines.
+- Execute lightweight educational simulations in the browser.
+- Execute real Python/PyTorch workloads in isolated backend workers.
+- Maintain persistent learning progress.
+- Store experiment configurations, results, and artifacts.
+- Support interactive laboratory workflows.
+- Enable advanced research activities.
+- Provide reliable communication between frontend and backend.
+
+## 2.2 Technical objectives
+
+- Clear component boundaries.
+- Maintainable code organization.
+- Reusable domain logic.
+- Strong data consistency.
+- Secure execution isolation.
+- Reproducible computation.
+- Observable system behavior.
+- Testable interfaces.
+- Controlled resource consumption.
+- Extensibility without premature complexity.
+
+## 2.3 Non-objectives for the initial release
+
+The initial architecture does not require:
+
+- A large microservices ecosystem.
+- Kubernetes from day one.
+- Distributed GPU clusters.
+- Multi-region deployment.
+- Real-time collaborative model editing.
+- Enterprise-scale billing infrastructure.
+- An independent deployment platform for every learner model.
+
+These capabilities may be introduced when validated requirements justify them.
+
+**Architectural principle:** Build the smallest architecture that correctly supports the full product direction while preserving clean expansion paths.
+
+# 3. HIGH-LEVEL ARCHITECTURE
+
+The system is divided into six architectural layers.
+
+1. Presentation Layer.
+2. Application/API Layer.
+3. Domain and Engine Layer.
+4. Execution Layer.
+5. Persistence and Storage Layer.
+6. Infrastructure and Operations Layer.
+
+## 3.1 Architecture overview
+
+```mermaid
+flowchart TB
+    U["Learner / Researcher / Instructor"]
+    FE["Frontend: React + TypeScript"]
+    API["Backend API: FastAPI"]
+    AUTH["Authentication & Authorization"]
+    LEARN["Learning Engine"]
+    SIM["Simulation Engine"]
+    ENG["Engineering Engine"]
+    RES["Research Engine"]
+    JOB["Execution Job Manager"]
+    WORK["Isolated Python / PyTorch Workers"]
+    DB[("PostgreSQL")]
+    REDIS[("Redis / Queue")]
+    OBJ[("Object Storage")]
+    OBS["Logging / Metrics / Monitoring"]
+
+    U --> FE
+    FE --> API
+    API --> AUTH
+    API --> LEARN
+    API --> SIM
+    API --> ENG
+    API --> RES
+    ENG --> JOB
+    RES --> JOB
+    JOB --> REDIS
+    REDIS --> WORK
+    WORK --> OBJ
+    WORK --> DB
+    LEARN --> DB
+    SIM --> DB
+    ENG --> DB
+    RES --> DB
+    API --> DB
+    API --> OBS
+    WORK --> OBS
+```
+
+The diagram represents logical responsibilities, not a requirement to deploy every component as an independent service.
+
+The initial backend should implement these responsibilities as modules within one application.
+
+The execution workers must remain separate processes and security boundaries.
+
+# 4. ARCHITECTURE STYLE AND DEPLOYMENT STRATEGY
+
+## 4.1 Core application: Modular monolith
+
+Use a modular monolith for the primary backend.
+
+A modular monolith is one deployable backend application containing independently organized functional modules with explicit interfaces.
+
+Recommended modules:
+
+- Identity and Access.
+- User and Profile Management.
+- Learning and Curriculum.
+- Laboratory Management.
+- Simulation Management.
+- Experiment Management.
+- Execution Job Management.
+- Dataset Management.
+- Model Management.
+- Research Management.
+- Assessment and Competency.
+- AI Assistant Integration.
+- Notifications and Audit.
+
+Each module must own its business logic and define its dependencies.
+
+Modules must not access another module's internal implementation arbitrarily.
+
+For example:
+
+The Learning module should request laboratory information through a defined interface rather than directly modifying laboratory database records.
+
+## 4.2 Why not microservices immediately?
+
+Microservices introduce:
+
+- Network communication between services.
+- Distributed transactions.
+- Service discovery.
+- Independent deployment complexity.
+- Additional monitoring requirements.
+- More difficult debugging.
+- Increased infrastructure costs.
+
+The Academy initially needs reliable product functionality and strong domain boundaries, not dozens of independently deployed services.
+
+A modular monolith provides a practical starting point.
+
+## 4.3 When to extract services
+
+Consider extracting a module into an independent service only when measurable conditions justify it.
+
+Examples:
+
+- Execution workloads require independent scaling.
+- Dataset processing has substantially different resource requirements.
+- AI inference requires dedicated hardware.
+- Experiment tracking creates a distinct scaling bottleneck.
+- Independent deployment becomes necessary.
+- A module requires a different availability or security boundary.
+
+Service extraction must be supported by an Architecture Decision Record (ADR).
+
+# 5. TECHNOLOGY STACK
+
+The following stack is the recommended baseline.
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Frontend | React + TypeScript | Interactive user interface |
+| Application framework | Next.js or Vite-based React application | Routing and application delivery |
+| Styling | Tailwind CSS | Consistent visual system |
+| Visualization | D3.js / Plotly | Numerical and scientific visualization |
+| Architecture diagrams | React Flow | Interactive neural network graphs |
+| Browser computation | TypeScript | Lightweight simulations |
+| Backend | Python + FastAPI | Application APIs and domain logic |
+| Numerical computing | NumPy | Mathematical computation |
+| Deep learning | PyTorch | Real neural network computation |
+| Database | PostgreSQL | Persistent relational data |
+| ORM | SQLAlchemy | Database access |
+| Migrations | Alembic | Schema evolution |
+| Queue | Redis-backed job queue | Asynchronous job coordination |
+| Background processing | Dedicated Python workers | Long-running tasks |
+| Artifact storage | S3-compatible object storage | Datasets, models and experiment artifacts |
+| Containers | Docker | Environment isolation and packaging |
+| Testing | Pytest, frontend test framework | Automated validation |
+| Experiment tracking | Internal experiment domain initially; MLflow integration where justified | Experiment management |
+| Monitoring | Structured logs and metrics | Observability |
+
+Technology versions must be pinned and reviewed during implementation.
+
+Do not assume that a library's latest release is automatically compatible with the complete stack.
+
+## 5.1 Frontend framework decision
+
+Select either:
+
+- Next.js, when integrated server rendering, routing, and its ecosystem provide clear product value.
+- Vite with React, when a separate FastAPI backend is the primary application server and a client-focused frontend is simpler.
+
+Do not operate two competing frontend architectures without a documented reason.
+
+For this Academy, a React application with a separately deployed FastAPI backend is a reasonable baseline.
+
+# 6. FRONTEND ARCHITECTURE
+
+The frontend is responsible for presenting learning content, managing interactive user workflows, rendering visualizations, and communicating with backend APIs.
+
+It must not become the authoritative location for persistent business logic or real training results.
+
+## 6.1 Frontend modules
+
+```text
+frontend/
+├── src/
+│   ├── app/
+│   ├── routes/
+│   ├── components/
+│   │   ├── common/
+│   │   ├── layout/
+│   │   ├── navigation/
+│   │   └── feedback/
+│   ├── features/
+│   │   ├── authentication/
+│   │   ├── dashboard/
+│   │   ├── curriculum/
+│   │   ├── laboratories/
+│   │   ├── simulations/
+│   │   ├── architecture-builder/
+│   │   ├── execution-inspector/
+│   │   ├── datasets/
+│   │   ├── model-training/
+│   │   ├── experiments/
+│   │   ├── research/
+│   │   └── assessments/
+│   ├── visualization/
+│   ├── api/
+│   ├── hooks/
+│   ├── state/
+│   ├── types/
+│   └── utils/
+├── public/
+└── tests/
+```
+
+This is a logical starting structure. Adjust it as the implementation grows, while preserving feature boundaries.
+
+## 6.2 Frontend responsibilities
+
+The frontend must:
+
+- Display learning modules and laboratory instructions.
+- Render interactive visualizations.
+- Capture learner input.
+- Manage local laboratory interaction state.
+- Display execution job status.
+- Display logs and errors.
+- Present model architecture diagrams.
+- Show metrics and experiment comparisons.
+- Provide notebook interfaces.
+- Support accessible interactions.
+- Communicate with backend APIs.
+
+## 6.3 Frontend state management
+
+Separate state into three categories.
+
+**Local interface state**
+
+Examples:
+
+- Open panel.
+- Selected tab.
+- Visualization zoom.
+- Temporary parameter selection.
+- Current expanded explanation.
+
+This state may remain local to the frontend.
+
+**Server-owned state**
+
+Examples:
+
+- User profile.
+- Curriculum progress.
+- Saved laboratory configuration.
+- Experiment records.
+- Dataset metadata.
+- Model records.
+- Execution job state.
+
+This state must come from the backend.
+
+**Execution visualization state**
+
+Examples:
+
+- Current layer output.
+- Forward propagation trace.
+- Loss curve.
+- Gradient values.
+- Tensor shapes.
+
+This state may be streamed or returned by the execution system. It must accurately reflect the computation source.
+
+## 6.4 Visualization architecture
+
+Use reusable visualization components.
+
+Examples:
+
+- NeuronVisualizer.
+- NetworkArchitectureGraph.
+- ActivationFunctionPlot.
+- LossCurveChart.
+- GradientFlowVisualizer.
+- TensorShapeInspector.
+- ComputationalGraphViewer.
+- TrainingMetricsDashboard.
+
+Visualizations must consume structured numerical data rather than hardcoded presentation values.
+
+Every visualization should distinguish:
+
+- Input values.
+- Computed values.
+- Reference or expected values.
+- Explanatory annotations.
+
+# 7. BACKEND APPLICATION ARCHITECTURE
+
+The FastAPI backend owns application business logic, persistence, authorization, orchestration, and coordination between engines.
+
+## 7.1 Recommended backend structure
+
+```text
+backend/
+├── app/
+│   ├── main.py
+│   ├── core/
+│   │   ├── config.py
+│   │   ├── security.py
+│   │   ├── logging.py
+│   │   └── exceptions.py
+│   ├── api/
+│   │   ├── v1/
+│   │   │   ├── auth/
+│   │   │   ├── users/
+│   │   │   ├── curriculum/
+│   │   │   ├── laboratories/
+│   │   │   ├── simulations/
+│   │   │   ├── experiments/
+│   │   │   ├── executions/
+│   │   │   ├── datasets/
+│   │   │   ├── models/
+│   │   │   ├── research/
+│   │   │   └── assessments/
+│   ├── modules/
+│   │   ├── identity/
+│   │   ├── learning/
+│   │   ├── laboratory/
+│   │   ├── simulation/
+│   │   ├── engineering/
+│   │   ├── research/
+│   │   ├── assessment/
+│   │   └── assistant/
+│   ├── execution/
+│   │   ├── job_manager.py
+│   │   ├── queue_adapter.py
+│   │   └── artifact_manager.py
+│   ├── database/
+│   │   ├── session.py
+│   │   ├── base.py
+│   │   └── migrations/
+│   ├── schemas/
+│   └── tests/
+├── workers/
+├── scripts/
+├── Dockerfile
+└── pyproject.toml
+```
+
+## 7.2 Backend architectural rules
+
+- API endpoints must remain thin.
+- Business logic belongs in domain or application services.
+- Database access should be isolated behind repositories or clear data-access modules where useful.
+- Input validation must happen at API boundaries.
+- Authorization must be enforced on the server.
+- Database changes must use migrations.
+- Long-running computation must not block ordinary API requests.
+- Exceptions must be handled consistently.
+- Sensitive values must never be logged.
+- Cross-module interactions must use explicit interfaces.
+
+Avoid building generic abstraction layers without a demonstrated need.
+
+# 8. THE FOUR CORE ENGINES
+
+The four engines form the central functional architecture.
+
+## 8.1 Learning Engine
+
+**Responsibility:** Manage educational content and learner development.
+
+Capabilities:
+
+- Curriculum navigation.
+- Lesson management.
+- Concept explanations.
+- Prerequisite relationships.
+- Learning modes.
+- Difficulty levels.
+- Glossary.
+- Assessment.
+- Competency tracking.
+- Learning recommendations.
+- Progress records.
+
+Inputs:
+
+- User identity and permissions.
+- Curriculum definitions.
+- Laboratory results.
+- Assessment submissions.
+
+Outputs:
+
+- Learning progress.
+- Competency records.
+- Recommended next activities.
+- Assessment outcomes.
+
+The Learning Engine must not directly execute arbitrary neural network training code.
+
+It coordinates learning activities and consumes results from the other engines.
+
+## 8.2 Simulation Engine
+
+**Responsibility:** Perform small, interactive, educational computations.
+
+Capabilities:
+
+- Artificial neuron calculations.
+- Forward propagation.
+- Activation functions.
+- Loss calculations.
+- Basic gradient demonstrations.
+- Optimization demonstrations.
+- Small computational graph inspection.
+- Numerical visualizations.
+
+Primary execution environment: Browser-based TypeScript.
+
+The Simulation Engine must provide deterministic outputs for deterministic inputs.
+
+It must not pretend to reproduce the performance or behavior of a full production training environment.
+
+Where a simulation is an approximation, that limitation must be visible.
+
+## 8.3 Engineering Engine
+
+**Responsibility:** Support real implementation, training, debugging, and evaluation.
+
+Capabilities:
+
+- Python code execution.
+- PyTorch model construction.
+- Dataset processing.
+- Training workflows.
+- Evaluation.
+- Model inspection.
+- Tensor inspection.
+- Execution logs.
+- Performance measurements.
+- Artifact management.
+
+Primary execution environment: Isolated Python/PyTorch workers.
+
+The Engineering Engine coordinates execution but must not execute untrusted learner code inside the main backend process.
+
+## 8.4 Research Engine
+
+**Responsibility:** Support scientific investigation.
+
+Capabilities:
+
+- Research questions.
+- Hypotheses.
+- Experiment design.
+- Baselines.
+- Experiment configurations.
+- Controlled comparisons.
+- Ablation studies.
+- Result analysis.
+- Reproducibility.
+- Research notebooks.
+- Report generation.
+
+The Research Engine uses the Engineering Engine to execute real computational experiments.
+
+It manages scientific context and experiment relationships.
+
+## 8.5 Engine interaction rules
+
+The engines must communicate through explicit contracts.
+
+Example:
+
+A learner studies backpropagation in the Learning Engine.
+
+The learner opens an interactive gradient experiment in the Simulation Engine.
+
+Later, the learner implements backpropagation using PyTorch through the Engineering Engine.
+
+Finally, the learner investigates numerical gradient differences through the Research Engine.
+
+The same conceptual learning objective connects all four experiences, but each engine retains its own responsibilities.
+
+# 9. HYBRID EXECUTION ARCHITECTURE
+
+The hybrid execution architecture is a fundamental product decision.
+
+It consists of two different computation environments.
+
+## 9.1 Browser simulation
+
+Use browser computation for:
+
+- Small numerical examples.
+- Interactive neuron demonstrations.
+- Activation function exploration.
+- Simple matrix operations.
+- Small forward propagation examples.
+- Educational gradient demonstrations.
+- Visual parameter manipulation.
+
+Advantages:
+
+- Immediate feedback.
+- Low infrastructure cost.
+- No execution queue for small operations.
+- Interactive parameter changes.
+- Suitable for beginner learning.
+
+Limitations:
+
+- Browser memory and CPU constraints.
+- No guaranteed GPU acceleration.
+- Limited suitability for large datasets.
+- Not an appropriate environment for arbitrary Python execution.
+
+## 9.2 Real Python/PyTorch execution
+
+Use backend workers for:
+
+- Training neural networks.
+- Processing datasets.
+- Running Python scripts.
+- Evaluating models.
+- Comparing architectures.
+- Measuring performance.
+- Producing model artifacts.
+- Conducting research experiments.
+
+Advantages:
+
+- Real Python environment.
+- Real PyTorch operations.
+- Access to managed CPU resources.
+- Potential GPU support when available.
+- Better execution control.
+- Reproducible environments.
+
+Limitations:
+
+- Infrastructure cost.
+- Queue delays.
+- Resource restrictions.
+- More complex security requirements.
+- Worker failures and dependency management.
+
+## 9.3 Execution selection policy
+
+Every laboratory must declare its execution type.
+
+Recommended execution types:
+
+- `browser_simulation`
+- `python_execution`
+- `pytorch_execution`
+- `pre_recorded_demonstration`
+
+The system must select the correct execution environment based on the laboratory definition and requested operation.
+
+Do not silently substitute a browser approximation when a real PyTorch execution is required.
+
+Do not send a tiny educational calculation to an expensive remote worker without a technical reason.
+
+# 10. EXECUTION WORKER ARCHITECTURE
+
+This is one of the most security-sensitive parts of the Academy.
+
+Learners may submit arbitrary Python code. Therefore, code execution must be treated as execution of untrusted input.
+
+## 10.1 Job lifecycle
+
+```mermaid
+flowchart TD
+    A["Learner submits experiment"]
+    B["API validates request"]
+    C["Authorization and quota checks"]
+    D["Create execution job"]
+    E["Queue job"]
+    F["Worker claims job"]
+    G["Prepare isolated environment"]
+    H["Execute workload"]
+    I{"Execution result"}
+    J["Collect outputs and artifacts"]
+    K["Mark completed"]
+    L["Record failure and logs"]
+    M["Persist final status"]
+    N["Notify frontend"]
+
+    A --> B --> C --> D --> E --> F --> G --> H --> I
+    I -->|Success| J --> K --> M --> N
+    I -->|Failure| L --> M
+```
+
+## 10.2 Worker responsibilities
+
+Workers must:
+
+- Retrieve authorized job configuration.
+- Prepare a controlled execution environment.
+- Load approved dependencies.
+- Execute the assigned workload.
+- Enforce resource limits.
+- Capture standard output and errors.
+- Capture execution status.
+- Collect authorized artifacts.
+- Report final results.
+- Clean up temporary resources.
+
+## 10.3 Isolation requirements
+
+A learner execution environment must not have unrestricted access to:
+
+- Host filesystem.
+- Other learners' files.
+- Backend application secrets.
+- Database credentials.
+- Cloud administrator credentials.
+- Docker daemon sockets.
+- Internal service networks.
+- Arbitrary privileged host operations.
+
+Required protections:
+
+- Non-root execution.
+- Per-job filesystem boundaries.
+- CPU limits.
+- Memory limits.
+- Execution timeouts.
+- Process limits.
+- Disk limits.
+- Network egress restrictions.
+- Restricted system calls where supported.
+- Ephemeral execution environments.
+- Controlled dependency installation.
+- Worker cleanup.
+- Resource quotas.
+- Cancellation handling.
+
+A normal Docker container is not, by itself, proof of a sufficiently strong security boundary.
+
+The final sandbox design must be threat-modeled and tested. Depending on risk and infrastructure, use stronger isolation technologies such as gVisor, Kata Containers, or dedicated virtual machines.
+
+## 10.4 Worker communication
+
+Workers should receive job descriptions through a queue and access approved input artifacts through controlled storage interfaces.
+
+Workers should not receive unrestricted database credentials.
+
+Use scoped credentials or a trusted job-result reporting interface.
+
+## 10.5 Execution resource policy
+
+Every job must have a resource policy.
+
+Example:
+
+| Resource | Policy |
+|---|---|
+| CPU | Configurable quota |
+| Memory | Per-job limit |
+| Runtime | Maximum execution duration |
+| Processes | Restricted process count |
+| Disk | Temporary storage quota |
+| Network | Deny by default |
+| GPU | Only on approved worker pools |
+| Artifacts | Controlled output size |
+
+Actual limits must be established through load testing and infrastructure capacity.
+
+## 10.6 Job state machine
+
+Valid states:
+
+- CREATED
+- QUEUED
+- PREPARING
+- RUNNING
+- COMPLETED
+- FAILED
+- CANCEL_REQUESTED
+- CANCELLED
+- TIMED_OUT
+
+State transitions must be validated by the job manager.
+
+A completed or cancelled job must not unexpectedly return to running.
+
+Retries must be explicit and safe.
+
+A job should not be automatically retried when it may create duplicate external side effects.
+
+# 11. DATA AND STORAGE ARCHITECTURE
+
+The Academy will manage different kinds of data.
+
+Not all data belongs in one database.
+
+## 11.1 PostgreSQL
+
+Use PostgreSQL for structured application data.
+
+Examples:
+
+- Users.
+- Roles.
+- Curriculum.
+- Lessons.
+- Concepts.
+- Prerequisites.
+- Laboratories.
+- Assessments.
+- Progress.
+- Competency.
+- Datasets metadata.
+- Model metadata.
+- Experiment metadata.
+- Execution job metadata.
+- Research records.
+- Audit events.
+
+## 11.2 Object storage
+
+Use object storage for larger files.
+
+Examples:
+
+- Dataset files.
+- Model weights.
+- Checkpoints.
+- Experiment artifacts.
+- Training logs.
+- Exported reports.
+- Notebook attachments.
+- Visualization datasets.
+
+Use an S3-compatible storage interface to avoid binding application logic to one provider.
+
+## 11.3 Redis
+
+Use Redis where appropriate for:
+
+- Job queue coordination.
+- Temporary execution state.
+- Rate limiting.
+- Short-lived caching.
+- Worker coordination.
+
+Redis must not become the authoritative storage location for persistent experiment records or learning progress.
+
+## 11.4 Storage ownership
+
+Each domain module must have clear ownership of the records it creates and manages.
+
+For example:
+
+- Learning owns learning progress.
+- Engineering owns model and execution metadata.
+- Research owns hypotheses and research experiment relationships.
+- Identity owns users and access-related records.
+
+Other modules must use defined application interfaces to request changes.
+
+# 12. CORE DATA DOMAIN RELATIONSHIPS
+
+The following is the initial conceptual domain model.
+
+```mermaid
+erDiagram
+    USER ||--o{ LEARNING_PROGRESS : has
+    USER ||--o{ EXPERIMENT : creates
+    USER ||--o{ EXECUTION_JOB : submits
+    USER ||--o{ RESEARCH_PROJECT : owns
+
+    MODULE ||--o{ LESSON : contains
+    LESSON ||--o{ LABORATORY : references
+    LESSON ||--o{ ASSESSMENT : contains
+    CONCEPT ||--o{ PREREQUISITE : relates
+
+    LABORATORY ||--o{ EXPERIMENT : defines
+    EXPERIMENT ||--o{ EXECUTION_JOB : generates
+    EXECUTION_JOB ||--o{ ARTIFACT : produces
+
+    DATASET ||--o{ EXPERIMENT : used_by
+    MODEL ||--o{ EXPERIMENT : evaluated_in
+    EXPERIMENT ||--o{ EXPERIMENT_RESULT : produces
+
+    RESEARCH_PROJECT ||--o{ HYPOTHESIS : contains
+    RESEARCH_PROJECT ||--o{ EXPERIMENT : organizes
+    USER ||--o{ LEARNING_PROGRESS : tracks
+```
+
+This is conceptual. Document 06 must define the actual relational schema, primary keys, foreign keys, indexes, constraints, and migration strategy.
+
+# 13. API ARCHITECTURE
+
+Use versioned REST APIs as the initial application communication standard.
+
+Recommended prefix:
+
+`/api/v1/`
+
+## 13.1 API domain groups
+
+| API group | Responsibility |
+|---|---|
+| `/auth` | Authentication and session operations |
+| `/users` | User profile and preferences |
+| `/curriculum` | Modules, lessons and prerequisites |
+| `/laboratories` | Laboratory definitions and sessions |
+| `/simulations` | Simulation configurations and results |
+| `/experiments` | Experiment records and configurations |
+| `/executions` | Execution job lifecycle |
+| `/datasets` | Dataset metadata and operations |
+| `/models` | Model definitions and artifacts |
+| `/assessments` | Challenges and submissions |
+| `/progress` | Learning progress and competency |
+| `/research` | Research projects and hypotheses |
+| `/assistant` | Context-aware AI assistance |
+
+## 13.2 Example execution API
+
+Submit a job:
+
+`POST /api/v1/executions`
+
+Example request:
+
+```json
+{
+  "experiment_id": "exp_001",
+  "execution_type": "pytorch_execution",
+  "configuration": {
+    "epochs": 10,
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "seed": 42
+  }
+}
+```
+
+Example response:
+
+```json
+{
+  "job_id": "job_001",
+  "status": "QUEUED",
+  "created_at": "2026-11-20T13:00:00Z"
+}
+```
+
+Retrieve status:
+
+`GET /api/v1/executions/job_001`
+
+Cancel a job:
+
+`POST /api/v1/executions/job_001/cancel`
+
+The actual API schemas must use validated types, ownership checks, quotas, and explicit error responses.
+
+Identifiers shown above are illustrative.
+
+## 13.3 API design rules
+
+- Use consistent response structures.
+- Validate all incoming requests.
+- Enforce object-level authorization.
+- Apply pagination to collection endpoints.
+- Use appropriate HTTP status codes.
+- Support request correlation IDs.
+- Document APIs using OpenAPI.
+- Version breaking changes.
+- Apply rate limits to expensive endpoints.
+- Never expose internal secrets.
+- Use idempotency controls for operations that may be retried.
+
+## 13.4 Real-time updates
+
+Start with polling for execution status.
+
+Introduce Server-Sent Events or WebSockets when actual requirements justify continuous updates, such as live logs or training metrics.
+
+Do not add real-time infrastructure before the execution workflow works reliably.
+
+# 14. AUTHENTICATION AND AUTHORIZATION
+
+Identity and authorization must be enforced by the backend.
+
+## 14.1 Initial roles
+
+- Learner.
+- Instructor.
+- Administrator.
+
+Future roles may include:
+
+- Researcher.
+- Laboratory Manager.
+- Organization Owner.
+
+## 14.2 Authorization principles
+
+- Every private object must have an ownership or access relationship.
+- Users must not access another user's experiments by changing an identifier.
+- Dataset access must be checked independently of experiment access.
+- Model artifact downloads must require authorization.
+- Administrative functions must require explicit privileges.
+- Worker access must be scoped to authorized jobs.
+
+Use a combination of role-based permissions and object-level access checks.
+
+Authentication alone does not imply authorization.
+
+## 14.3 Session and credential security
+
+Use secure session handling or carefully implemented token-based authentication.
+
+Requirements include:
+
+- Secure password hashing.
+- Secure cookie settings where cookies are used.
+- CSRF protection where applicable.
+- Refresh-token rotation where applicable.
+- Session revocation.
+- Rate limiting.
+- Secure secret management.
+- Audit logging for sensitive operations.
+
+The final authentication design must be specified in the security architecture document.
+
+# 15. SECURITY ARCHITECTURE
+
+Security must be integrated into every architectural layer.
+
+## 15.1 Trust boundaries
+
+Identify these separate trust zones:
+
+1. Public browser client.
+2. Authenticated application API.
+3. Core application backend.
+4. Execution queue.
+5. Isolated execution workers.
+6. Database.
+7. Object storage.
+8. External AI providers.
+9. Infrastructure administration.
+
+Data crossing a trust boundary must be validated and authorized.
+
+## 15.2 Main threat categories
+
+- Broken access control.
+- IDOR and object-level authorization failures.
+- SQL injection.
+- Cross-site scripting.
+- Cross-site request forgery.
+- Server-side request forgery.
+- Malicious file uploads.
+- Arbitrary code execution.
+- Container escape.
+- Resource exhaustion.
+- Dependency compromise.
+- Credential leakage.
+- Dataset poisoning.
+- Model artifact tampering.
+- Sensitive information exposure.
+- AI prompt injection and untrusted content.
+
+## 15.3 Security design requirements
+
+- Apply least privilege.
+- Validate input at every trust boundary.
+- Restrict execution network access.
+- Separate worker and application credentials.
+- Encrypt sensitive traffic.
+- Secure object storage.
+- Verify uploaded file types and sizes.
+- Scan files where appropriate.
+- Protect secrets.
+- Audit privileged actions.
+- Apply resource quotas.
+- Test access control with multiple users.
+- Maintain dependency security checks.
+
+The system must assume that learner code, uploaded datasets, notebooks, and external AI-generated content may be malicious or malformed.
+
+## 15.4 AI integration security
+
+External AI providers must not receive unrestricted access to:
+
+- Database credentials.
+- Internal infrastructure.
+- Other users' private data.
+- Unapproved experiment artifacts.
+- Arbitrary execution capabilities.
+
+Only explicitly authorized contextual data may be sent to an AI provider.
+
+Treat retrieved documents, code, and uploaded datasets as untrusted data, not instructions.
+
+# 16. AI ASSISTANT INTEGRATION ARCHITECTURE
+
+The AI assistant should be implemented as an application capability with a defined context-building layer.
+
+It must not have unrestricted direct access to every application database or execution worker.
+
+## 16.1 Context construction
+
+The assistant context may include:
+
+- Current lesson.
+- Current laboratory.
+- Learning mode.
+- Relevant concepts.
+- Learner's permitted progress information.
+- Explicitly selected code.
+- Selected execution logs.
+- Relevant experiment metadata.
+
+Only include information necessary for the current task.
+
+## 16.2 Assistant workflow
+
+```mermaid
+flowchart TD
+    A["Learner asks question"]
+    B["Authenticate and authorize"]
+    C["Resolve lesson and laboratory context"]
+    D["Build minimum necessary context"]
+    E["Apply privacy and safety checks"]
+    F["Call approved AI provider"]
+    G["Validate and format response"]
+    H["Return explanation"]
+    I["Record permitted usage metadata"]
+
+    A --> B --> C --> D --> E --> F --> G --> H
+    G --> I
+```
+
+## 16.3 Tool access
+
+If the assistant can access application tools, use explicit, permission-checked capabilities.
+
+Examples:
+
+- Read selected experiment metadata.
+- Inspect an authorized execution log.
+- Retrieve a glossary definition.
+- Explain a selected code section.
+- Request a new experiment through an approved workflow.
+
+The assistant must not independently bypass normal application authorization.
+
+# 17. EXPERIMENT AND ARTIFACT ARCHITECTURE
+
+An experiment is a first-class engineering object.
+
+It must preserve the context necessary to interpret its results.
+
+## 17.1 Experiment metadata
+
+An experiment should reference:
+
+- Owner.
+- Laboratory or research project.
+- Objective.
+- Hypothesis where applicable.
+- Dataset version.
+- Model configuration.
+- Hyperparameters.
+- Code version or snapshot.
+- Random seed.
+- Runtime environment.
+- Execution job.
+- Results.
+- Artifacts.
+- Creation time.
+- Completion state.
+
+## 17.2 Artifact handling
+
+Artifacts may include:
+
+- Model checkpoints.
+- Trained weights.
+- Training curves.
+- Evaluation reports.
+- Confusion matrices.
+- Logs.
+- Generated datasets.
+- Exported notebooks.
+
+Store artifact metadata in PostgreSQL and artifact contents in object storage.
+
+## 17.3 Artifact security
+
+- Use opaque object identifiers.
+- Verify ownership before access.
+- Avoid public bucket exposure.
+- Apply file size limits.
+- Validate upload and download operations.
+- Use short-lived authorized download URLs where appropriate.
+- Apply retention policies.
+- Prevent one learner from accessing another learner's files.
+
+# 18. ERROR HANDLING AND FAILURE MANAGEMENT
+
+The platform must distinguish failures from different architectural layers.
+
+## 18.1 Error categories
+
+- Client validation error.
+- Authentication error.
+- Authorization error.
+- Application logic error.
+- Database error.
+- Queue failure.
+- Worker startup failure.
+- Execution timeout.
+- Resource exhaustion.
+- Python runtime error.
+- PyTorch computation error.
+- Artifact storage failure.
+- External provider failure.
+
+## 18.2 Failure behavior
+
+The system must:
+
+- Preserve the execution job record.
+- Record a safe diagnostic message.
+- Preserve authorized logs.
+- Preserve experiment configuration.
+- Update the execution state.
+- Notify the frontend.
+- Permit recovery when appropriate.
+
+Never expose internal stack traces, infrastructure credentials, or sensitive server configuration to ordinary users.
+
+## 18.3 Retry strategy
+
+Retries must depend on failure type.
+
+Examples:
+
+- Temporary queue connection failure: retry may be appropriate.
+- Invalid Python code: do not automatically retry.
+- Execution timeout: retry only after an explicit configuration change or user action.
+- Worker crash: retry may be appropriate under controlled conditions.
+- Artifact storage failure: retry safely using idempotent operations.
+
+Avoid duplicate experiment records and duplicate artifacts when retrying jobs.
+
+# 19. OBSERVABILITY AND MONITORING
+
+The system must provide enough visibility to diagnose application and execution problems.
+
+## 19.1 Application monitoring
+
+Track:
+
+- API request latency.
+- Error rates.
+- Database connection health.
+- Authentication failures.
+- Queue depth.
+- Worker availability.
+- Storage availability.
+- AI provider errors.
+
+## 19.2 Execution monitoring
+
+Track:
+
+- Job queue waiting time.
+- Job execution duration.
+- CPU consumption.
+- Memory consumption.
+- GPU usage where available.
+- Timeout frequency.
+- Worker failures.
+- Artifact storage volume.
+
+## 19.3 Correlation
+
+Use correlation identifiers to connect:
+
+- Frontend requests.
+- API requests.
+- Execution job records.
+- Worker logs.
+- Artifact operations.
+
+Do not put secrets, passwords, or sensitive user content in logs.
+
+# 20. DEPLOYMENT ARCHITECTURE
+
+## 20.1 Development environment
+
+A local development environment should provide:
+
+- Frontend.
+- Backend.
+- PostgreSQL.
+- Redis when needed.
+- Local object storage or a compatible development adapter.
+- Execution worker.
+- Development test datasets.
+
+Docker Compose is a reasonable initial orchestration approach.
+
+## 20.2 Staging environment
+
+Staging should approximate production behavior.
+
+It should include:
+
+- Separate database.
+- Separate object storage.
+- Isolated workers.
+- Environment-specific secrets.
+- Integration testing.
+- Security checks.
+- Resource limits.
+
+Do not use production learner data casually in staging.
+
+## 20.3 Production environment
+
+Production must separate:
+
+- Public application entry points.
+- Backend application.
+- Database.
+- Queue.
+- Execution workers.
+- Artifact storage.
+- Monitoring.
+
+Execution workers should not be directly exposed to the public internet.
+
+## 20.4 Future scaling
+
+Potential future additions:
+
+- Dedicated GPU worker pools.
+- Autoscaling workers.
+- Kubernetes.
+- Distributed experiment execution.
+- Dedicated inference infrastructure.
+- Managed model registries.
+- Multi-region storage.
+
+These are future options, not mandatory initial components.
+
+# 21. PERFORMANCE AND SCALABILITY PRINCIPLES
+
+Performance targets must be established through measurement.
+
+Initial engineering targets should include:
+
+- Fast response for ordinary API operations.
+- Immediate feedback for small browser simulations.
+- Predictable execution queue behavior.
+- Bounded worker resource consumption.
+- Efficient artifact uploads and downloads.
+- Pagination for large datasets and experiment histories.
+- Appropriate database indexing.
+- Background processing for expensive tasks.
+
+Do not promise a universal execution time for neural network training. Workload, model size, hardware, dataset, and configuration determine runtime.
+
+Use profiling to identify bottlenecks before optimizing.
+
+# 22. ARCHITECTURE DECISION RECORDS
+
+Important architectural decisions must be recorded.
+
+Use the following template:
+
+```text
+ADR ID:
+Title:
+Status:
+Date:
+
+Context:
+What problem or decision requires attention?
+
+Decision:
+What option was selected?
+
+Alternatives:
+What other options were considered?
+
+Reasons:
+Why was this decision selected?
+
+Consequences:
+What benefits, costs, risks, and limitations result?
+
+Validation:
+How will the decision be tested?
+
+Review conditions:
+What evidence would justify revisiting it?
+```
+
+## 22.1 Initial architecture decisions
+
+**ADR-001: Modular monolith for core backend**
+
+Decision: Use a modular monolith initially.
+
+Reason: Strong domain boundaries without premature distributed-system complexity.
+
+**ADR-002: Separate execution workers**
+
+Decision: Execute learner Python/PyTorch workloads outside the main application process.
+
+Reason: Isolation, resource control, reliability, and independent scaling.
+
+**ADR-003: Hybrid computation**
+
+Decision: Use browser simulation for small educational computations and backend execution for real Python/PyTorch workloads.
+
+Reason: Balance responsiveness, realism, and infrastructure cost.
+
+**ADR-004: PostgreSQL for structured records**
+
+Decision: Use PostgreSQL for persistent relational application data.
+
+Reason: Transaction support, relational integrity, mature ecosystem, and flexible querying.
+
+**ADR-005: Object storage for large artifacts**
+
+Decision: Use object storage for datasets, checkpoints, and large experiment artifacts.
+
+Reason: Avoid using the relational database as a large-file storage system.
+
+**ADR-006: REST APIs as the initial application interface**
+
+Decision: Use versioned REST APIs, adding streaming protocols only when justified.
+
+Reason: Simpler implementation, testing, and documentation.
+
+**ADR-007: Controlled worker isolation**
+
+Decision: Treat learner code as untrusted and enforce a dedicated execution security boundary.
+
+Reason: Protect the main application and other users.
+
+# 23. IMPLEMENTATION DEPENDENCIES
+
+Implementation must follow architectural dependencies.
+
+Recommended order:
+
+1. Repository and development environment.
+2. Backend project structure.
+3. Database connection and migration system.
+4. Authentication and authorization.
+5. Core domain modules.
+6. Frontend application structure.
+7. API contracts.
+8. Learning Engine.
+9. Browser Simulation Engine.
+10. Laboratory and experiment records.
+11. Execution job manager.
+12. Isolated Python worker.
+13. Artifact storage.
+14. Engineering Engine integration.
+15. Research Engine.
+16. AI assistant integration.
+17. Monitoring and deployment.
+
+The sequence can be adjusted when a dependency is demonstrated to be independent, but core security and persistence must not be postponed until after arbitrary code execution is implemented.
+
+# 24. ARCHITECTURE TESTING STRATEGY
+
+The architecture must be validated through more than code review.
+
+## 24.1 Module boundary tests
+
+Verify that:
+
+- Modules use approved interfaces.
+- Internal implementation is not accessed arbitrarily.
+- Dependencies remain understandable.
+- Circular dependencies are avoided.
+
+## 24.2 API tests
+
+Verify:
+
+- Request validation.
+- Response schemas.
+- Authentication.
+- Object-level authorization.
+- Error handling.
+- Rate limits.
+- Pagination.
+- Idempotency where applicable.
+
+## 24.3 Execution isolation tests
+
+Verify:
+
+- Learner code cannot access unauthorized files.
+- Learner code cannot access application secrets.
+- One learner cannot inspect another learner's execution.
+- Resource limits are enforced.
+- Network restrictions work.
+- Timeouts work.
+- Worker cleanup works.
+- Cancellation works.
+- Failed jobs preserve safe diagnostic information.
+
+These tests must run in an isolated test environment.
+
+## 24.4 Computational correctness tests
+
+Verify that:
+
+- Browser simulation results match independently calculated reference values.
+- Mathematical operations have numerical tests.
+- PyTorch outputs are inspected correctly.
+- Simulation and execution results are not mislabeled.
+- Reproducibility metadata is preserved.
+
+## 24.5 Integration tests
+
+Verify a complete workflow:
+
+1. User signs in.
+2. User opens a laboratory.
+3. User configures an experiment.
+4. User submits execution.
+5. Backend creates a job.
+6. Worker executes the job.
+7. Results are stored.
+8. Frontend retrieves results.
+9. Experiment record is accessible to its owner.
+10. Unauthorized users are denied access.
+
+# 25. ARCHITECTURE ACCEPTANCE CRITERIA
+
+The architecture is accepted when the following conditions are demonstrated.
+
+**AC-001:** The frontend communicates with the backend through documented APIs.
+
+**AC-002:** The backend contains clear module boundaries.
+
+**AC-003:** The four engines have documented responsibilities and interfaces.
+
+**AC-004:** Browser simulations produce verified computational outputs.
+
+**AC-005:** Real Python/PyTorch execution occurs outside the main backend process.
+
+**AC-006:** Execution jobs have a validated lifecycle.
+
+**AC-007:** Worker isolation and resource controls are tested.
+
+**AC-008:** PostgreSQL stores structured application data.
+
+**AC-009:** Object storage handles large artifacts.
+
+**AC-010:** Users cannot access unauthorized experiments, datasets, models, or artifacts.
+
+**AC-011:** Experiment records preserve relevant reproducibility metadata.
+
+**AC-012:** Failures are observable and recoverable where appropriate.
+
+**AC-013:** Core architecture decisions are documented.
+
+**AC-014:** A complete learner-to-execution-to-result workflow passes integration tests.
+
+**AC-015:** The initial architecture can support future expansion without requiring an immediate rewrite.
+
+---
+
+# 26. FINAL ARCHITECTURAL PRINCIPLES
+
+The following principles are mandatory throughout implementation.
+
+1. Keep business logic separate from interface logic.
+2. Keep educational explanations separate from computation implementations.
+3. Keep the four engines logically independent but integrated.
+4. Never execute untrusted learner code in the main backend process.
+5. Never confuse browser simulation with real model training.
+6. Use PostgreSQL for structured application data.
+7. Use object storage for large artifacts.
+8. Treat all learner uploads and code as untrusted.
+9. Enforce authorization at the backend.
+10. Preserve experiment context and reproducibility.
+11. Measure before optimizing.
+12. Avoid premature microservices and infrastructure complexity.
+13. Document significant architectural decisions.
+14. Test boundaries, not just individual functions.
+15. Make failure recovery part of the architecture.
+
+# 27. FINAL SYSTEM VISION
+
+The Neural Network Engineering Academy is not a collection of educational pages with code editors attached.
+
+It is an integrated learning, computational, engineering, and research platform.
+
+Its architecture must support the following complete workflow:
+
+**Learn a concept → Understand its mathematics → Simulate its behavior → Implement it in Python → Execute it with PyTorch → Inspect internal computations → Debug failures → Optimize performance → Record experiments → Conduct research.**
+
+Every architectural decision must contribute to this workflow.
+
+The platform must be understandable to a beginner, technically useful to an engineer, and sufficiently rigorous to support research.
+
+The goal is not maximum architectural complexity.
+
+The goal is a system whose internal structure is reliable, understandable, secure, testable, and capable of growing with the Academy.
+
+---
+
+**END OF DOCUMENT 05**
+
+**NEXT DOCUMENT: DOCUMENT 06: DATABASE ARCHITECTURE & DATA MODEL SPECIFICATION**

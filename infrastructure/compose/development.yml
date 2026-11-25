@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${SQL_USER:?Set SQL_USER in local .env}
+      POSTGRES_PASSWORD: ${SQL_PASSWORD:?Set SQL_PASSWORD in local .env}
+      POSTGRES_DB: ${SQL_DB_NAME:-nna_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - nna_pg_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_USER} -d ${SQL_DB_NAME:-nna_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/app/Dockerfile
+    environment:
+      APP_ENV: development
+      NODE_ENV: development
+      PORT: 3000
+      SQL_HOST: postgres
+      SQL_USER: ${SQL_USER}
+      SQL_PASSWORD: ${SQL_PASSWORD}
+      SQL_DB_NAME: ${SQL_DB_NAME:-nna_dev}
+      OBJECT_STORE_DIR: /app/.nna-object-store
+      EXECUTION_WORKER_CONCURRENCY: 3
+      EXECUTION_JOB_TIMEOUT_SECONDS: 10
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - nna_objects_dev:/app/.nna-object-store
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1024M
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  worker-image-builder:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/worker/Dockerfile
+    profiles: ["worker-image"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    network_mode: "none"
+    user: "65534:65534"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+volumes:
+  nna_pg_dev:
+  nna_objects_dev:

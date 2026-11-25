@@ -1,0 +1,1964 @@
+# NEURAL NETWORK ENGINEERING ACADEMY
+# DOCUMENT 15: TESTING & QUALITY ASSURANCE STRATEGY
+
+**Document Type:** Engineering Quality Specification  
+**Status:** Architecture and implementation standard  
+**Applies To:** Frontend, backend, mathematical simulation, Python/PyTorch execution, data systems, AI assistant, curriculum, research, and deployment  
+**Related Documents:** Documents 01–14
+
+---
+
+## 1. Purpose
+
+This document defines the testing and quality assurance strategy for the Neural Network Engineering Academy.
+
+The Academy is not a conventional learning website. It is an integrated AI research and engineering environment that performs mathematical computation, executes Python/PyTorch workloads, stores experimental evidence, manages datasets and models, and teaches users how to build and evaluate neural networks.
+
+Consequently, quality assurance must verify more than whether pages load or API endpoints return successful responses.
+
+The system must demonstrate that:
+
+1. Mathematical calculations are correct within defined numerical tolerances.
+2. Educational visualizations accurately represent actual computation.
+3. APIs enforce authentication, authorization, validation, and resource ownership.
+4. Python/PyTorch jobs execute within defined security and resource boundaries.
+5. Experiments preserve their configurations, data versions, metrics, and artifacts.
+6. Reproducibility claims are supported by recorded evidence.
+7. Learning content is technically correct and pedagogically coherent.
+8. AI-generated explanations and recommendations are evaluated for correctness and reliability.
+9. The platform remains usable under realistic workloads and failure conditions.
+10. Releases meet explicit acceptance criteria.
+
+The objective is not to maximize the number of tests. The objective is to reduce meaningful uncertainty about system behavior.
+
+---
+
+## 2. Quality Philosophy
+
+### 2.1 Quality is an engineering property
+
+Quality must be designed into the system from the beginning.
+
+It must not be treated as a final activity performed immediately before release.
+
+Every important architectural component must have:
+
+- Defined responsibilities.
+- Explicit contracts.
+- Observable behavior.
+- Testable acceptance criteria.
+- Known failure modes.
+- Appropriate verification methods.
+
+### 2.2 Evidence over assumptions
+
+A feature is not considered correct merely because:
+
+- It works on the developer's machine.
+- A tutorial demonstrated similar behavior.
+- The interface displays the expected output.
+- The implementation appears mathematically reasonable.
+- The API returns HTTP 200.
+- The model produces plausible predictions.
+
+Correctness must be established through appropriate evidence.
+
+For example, a neural network simulation must be tested against independently derived mathematical results, not merely against another function that uses the same potentially incorrect implementation.
+
+### 2.3 Risk-based testing
+
+Testing effort must be proportional to the consequences of failure.
+
+| Component | Failure consequence | Testing priority |
+|---|---|---|
+| Authentication and authorization | Unauthorized access | Critical |
+| Python execution isolation | Cross-user compromise or host exposure | Critical |
+| Mathematical engine | Incorrect learning and computation | Critical |
+| Experiment integrity | Invalid research conclusions | Critical |
+| Dataset and artifact access | Data exposure or corruption | Critical |
+| Training and evaluation | Incorrect model results | High |
+| Curriculum and assessment | Incorrect learning outcomes | High |
+| Dashboard presentation | User confusion | Medium |
+| Decorative animation | Visual inconsistency | Low to medium |
+
+A small visual defect and a cross-tenant data exposure must never receive equivalent priority.
+
+### 2.4 Testing is not a substitute for security architecture
+
+A passing security test does not prove that a system is secure.
+
+Security assurance requires multiple layers:
+
+- Threat modeling.
+- Secure architecture.
+- Defensive implementation.
+- Automated testing.
+- Manual security review.
+- Isolation testing.
+- Monitoring.
+- Incident response.
+- Residual-risk documentation.
+
+---
+
+## 3. Quality Attributes
+
+The Academy must be evaluated against the following quality attributes.
+
+### 3.1 Correctness
+
+The system produces results consistent with its mathematical, functional, and API contracts.
+
+### 3.2 Security
+
+Users cannot access unauthorized resources, escape execution boundaries, or manipulate privileged operations.
+
+### 3.3 Reliability
+
+The platform handles expected failures without losing critical data or entering inconsistent states.
+
+### 3.4 Performance
+
+The system meets defined response-time, computation-time, and resource-consumption targets.
+
+### 3.5 Reproducibility
+
+Experimental results retain enough information to support reconstruction and verification.
+
+### 3.6 Usability
+
+Learners can understand workflows, identify errors, and complete tasks without unnecessary confusion.
+
+### 3.7 Accessibility
+
+The interface supports keyboard navigation, assistive technologies, readable content, and accessible interaction patterns.
+
+### 3.8 Maintainability
+
+Changes can be introduced without causing uncontrolled regressions across domains.
+
+### 3.9 Observability
+
+Failures and unexpected behavior can be detected, diagnosed, and traced to relevant components.
+
+---
+
+## 4. Testing Strategy
+
+The Academy will use a layered testing strategy.
+
+### 4.1 Test pyramid
+
+```text
+                 E2E Tests
+             Critical user journeys
+
+          Integration / Contract Tests
+       APIs, database, queues, workers
+
+             Component Tests
+       Frontend and backend modules
+
+                 Unit Tests
+       Functions, algorithms, utilities
+```
+
+The pyramid is a general guide, not an absolute rule.
+
+Mathematical correctness, execution isolation, and reproducibility require specialized tests that may operate at multiple levels.
+
+### 4.2 Test categories
+
+| Test category | Primary purpose |
+|---|---|
+| Unit | Verify isolated logic |
+| Component | Verify module behavior |
+| Integration | Verify interactions between components |
+| Contract | Verify interfaces and schemas |
+| End-to-end | Verify complete user workflows |
+| Mathematical reference | Verify computation against known results |
+| Property-based | Verify general invariants across generated inputs |
+| Security | Verify security controls and authorization |
+| Performance | Measure behavior under load |
+| Resilience | Verify recovery from failures |
+| Accessibility | Verify accessible interaction |
+| Visual regression | Detect unintended visual changes |
+| Reproducibility | Verify experimental reconstruction |
+
+### 4.3 Test selection rule
+
+For every important requirement, determine:
+
+1. What behavior must be correct?
+2. What failure would violate the requirement?
+3. What evidence would reveal that failure?
+4. Which test level can produce that evidence?
+5. What are the limitations of that test?
+
+Do not create tests merely to increase test counts.
+
+---
+
+## 5. Test Environment Architecture
+
+Testing must occur in environments that resemble the intended deployment architecture.
+
+### 5.1 Environment separation
+
+The platform should maintain distinct environments:
+
+- Local development.
+- Continuous integration.
+- Integration testing.
+- Staging.
+- Production.
+
+Production data must not be copied into development or test environments without an approved privacy and security process.
+
+### 5.2 Environment consistency
+
+Where practical, use:
+
+- Dockerized PostgreSQL.
+- Version-pinned Python dependencies.
+- Version-pinned Node dependencies.
+- Explicit PyTorch versions.
+- Controlled environment variables.
+- Reproducible test fixtures.
+- Infrastructure configuration stored in version control.
+
+The purpose is to reduce differences between development, testing, and deployment.
+
+### 5.3 Test infrastructure
+
+The test environment may include:
+
+- Frontend test runner.
+- Backend test runner.
+- PostgreSQL test database.
+- Redis test instance.
+- Object storage emulator or isolated test bucket.
+- Docker execution worker.
+- Mock external AI providers.
+- Browser automation.
+- Performance testing tools.
+- Security scanning tools.
+
+Test infrastructure must be isolated from production infrastructure.
+
+---
+
+## 6. Test Data Strategy
+
+### 6.1 Synthetic data
+
+Use synthetic data for:
+
+- User accounts.
+- Tenant records.
+- Dataset samples.
+- Neural network inputs.
+- Model outputs.
+- Experiment configurations.
+- Job lifecycle events.
+- Security test cases.
+
+Synthetic data should be designed to expose important edge cases.
+
+### 6.2 Mathematical fixtures
+
+Create small, deterministic mathematical fixtures.
+
+Example:
+
+```text
+Input:
+x = [2, 3]
+
+Weights:
+w = [4, 5]
+
+Bias:
+b = 1
+
+Expected:
+z = 2*4 + 3*5 + 1
+z = 24
+```
+
+This fixture verifies a simple weighted sum.
+
+Additional fixtures should cover:
+
+- Negative values.
+- Zero values.
+- Large values.
+- Small values.
+- Multiple neurons.
+- Multiple layers.
+- Batch inputs.
+- Invalid tensor dimensions.
+
+### 6.3 Dataset fixtures
+
+Use small datasets with known properties.
+
+Examples:
+
+- Linearly separable binary classification.
+- XOR classification.
+- Simple regression.
+- Synthetic image patterns.
+- Tiny text classification samples.
+
+Each fixture should document:
+
+- Data generation method.
+- Expected shape.
+- Label distribution.
+- Intended learning task.
+- Known limitations.
+
+### 6.4 Test data integrity
+
+Tests must verify that:
+
+- Dataset versions remain immutable.
+- Train, validation, and test splits are distinguishable.
+- Test data is not accidentally used for training.
+- Dataset transformations are recorded.
+- Data leakage warnings are triggered when applicable.
+
+---
+
+## 7. Frontend Testing
+
+The frontend is responsible for presenting computation and engineering workflows accurately.
+
+### 7.1 Unit tests
+
+Test isolated frontend logic:
+
+- Formatting functions.
+- Shape-display utilities.
+- Metric transformations.
+- Configuration validation.
+- State transition functions.
+- Permission-based rendering.
+- Error mapping.
+- Data parsing.
+
+### 7.2 Component tests
+
+Verify important components:
+
+- Navigation.
+- Lesson panels.
+- Network layer cards.
+- Tensor inspectors.
+- Activation plots.
+- Loss charts.
+- Training controls.
+- Experiment tables.
+- Job status indicators.
+- Artifact lists.
+- AI assistant panels.
+
+Components must be tested in:
+
+- Normal state.
+- Loading state.
+- Empty state.
+- Error state.
+- Disabled state.
+- Permission-restricted state.
+
+### 7.3 Integration tests
+
+Verify frontend interactions with backend contracts.
+
+Examples:
+
+- Creating a laboratory session.
+- Saving an experiment configuration.
+- Submitting a training job.
+- Receiving job updates.
+- Cancelling a job.
+- Downloading an authorized artifact.
+- Comparing experiments.
+
+### 7.4 End-to-end tests
+
+Automate critical user journeys.
+
+**Journey A: Beginner learning**
+
+1. User signs in.
+2. Opens the curriculum.
+3. Starts a lesson.
+4. Runs a guided simulation.
+5. Completes an exercise.
+6. Receives assessment feedback.
+7. Progress is recorded.
+
+**Journey B: Neural network inspection**
+
+1. User opens the network builder.
+2. Creates a small network.
+3. Supplies input values.
+4. Executes forward propagation.
+5. Inspects intermediate tensors.
+6. Verifies the output and loss.
+
+**Journey C: Real model training**
+
+1. User selects a dataset.
+2. Configures a model.
+3. Defines training parameters.
+4. Submits a job.
+5. Monitors execution.
+6. Reviews metrics.
+7. Opens the resulting model artifact.
+
+### 7.5 Visual regression
+
+Visual regression tests should cover stable, high-value screens.
+
+They must account for:
+
+- Font rendering differences.
+- Browser differences.
+- Responsive layout.
+- Dynamic content.
+- Animation timing.
+
+Do not make every minor pixel difference a release blocker. Establish thresholds and review significant changes.
+
+### 7.6 Accessibility testing
+
+Test:
+
+- Keyboard navigation.
+- Focus visibility.
+- Semantic HTML.
+- Accessible labels.
+- Screen-reader announcements.
+- Color contrast.
+- Form error descriptions.
+- Modal focus management.
+- Reduced-motion behavior.
+
+Automated accessibility checks must be supplemented by manual testing.
+
+### 7.7 Browser compatibility
+
+Define a supported browser matrix.
+
+At minimum, test the current supported versions of major desktop browsers and verify responsive behavior at representative viewport sizes.
+
+---
+
+## 8. Backend and API Testing
+
+The backend must enforce all critical rules independently of the frontend.
+
+### 8.1 Endpoint testing
+
+For every endpoint, test:
+
+- Valid request.
+- Invalid request.
+- Missing required fields.
+- Incorrect field types.
+- Boundary values.
+- Unauthorized request.
+- Forbidden request.
+- Missing resource.
+- Duplicate request.
+- Unexpected internal failure.
+
+### 8.2 Schema and validation
+
+Verify that:
+
+- Request schemas reject invalid input.
+- Response schemas match the API contract.
+- Unknown or prohibited fields are handled according to policy.
+- Numeric values are bounded.
+- Resource identifiers are validated.
+- Error responses do not expose internal stack traces or secrets.
+
+### 8.3 Authorization testing
+
+Test both role-based and resource-level authorization.
+
+Example:
+
+```text
+User A creates experiment A.
+
+User B attempts to:
+- Read experiment A.
+- Modify experiment A.
+- Delete experiment A.
+- Access its metrics.
+- Download its artifacts.
+- Cancel its execution job.
+```
+
+Expected behavior:
+
+```text
+Every unauthorized operation is denied.
+```
+
+A valid authenticated session does not imply permission to access every resource.
+
+### 8.4 BOLA and IDOR testing
+
+For every resource endpoint, test whether changing an identifier allows access to another user's object.
+
+Examples:
+
+```text
+GET /api/v1/experiments/{experiment_id}
+GET /api/v1/models/{model_id}
+GET /api/v1/artifacts/{artifact_id}
+GET /api/v1/jobs/{job_id}
+```
+
+Authorization must be enforced server-side for every request.
+
+### 8.5 Session and CSRF testing
+
+Verify:
+
+- Session expiration.
+- Session invalidation.
+- Logout behavior.
+- Secure cookie attributes.
+- CSRF protection for state-changing browser requests.
+- Session rotation after authentication or privilege changes.
+
+### 8.6 Rate limiting
+
+Test:
+
+- Authentication attempts.
+- Job submission.
+- Dataset uploads.
+- AI assistant requests.
+- Expensive simulation requests.
+- Artifact downloads.
+
+Rate limits must be enforced by the backend, not merely by frontend controls.
+
+### 8.7 Idempotency
+
+For operations that support idempotency, verify that repeated requests do not create unintended duplicate resources or jobs.
+
+Example:
+
+```text
+Client submits job.
+Network timeout occurs.
+Client retries with the same idempotency key.
+```
+
+Expected behavior:
+
+The system returns the existing job result or identifier rather than creating a second execution.
+
+---
+
+## 9. Database Testing
+
+### 9.1 Schema tests
+
+Verify:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Nullability.
+- Index definitions.
+- Default values.
+- Timestamp behavior.
+
+### 9.2 Migration tests
+
+Every migration must be tested against a clean database.
+
+Verify:
+
+1. A new database can be created from the migration history.
+2. Existing test data survives applicable upgrades.
+3. Constraints are preserved.
+4. Rollback or recovery procedures are documented where supported.
+5. Application code remains compatible with the intended migration sequence.
+
+### 9.3 Transaction tests
+
+Test:
+
+- Successful transactions.
+- Rollbacks.
+- Partial failures.
+- Concurrent updates.
+- Duplicate submissions.
+- Isolation behavior.
+- Deadlock handling where applicable.
+
+### 9.4 Referential integrity
+
+Verify that deleting or archiving a resource does not create invalid references.
+
+Special attention is required for polymorphic references that do not use ordinary foreign keys.
+
+Where strict integrity is required, use explicit association tables or another enforceable design.
+
+### 9.5 Backup and restoration
+
+A backup is not considered reliable until restoration has been tested.
+
+Test:
+
+- Database backup.
+- Database restore.
+- Object storage recovery.
+- Metadata-to-artifact consistency.
+- Recovery time.
+- Recovery point.
+
+---
+
+## 10. Mathematical and Simulation Engine Validation
+
+The mathematical simulation engine is one of the highest-risk components of the Academy.
+
+Incorrect calculations can teach incorrect neural network concepts while appearing visually convincing.
+
+### 10.1 Independent reference calculations
+
+Every core mathematical operation must have reference tests.
+
+Reference results should be derived independently from the implementation under test.
+
+Acceptable reference methods include:
+
+- Hand-calculated small examples.
+- Independently written NumPy calculations.
+- Trusted framework calculations.
+- Analytically derived gradients.
+
+Do not compare an implementation against a reference that simply reuses the same potentially defective code.
+
+### 10.2 Tensor shape validation
+
+Test:
+
+- Vector dimensions.
+- Matrix dimensions.
+- Batch dimensions.
+- Layer compatibility.
+- Weight orientation.
+- Bias broadcasting.
+- Invalid shape combinations.
+- Empty tensors where supported.
+- Unsupported tensor types.
+
+The engine must produce clear errors for invalid operations.
+
+### 10.3 Forward propagation
+
+Verify the calculation:
+
+\[
+Z = XW + b
+\]
+
+and the activation:
+
+\[
+A = f(Z)
+\]
+
+Test:
+
+- Single neuron.
+- Multiple neurons.
+- Multiple layers.
+- Batch inputs.
+- Different activations.
+- Bias handling.
+- Network topology.
+
+### 10.4 Activation functions
+
+Test:
+
+- Linear.
+- Sigmoid.
+- Tanh.
+- ReLU.
+- Leaky ReLU.
+- Softmax.
+- GELU.
+- SiLU.
+
+Verify expected values, output ranges, and numerical behavior.
+
+### 10.5 Loss functions
+
+Test:
+
+- Mean squared error.
+- Binary cross-entropy.
+- Categorical cross-entropy.
+
+Verify:
+
+- Correct reduction behavior.
+- Correct target format.
+- Correct batch handling.
+- Numerical stability.
+- Expected loss for known predictions.
+
+### 10.6 Backpropagation
+
+Backpropagation must be validated using both analytical and numerical methods.
+
+For a parameter \(\theta\), use the finite-difference approximation:
+
+\[
+\frac{\partial L}{\partial \theta}
+\approx
+\frac{L(\theta+\epsilon)-L(\theta-\epsilon)}
+{2\epsilon}
+\]
+
+Compare this estimate against the analytical gradient.
+
+Use appropriate tolerances and test multiple parameters.
+
+Finite-difference checks are particularly important for:
+
+- Weight gradients.
+- Bias gradients.
+- Activation derivatives.
+- Loss derivatives.
+- Multi-layer gradient propagation.
+
+### 10.7 Optimizer testing
+
+Verify:
+
+- Gradient descent.
+- SGD.
+- Momentum.
+- RMSprop.
+- Adam.
+- AdamW.
+
+Tests must cover:
+
+- Parameter updates.
+- Learning-rate behavior.
+- Optimizer state.
+- Bias correction.
+- Weight decay.
+- Reset behavior.
+- Invalid hyperparameters.
+
+### 10.8 Numerical stability
+
+Test behavior for:
+
+- Very large logits.
+- Very small probabilities.
+- Overflow.
+- Underflow.
+- NaN.
+- Infinity.
+- Division by zero.
+- Gradient explosion.
+- Gradient vanishing.
+
+The engine must either produce stable results or report a controlled numerical failure.
+
+### 10.9 Browser simulation versus PyTorch
+
+The browser simulation and PyTorch implementation must share reference fixtures.
+
+Compare:
+
+- Forward outputs.
+- Loss values.
+- Gradients.
+- Parameter updates.
+- Small training runs.
+
+Define numerical tolerances based on:
+
+- Data type.
+- Operation.
+- Accumulation order.
+- Framework implementation.
+- Device.
+
+Do not require bitwise equality when the computation environments are not designed to be bitwise deterministic.
+
+### 10.10 Property-based testing
+
+Test mathematical invariants across generated inputs.
+
+Examples:
+
+- ReLU output is never negative.
+- Softmax probabilities sum approximately to one.
+- A valid linear layer preserves the expected output dimension.
+- A zero learning rate does not update parameters through ordinary gradient-based updates.
+- Loss is finite for valid bounded inputs.
+- A correctly configured network produces consistent output shapes.
+
+Property-based tests should generate both valid and invalid cases.
+
+---
+
+## 11. Python/PyTorch Execution Infrastructure Testing
+
+The execution infrastructure must be tested as a security-sensitive distributed workflow, even when the first release uses a single machine.
+
+### 11.1 Job lifecycle
+
+Test all supported transitions:
+
+```text
+queued
+  -> scheduled
+  -> starting
+  -> running
+  -> completed
+```
+
+Also test:
+
+```text
+running
+  -> cancelling
+  -> cancelled
+```
+
+And failure states:
+
+```text
+failed
+timed_out
+resource_exhausted
+```
+
+Invalid transitions must be rejected.
+
+### 11.2 Job submission
+
+Verify:
+
+- Valid configuration.
+- Invalid configuration.
+- Duplicate submission.
+- Unauthorized submission.
+- Queue failure.
+- Worker unavailable.
+- Resource limit exceeded.
+
+### 11.3 Cancellation
+
+Test cancellation:
+
+- Before worker startup.
+- During initialization.
+- During training.
+- During artifact writing.
+- After completion.
+
+The system must distinguish a cancellation request from confirmed termination.
+
+### 11.4 Timeout and resource limits
+
+Verify enforcement of:
+
+- CPU limits.
+- Memory limits.
+- Disk limits.
+- Execution time.
+- Process count.
+- Job concurrency.
+
+Resource exhaustion must not destabilize unrelated jobs.
+
+### 11.5 Worker failure recovery
+
+Simulate:
+
+- Worker process crash.
+- Container termination.
+- Queue interruption.
+- Database connection loss.
+- Object storage failure.
+- Partial artifact upload.
+
+Verify that jobs enter valid states and that recovery does not create duplicate execution or corrupt records.
+
+### 11.6 Cleanup
+
+After execution, verify:
+
+- Temporary files are removed.
+- Containers are terminated.
+- Processes are stopped.
+- Temporary credentials are revoked.
+- Job-specific storage is cleaned according to retention policy.
+- Logs and required artifacts remain available.
+
+### 11.7 Isolation testing
+
+Test whether one job can:
+
+- Read another job's files.
+- Access another user's artifacts.
+- Reach the host filesystem.
+- Access the Docker socket.
+- Access internal services.
+- Use unauthorized network connections.
+- Exceed its resource allocation.
+- Persist beyond its permitted lifetime.
+
+Docker is a useful isolation mechanism, but it is not automatically a complete security boundary for arbitrary hostile code.
+
+Document the residual risk and consider stronger isolation technologies when the threat model requires them.
+
+---
+
+## 12. Security Testing
+
+Security tests must be derived from the threat model in Document 11.
+
+### 12.1 Authentication and authorization
+
+Test:
+
+- Authentication bypass.
+- Session fixation.
+- Session expiration.
+- Privilege escalation.
+- Role manipulation.
+- Resource ownership bypass.
+- Cross-tenant access.
+
+### 12.2 API security
+
+Test:
+
+- BOLA/IDOR.
+- Mass assignment.
+- Injection.
+- Improper input validation.
+- Rate-limit bypass.
+- CSRF.
+- CORS misconfiguration.
+- Sensitive error leakage.
+
+### 12.3 File and artifact security
+
+Test:
+
+- Unauthorized downloads.
+- Expired presigned URLs.
+- Upload size limits.
+- MIME and file-type validation.
+- Archive path traversal.
+- Decompression bombs.
+- Malicious filenames.
+- Checksum mismatch.
+- Artifact replacement.
+
+### 12.4 Execution security
+
+Test:
+
+- Network restrictions.
+- Filesystem restrictions.
+- Privilege restrictions.
+- Process limits.
+- Container cleanup.
+- Credential isolation.
+- Host boundary protections.
+
+Security testing must be performed in a controlled environment with explicit authorization.
+
+### 12.5 Dependency and supply-chain security
+
+Include:
+
+- Dependency vulnerability scanning.
+- Container image scanning.
+- Secret scanning.
+- License checks.
+- SBOM generation.
+- Build provenance where practical.
+
+A clean scan does not guarantee that a dependency is safe. Critical findings require review and remediation decisions.
+
+### 12.6 AI security
+
+Test:
+
+- Direct prompt injection.
+- Indirect prompt injection from documents and datasets.
+- Unauthorized tool invocation.
+- Sensitive information disclosure.
+- Cross-user retrieval leakage.
+- Unsafe generated code execution.
+- Misleading or fabricated citations.
+
+The AI assistant must not bypass backend authorization or execute tools solely because a prompt requests it.
+
+---
+
+## 13. Experiment Tracking and Reproducibility Testing
+
+Experiment tracking must preserve the integrity of research evidence.
+
+### 13.1 Configuration integrity
+
+Verify that:
+
+- Run configurations are captured at submission.
+- Historical configurations cannot be silently modified.
+- Model and dataset versions are recorded.
+- Environment details are recorded.
+- Random seeds are stored where applicable.
+
+### 13.2 Dataset integrity
+
+Test:
+
+- Dataset version identity.
+- Split identity.
+- Transformation records.
+- Data checksums.
+- Access permissions.
+- Leakage detection.
+
+### 13.3 Metric integrity
+
+Verify:
+
+- Metrics are associated with the correct run.
+- Metric steps are valid.
+- Timestamps are recorded.
+- Non-finite values are handled.
+- Metric names and semantics are documented.
+- Missing metrics are not silently fabricated.
+
+### 13.4 Artifact integrity
+
+Verify:
+
+- Artifact metadata.
+- Checksums.
+- Storage references.
+- Access permissions.
+- Upload completion.
+- Download integrity.
+- Retention rules.
+
+### 13.5 Reproduction tests
+
+Select representative experiments and attempt reconstruction.
+
+Record:
+
+- Original manifest.
+- Reconstruction environment.
+- Differences.
+- Reproduction result.
+- Numerical tolerance.
+- Unavailable dependencies.
+- Determinism limitations.
+
+A failed reproduction must be recorded honestly. It must not be converted into a successful result through undocumented configuration changes.
+
+### 13.6 Experiment comparison
+
+Verify that comparisons account for:
+
+- Dataset version.
+- Model architecture.
+- Training configuration.
+- Evaluation method.
+- Metric definition.
+- Evaluation split.
+
+The interface must warn when experiments are not directly comparable.
+
+---
+
+## 14. Curriculum and Learning Experience Quality
+
+The Academy must verify educational correctness as well as software correctness.
+
+### 14.1 Lesson quality checks
+
+Every lesson must have:
+
+- Clear learning objectives.
+- Defined prerequisites.
+- Accurate terminology.
+- Correct mathematical explanations.
+- A coherent sequence.
+- Appropriate examples.
+- A practical activity.
+- An assessment method.
+
+### 14.2 Objective alignment
+
+Each assessment must measure the objective it claims to measure.
+
+Example:
+
+If the objective is to understand backpropagation, a multiple-choice question about the definition of a neural network is insufficient.
+
+The assessment should require the learner to calculate, inspect, explain, or debug gradient behavior.
+
+### 14.3 Challenge validation
+
+Verify that:
+
+- Challenge instructions are unambiguous.
+- Starter code works.
+- Expected outputs are valid.
+- Tests distinguish correct and incorrect solutions.
+- Hints do not reveal answers prematurely.
+- Difficulty matches the stated level.
+
+### 14.4 Learning workflow tests
+
+Test complete workflows:
+
+- Learn a concept.
+- Observe a simulation.
+- Modify a parameter.
+- Predict an outcome.
+- Run the experiment.
+- Compare prediction and result.
+- Explain the discrepancy.
+- Record progress.
+
+### 14.5 Mastery assessment
+
+Mastery must be based on demonstrated evidence, not merely lesson completion.
+
+Evidence may include:
+
+- Correct calculations.
+- Successful implementation.
+- Debugging performance.
+- Transfer to a new problem.
+- Repeated performance.
+- Explanation supported by practical work.
+
+---
+
+## 15. AI Learning Assistant Quality
+
+The AI assistant must be evaluated as a probabilistic system.
+
+### 15.1 Correctness
+
+Create a benchmark set of questions covering:
+
+- Mathematical concepts.
+- Neural network implementation.
+- Debugging.
+- Architecture selection.
+- Training failures.
+- Research methodology.
+- Security and execution constraints.
+
+Expert-reviewed answers should define acceptable responses.
+
+### 15.2 Groundedness
+
+Verify that the assistant:
+
+- Uses approved knowledge sources.
+- Distinguishes retrieved evidence from inference.
+- Does not invent citations.
+- Identifies uncertainty.
+- Does not claim to have executed code when it has not.
+
+### 15.3 Tool-use correctness
+
+Test:
+
+- Authorized tool selection.
+- Correct argument validation.
+- Permission checks.
+- Error handling.
+- Tool output interpretation.
+- Safe execution boundaries.
+
+### 15.4 Pedagogical quality
+
+Evaluate whether responses:
+
+- Address the learner's actual question.
+- Explain relevant mechanisms.
+- Avoid unnecessary complexity.
+- Provide appropriate examples.
+- Encourage reasoning.
+- Avoid giving away challenge solutions when inappropriate.
+
+### 15.5 AI evaluation metrics
+
+Track appropriate metrics, including:
+
+- Technical correctness.
+- Groundedness.
+- Citation accuracy.
+- Tool-use success.
+- Unsafe action rate.
+- User task completion.
+- Learner satisfaction.
+- Expert review scores.
+
+No single metric is sufficient to establish AI assistant quality.
+
+---
+
+## 16. Research Quality Assurance
+
+Research features must preserve the distinction between observation, hypothesis, evidence, and conclusion.
+
+### 16.1 Hypothesis and evidence linkage
+
+Verify that research experiments can be associated with:
+
+- Research questions.
+- Hypotheses.
+- Methods.
+- Dataset versions.
+- Evaluation metrics.
+- Results.
+- Conclusions.
+
+### 16.2 Statistical correctness
+
+Where statistical analysis is supported, test:
+
+- Metric definitions.
+- Sample counts.
+- Confidence intervals.
+- Statistical assumptions.
+- Multiple-comparison handling where relevant.
+- Correct interpretation of significance.
+
+### 16.3 Evaluation leakage
+
+Test whether:
+
+- Test data is excluded from training.
+- Validation data is used appropriately.
+- Preprocessing does not leak test information.
+- Model selection does not improperly use final test results.
+
+### 16.4 Negative results
+
+The system must support recording:
+
+- Failed experiments.
+- Null results.
+- Unexpected outcomes.
+- Hypotheses rejected by evidence.
+- Limitations.
+
+A research system that only preserves successful results encourages biased conclusions.
+
+---
+
+## 17. Performance Testing
+
+Performance tests must reflect realistic workloads.
+
+### 17.1 Load testing
+
+Measure behavior under expected traffic.
+
+Test:
+
+- Concurrent users.
+- API request volume.
+- Database query load.
+- Job submission rate.
+- Metric ingestion.
+- Artifact uploads.
+
+### 17.2 Stress testing
+
+Increase load beyond expected operating conditions to identify:
+
+- Saturation points.
+- Queue growth.
+- Memory exhaustion.
+- Database bottlenecks.
+- Worker contention.
+- Failure behavior.
+
+### 17.3 Soak testing
+
+Run sustained workloads to identify:
+
+- Memory leaks.
+- Resource accumulation.
+- Queue instability.
+- Long-term degradation.
+- Artifact storage growth.
+
+### 17.4 Spike testing
+
+Simulate sudden increases in:
+
+- User traffic.
+- Job submissions.
+- AI requests.
+- Dataset uploads.
+
+Verify that the platform degrades predictably and recovers.
+
+### 17.5 Performance metrics
+
+Track:
+
+- API latency percentiles.
+- Error rate.
+- Throughput.
+- Queue wait time.
+- Job startup time.
+- Training throughput.
+- Memory utilization.
+- CPU utilization.
+- Database connection utilization.
+- Artifact transfer time.
+
+Performance thresholds must be defined from product requirements and measured infrastructure, not arbitrary universal numbers.
+
+---
+
+## 18. Reliability and Resilience Testing
+
+The Academy must be tested under partial failure.
+
+### 18.1 Fault injection
+
+Simulate:
+
+- Database unavailability.
+- Redis unavailability.
+- Object storage failure.
+- Worker crash.
+- Network interruption.
+- AI provider timeout.
+- Queue backlog.
+- Disk exhaustion.
+
+### 18.2 Recovery behavior
+
+Verify:
+
+- User-facing errors are understandable.
+- Jobs do not enter invalid states.
+- Retry behavior is bounded.
+- Idempotency is preserved.
+- Critical records are not lost.
+- Recovery procedures work.
+
+### 18.3 Retry policy
+
+Retries must be limited and appropriate.
+
+Do not automatically retry every failure.
+
+For example:
+
+- Temporary network failure may be retryable.
+- Invalid user configuration is not retryable.
+- Unauthorized access is not retryable.
+- A non-idempotent operation requires special handling.
+
+### 18.4 Recovery objectives
+
+Define and test:
+
+- Recovery Time Objective (RTO).
+- Recovery Point Objective (RPO).
+
+These objectives must be based on actual product requirements and operational capacity.
+
+---
+
+## 19. Observability and Quality Metrics
+
+Testing must be supported by production observability.
+
+### 19.1 Logs
+
+Logs should capture:
+
+- Request identifiers.
+- Job identifiers.
+- Relevant user or tenant identifiers where appropriate.
+- Error categories.
+- State transitions.
+- Worker lifecycle events.
+
+Do not log passwords, secrets, session tokens, or sensitive dataset contents.
+
+### 19.2 Metrics
+
+Monitor:
+
+- Request success and failure.
+- API latency.
+- Queue depth.
+- Worker availability.
+- Job failure rate.
+- Job timeout rate.
+- Resource exhaustion.
+- Artifact storage failures.
+- Experiment manifest completeness.
+
+### 19.3 Tracing
+
+Use distributed tracing where useful to connect:
+
+```text
+API request
+  -> job submission
+  -> queue
+  -> worker
+  -> artifact storage
+  -> result persistence
+```
+
+### 19.4 Quality dashboard
+
+The engineering dashboard should show:
+
+- Test pass/fail trends.
+- Flaky test rate.
+- Defect severity.
+- Security findings.
+- Performance regressions.
+- Job reliability.
+- Reproducibility success.
+- Release readiness.
+
+---
+
+## 20. CI/CD Quality Gates
+
+Quality checks must be integrated into development.
+
+### 20.1 Pull request gates
+
+Every pull request should run appropriate fast checks:
+
+1. Formatting.
+2. Linting.
+3. Type checking.
+4. Unit tests.
+5. Relevant component tests.
+6. API contract tests.
+7. Mathematical reference tests.
+8. Secret scanning.
+9. Dependency scanning.
+10. Migration validation.
+
+### 20.2 Main branch gates
+
+The main branch should require:
+
+- Passing required tests.
+- Reviewed code.
+- No unresolved critical security findings.
+- Valid database migrations.
+- Successful build.
+- Required integration tests.
+
+### 20.3 Nightly or scheduled tests
+
+Run deeper tests separately:
+
+- Full end-to-end suite.
+- Large mathematical test sets.
+- Security integration tests.
+- Worker isolation tests.
+- Performance tests.
+- Long-running resilience tests.
+- Reproducibility tests.
+
+This prevents slow or resource-intensive tests from unnecessarily blocking every small development change while preserving release assurance.
+
+### 20.4 CI failure policy
+
+A failing required test must not be ignored without an explicit decision.
+
+If a test is temporarily disabled:
+
+- Record the reason.
+- Assign an owner.
+- Document the risk.
+- Define a resolution date.
+- Prevent the exception from becoming permanent by default.
+
+---
+
+## 21. Test Case Template
+
+Every important test should contain:
+
+```text
+Test ID:
+Requirement:
+Component:
+Risk:
+Preconditions:
+Test data:
+Steps:
+Expected result:
+Observed result:
+Pass / Fail:
+Evidence:
+Environment:
+Notes:
+```
+
+For mathematical tests, also record:
+
+```text
+Reference calculation:
+Numerical tolerance:
+Input tensor shapes:
+Expected tensor shapes:
+Data type:
+```
+
+For security tests, also record:
+
+```text
+Threat:
+Security boundary:
+Attacker capability:
+Expected control:
+Observed behavior:
+Residual risk:
+```
+
+---
+
+## 22. Defect Classification
+
+### 22.1 Severity
+
+| Severity | Definition |
+|---|---|
+| Critical | Security compromise, data loss, severe integrity failure, or system-wide outage |
+| High | Major feature failure, significant unauthorized access, or incorrect critical computation |
+| Medium | Important functionality degraded with a reasonable workaround |
+| Low | Minor defect with limited impact |
+
+### 22.2 Priority
+
+Priority determines when a defect should be addressed.
+
+Severity and priority are related but not identical.
+
+A low-severity defect may have high priority if it blocks a release or affects a widely used workflow.
+
+### 22.3 Defect resolution
+
+A defect is not considered resolved merely because the code changed.
+
+Resolution requires:
+
+1. Reproducing the original failure.
+2. Identifying the underlying cause.
+3. Implementing a correction.
+4. Adding a regression test where appropriate.
+5. Verifying the correction.
+6. Checking for related failure modes.
+
+---
+
+## 23. Release Readiness
+
+A release must satisfy explicit criteria.
+
+### 23.1 Functional readiness
+
+- Critical user workflows pass.
+- Required API contracts are stable.
+- Database migrations are validated.
+- Execution job lifecycle is correct.
+- Artifact access works.
+
+### 23.2 Mathematical readiness
+
+- Core reference tests pass.
+- Gradient checks pass within defined tolerances.
+- Numerical stability tests pass.
+- Simulation-to-reference comparisons are valid.
+
+### 23.3 Security readiness
+
+- Critical and high-risk findings are resolved or formally accepted.
+- Resource-level authorization is tested.
+- Worker isolation tests pass.
+- Secrets are not exposed.
+- Artifact access controls are verified.
+
+### 23.4 Reliability readiness
+
+- Failure handling is tested.
+- Recovery procedures are documented.
+- Backup restoration is verified.
+- Monitoring and alerting are operational.
+
+### 23.5 Learning readiness
+
+- Lessons meet authoring standards.
+- Exercises have validated expected results.
+- Assessments align with objectives.
+- Critical learning workflows are usable.
+
+### 23.6 Research readiness
+
+- Experiment manifests are complete.
+- Dataset and model versions are recorded.
+- Metrics and artifacts are traceable.
+- Reproducibility limitations are documented.
+
+---
+
+## 24. Rollback and Release Recovery
+
+Every production release must have a recovery plan.
+
+The plan should define:
+
+- What constitutes a rollback trigger.
+- How application versions are reverted.
+- How database migrations are handled.
+- How incompatible data changes are managed.
+- How running jobs are handled.
+- How users are informed of interrupted workflows.
+
+Database changes must be designed to minimize the risk of an application rollback becoming impossible.
+
+Use backward-compatible migration patterns where practical.
+
+---
+
+## 25. Test Automation Architecture
+
+Suggested structure:
+
+```text
+tests/
+├── frontend/
+│   ├── unit/
+│   ├── components/
+│   ├── integration/
+│   ├── e2e/
+│   ├── accessibility/
+│   └── visual/
+│
+├── backend/
+│   ├── unit/
+│   ├── api/
+│   ├── integration/
+│   ├── authorization/
+│   ├── database/
+│   └── migrations/
+│
+├── simulation/
+│   ├── reference/
+│   ├── shapes/
+│   ├── activations/
+│   ├── forward/
+│   ├── losses/
+│   ├── gradients/
+│   ├── optimizers/
+│   └── numerical_stability/
+│
+├── execution/
+│   ├── lifecycle/
+│   ├── cancellation/
+│   ├── resource_limits/
+│   ├── isolation/
+│   └── recovery/
+│
+├── experiments/
+│   ├── manifests/
+│   ├── metrics/
+│   ├── artifacts/
+│   └── reproducibility/
+│
+├── security/
+│   ├── api/
+│   ├── tenancy/
+│   ├── storage/
+│   ├── execution/
+│   └── ai/
+│
+├── performance/
+├── resilience/
+└── fixtures/
+```
+
+The structure may evolve, but tests must remain organized by responsibility and risk.
+
+---
+
+## 26. Implementation Phases
+
+### Phase 1: Quality foundation
+
+Implement:
+
+- Test framework configuration.
+- Unit testing.
+- Backend API tests.
+- Database test fixtures.
+- CI formatting, linting, and type checks.
+- Basic frontend component tests.
+
+### Phase 2: Mathematical correctness
+
+Implement:
+
+- Reference calculations.
+- Tensor shape tests.
+- Forward propagation tests.
+- Loss tests.
+- Gradient checks.
+- Optimizer tests.
+- Numerical stability tests.
+
+### Phase 3: API and multi-user security
+
+Implement:
+
+- Authentication tests.
+- Authorization tests.
+- BOLA/IDOR tests.
+- Session and CSRF tests.
+- Tenant isolation tests.
+- Artifact access tests.
+
+### Phase 4: Execution reliability
+
+Implement:
+
+- Job lifecycle tests.
+- Cancellation tests.
+- Resource limit tests.
+- Worker crash recovery.
+- Cleanup tests.
+- Isolation tests.
+
+### Phase 5: Experiment integrity
+
+Implement:
+
+- Manifest validation.
+- Dataset and model version tests.
+- Metric integrity tests.
+- Artifact checksum tests.
+- Reproduction workflows.
+
+### Phase 6: Product and learning quality
+
+Implement:
+
+- E2E learner workflows.
+- Curriculum validation.
+- Assessment validation.
+- AI assistant evaluation.
+- Accessibility checks.
+
+### Phase 7: Operational maturity
+
+Implement:
+
+- Load tests.
+- Stress and soak tests.
+- Fault injection.
+- Backup restoration.
+- Release gates.
+- Quality dashboards.
+
+---
+
+## 27. MVP Quality Scope
+
+The MVP must not attempt to automate every advanced quality process immediately.
+
+However, it must establish the foundations that prevent dangerous architectural shortcuts.
+
+### Required for MVP
+
+- Unit testing.
+- Backend API integration tests.
+- Database migration tests.
+- Authentication and authorization tests.
+- Cross-user resource access tests.
+- Mathematical reference tests.
+- Forward propagation and loss validation.
+- Basic gradient checks.
+- Python job lifecycle tests.
+- Execution timeout and resource limit tests.
+- Artifact access tests.
+- Basic end-to-end learning workflow.
+- CI quality gates.
+- Error logging and monitoring.
+
+### Deferred to later phases
+
+- Extensive visual regression coverage.
+- Large-scale distributed worker stress tests.
+- Advanced GPU performance benchmarking.
+- Full AI adversarial evaluation suite.
+- Long-duration reproducibility campaigns.
+- Advanced chaos engineering.
+
+Deferred does not mean ignored. Each item must have an owner and a planned maturity stage.
+
+---
+
+## 28. Quality Governance
+
+Quality ownership must be explicit.
+
+### Engineering team
+
+Responsible for:
+
+- Implementing tests.
+- Maintaining test reliability.
+- Fixing defects.
+- Documenting limitations.
+- Preserving contracts.
+
+### Architecture owner
+
+Responsible for:
+
+- Defining quality standards.
+- Reviewing architectural risk.
+- Approving significant exceptions.
+- Maintaining traceability between requirements and tests.
+
+### Curriculum owner
+
+Responsible for:
+
+- Mathematical and conceptual correctness.
+- Lesson quality.
+- Challenge validity.
+- Assessment alignment.
+
+### Security owner
+
+Responsible for:
+
+- Threat-model-driven testing.
+- Security review.
+- Isolation validation.
+- Risk acceptance and remediation tracking.
+
+### Release owner
+
+Responsible for:
+
+- Release readiness.
+- Quality gate verification.
+- Rollback planning.
+- Release evidence.
+
+---
+
+## 29. Acceptance Criteria
+
+Document 15 is considered implemented when:
+
+1. A consistent test strategy exists across all major domains.
+2. Critical requirements map to verification methods.
+3. Mathematical operations are validated against independent references.
+4. Gradient correctness is tested numerically.
+5. API authorization is tested at resource level.
+6. Database migrations and integrity constraints are tested.
+7. Python execution lifecycle and resource controls are tested.
+8. Worker isolation is tested against the defined threat model.
+9. Experiment manifests and artifact integrity are validated.
+10. Reproducibility claims are supported by recorded evidence.
+11. Critical learner workflows have automated end-to-end tests.
+12. AI assistant quality has a documented evaluation framework.
+13. CI/CD quality gates are operational.
+14. Release readiness and rollback criteria are documented.
+15. Defect severity, ownership, and remediation are tracked.
+16. Quality metrics are observable.
+17. Known limitations and residual risks are documented.
+
+---
+
+## 30. Cross-Document Integration
+
+This specification connects directly to:
+
+- **Document 01:** Project vision and engineering philosophy.
+- **Document 02:** Governance and technical standards.
+- **Document 03:** Product requirements and acceptance criteria.
+- **Document 04:** Learning experience and laboratory design.
+- **Document 05:** System architecture.
+- **Document 06:** Database architecture and integrity.
+- **Document 07:** API contracts and integration.
+- **Document 08:** Mathematical simulation correctness.
+- **Document 09:** Python/PyTorch execution isolation and reliability.
+- **Document 10:** AI learning assistant quality.
+- **Document 11:** Security threat model and defense strategy.
+- **Document 12:** Frontend UX/UI and accessibility.
+- **Document 13:** Curriculum and lesson authoring quality.
+- **Document 14:** Experiment tracking and reproducibility.
+
+Every new feature should identify its relevant requirements, risks, tests, and acceptance criteria.
+
+---
+
+## Final Engineering Principle
+
+The Academy must not confuse a convincing interface with a correct system, a successful execution with a reproducible experiment, or a passing test suite with complete security.
+
+Quality is established through layered evidence:
+
+- Independent mathematical verification.
+- Contract and integration testing.
+- Security and isolation testing.
+- Failure and recovery testing.
+- Reproducibility checks.
+- Educational validation.
+- Operational measurement.
+
+**The objective is not to build a system that appears to work. The objective is to build a system whose important behaviors can be demonstrated, measured, challenged, and trusted within clearly documented limits.**

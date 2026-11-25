@@ -1,0 +1,6 @@
+{
+  "name": "Neural Network Engineering Academy",
+  "description": "Interactive neural network and deep learning engineering academy featuring live mathematical simulations, step-by-step backpropagation, visual network builders, failure diagnostics, and mastery-based progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

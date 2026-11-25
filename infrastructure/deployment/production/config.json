@@ -1,0 +1,33 @@
+{
+  "environment": "production",
+  "app": {
+    "port": 3000,
+    "logLevel": "info",
+    "structuredLogs": true,
+    "failFastOnMissingCriticalEnv": true,
+    "gracefulShutdownTimeoutMs": 10000
+  },
+  "database": {
+    "provider": "cloud-sql-postgresql",
+    "tlsRequired": true,
+    "poolMax": 10,
+    "connectionTimeoutMs": 15000,
+    "rpoTargetMinutes": 15,
+    "rtoTargetMinutes": 60,
+    "pitrEnabled": true
+  },
+  "executionWorker": {
+    "concurrency": 3,
+    "defaultTimeoutSeconds": 10,
+    "nonRootUid": "65534:65534",
+    "networkMode": "none",
+    "gpuEnabled": false,
+    "policyRef": "docker/execution-worker-policy.json"
+  },
+  "slos": {
+    "apiAvailabilityPct": 99.9,
+    "jobCompletionPct": 99.0,
+    "artifactStorageAvailabilityPct": 99.9
+  },
+  "secretsPolicy": "Production secret manager exclusively; SQL_HOST, SQL_USER, SQL_DB_NAME, SQL_PASSWORD required at startup."
+}

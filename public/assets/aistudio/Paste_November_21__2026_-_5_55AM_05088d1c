@@ -1,0 +1,1718 @@
+# DOCUMENT 08: NEURAL NETWORK SIMULATION ENGINE TECHNICAL SPECIFICATION
+
+**Product:** Neural Network Engineering Academy  
+**Document Number:** 08  
+**Version:** 1.0  
+**Status:** Proposed Engineering Baseline  
+**Architecture:** Hybrid Browser Simulation + Real Python/PyTorch Execution  
+**Primary Browser Technology:** TypeScript  
+**Mathematical Computation:** TypeScript-based numerical engine  
+**Visualization:** React, React Flow, D3.js or equivalent  
+**Backend Integration:** FastAPI  
+**Related Documents:** 01–07
+
+---
+
+# 1. Executive Summary
+
+The Neural Network Simulation Engine is the computational foundation of the Academy's interactive learning environment.
+
+Its responsibility is to transform neural network concepts into executable, observable, and verifiable computational experiences.
+
+A learner should not merely see a diagram of a neural network. They should be able to:
+
+- Construct a neural network.
+- Configure neurons, layers, weights, biases, and activation functions.
+- Supply numerical inputs.
+- Execute forward propagation.
+- Inspect intermediate calculations.
+- Calculate loss.
+- Execute backpropagation.
+- Inspect gradients.
+- Experiment with optimization algorithms.
+- Observe how parameters change during training.
+- Investigate numerical and architectural failures.
+- Compare predictions with actual computational results.
+
+The simulation engine must function as a real computational system rather than a decorative educational animation.
+
+Its output must be mathematically grounded, deterministic where appropriate, testable, and traceable.
+
+# 2. Product Objectives
+
+The engine must satisfy six primary objectives.
+
+## 2.1 Mathematical correctness
+
+Every displayed calculation must correspond to the actual numerical computation.
+
+If a neuron displays a weighted sum of 2.5, the underlying computation must produce that value under the stated inputs, weights, and biases.
+
+## 2.2 Computational transparency
+
+The learner must be able to inspect how an output was produced.
+
+The engine should expose:
+
+- Input values.
+- Weights.
+- Biases.
+- Intermediate weighted sums.
+- Activation outputs.
+- Layer outputs.
+- Loss values.
+- Gradients.
+- Parameter updates.
+
+## 2.3 Interactive experimentation
+
+The learner must be able to change parameters and observe the consequences.
+
+Examples:
+
+- Increase a weight.
+- Change a bias.
+- Replace ReLU with sigmoid.
+- Modify an input.
+- Change the learning rate.
+- Add a hidden layer.
+- Introduce noise into a dataset.
+
+The engine must recompute affected results rather than merely changing the appearance of the interface.
+
+## 2.4 Progressive complexity
+
+The engine must support learning from one artificial neuron to increasingly complex neural network architectures.
+
+The same underlying computation principles should support beginner demonstrations and advanced experiments.
+
+## 2.5 Reproducibility
+
+The engine must preserve sufficient configuration and execution information to reproduce an experiment.
+
+## 2.6 Educational observability
+
+The engine must expose not only the final output but also the computational path that produced it.
+
+This is essential for debugging and understanding neural networks.
+
+# 3. Architectural Position
+
+The simulation engine belongs to the Laboratory domain.
+
+It integrates with four major components:
+
+1. Frontend visualization layer.
+2. Browser simulation runtime.
+3. Learning and experiment management systems.
+4. Python/PyTorch execution infrastructure.
+
+The browser engine handles lightweight, educational computations.
+
+Real framework execution handles workloads requiring actual Python libraries, realistic training pipelines, large datasets, GPU acceleration, or framework-specific behavior.
+
+## 3.1 Architectural diagram
+
+```mermaid
+flowchart TD
+    A[Learner] --> B[Academy Frontend]
+    B --> C[Network Builder]
+    B --> D[Simulation Controls]
+    C --> E[Network Graph Model]
+    D --> E
+    E --> F[Simulation Engine]
+    F --> G[Tensor Operations]
+    G --> H[Forward Propagation]
+    G --> I[Backward Propagation]
+    G --> J[Optimization]
+    H --> K[Execution Trace]
+    I --> K
+    J --> K
+    K --> L[Visualization Renderer]
+    K --> M[Experiment Recorder]
+    M --> N[FastAPI Backend]
+    N --> O[PostgreSQL]
+    N --> P[Object Storage]
+    B --> Q[Python/PyTorch Execution API]
+    Q --> R[Isolated Execution Workers]
+```
+
+The frontend must not treat the visualization layer as the source of mathematical truth.
+
+The computation engine is authoritative for browser simulation results.
+
+# 4. Core Engine Components
+
+The engine should be divided into independently testable modules.
+
+| Component | Responsibility |
+|---|---|
+| Tensor Engine | Numerical arrays and tensor operations |
+| Network Graph | Network topology and connections |
+| Parameter Manager | Weights and biases |
+| Activation Engine | Activation functions |
+| Forward Engine | Forward propagation |
+| Loss Engine | Loss calculations |
+| Gradient Engine | Gradient computation |
+| Backpropagation Engine | Gradient propagation |
+| Optimizer Engine | Parameter updates |
+| Dataset Engine | Sample and batch handling |
+| Training Engine | Training loop orchestration |
+| Trace Engine | Records computational operations |
+| Validation Engine | Checks numerical and structural correctness |
+| Visualization Adapter | Converts traces into visual representations |
+| Experiment Manager | Saves and restores configurations |
+
+These should initially be modules in a single TypeScript package, not separate services.
+
+# 5. Mathematical Foundation
+
+The engine must implement neural network mathematics using explicit numerical operations.
+
+This section establishes the minimum mathematical contract.
+
+## 5.1 Artificial neuron
+
+An artificial neuron receives inputs, applies weights, adds a bias, and passes the result through an activation function.
+
+For a neuron with \(n\) inputs:
+
+\[
+z = \sum_{i=1}^{n} w_i x_i + b
+\]
+
+The output is:
+
+\[
+a = f(z)
+\]
+
+Where:
+
+- \(x_i\): input values.
+- \(w_i\): corresponding weights.
+- \(b\): bias.
+- \(z\): weighted sum before activation.
+- \(f\): activation function.
+- \(a\): activated output.
+
+Example:
+
+\[
+x_1=2,\quad x_2=3
+\]
+
+\[
+w_1=0.5,\quad w_2=0.2
+\]
+
+\[
+b=0.1
+\]
+
+Then:
+
+\[
+z=(2)(0.5)+(3)(0.2)+0.1
+\]
+
+\[
+z=1+0.6+0.1=1.7
+\]
+
+For ReLU:
+
+\[
+f(z)=\max(0,z)
+\]
+
+Therefore:
+
+\[
+a=1.7
+\]
+
+The engine must display the actual values and calculation steps.
+
+## 5.2 Matrix representation
+
+For an entire layer, vectorized computation should be supported.
+
+\[
+z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)}
+\]
+
+\[
+a^{(l)}=f^{(l)}(z^{(l)})
+\]
+
+Where:
+
+- \(l\): layer index.
+- \(W^{(l)}\): weight matrix.
+- \(a^{(l-1)}\): previous layer activation vector.
+- \(b^{(l)}\): bias vector.
+- \(z^{(l)}\): pre-activation vector.
+- \(a^{(l)}\): output activation vector.
+
+The implementation must define one consistent matrix orientation.
+
+Recommended convention:
+
+- Weight matrix shape: `[output_neurons, input_neurons]`
+- Input activation shape: `[input_neurons]`
+- Bias shape: `[output_neurons]`
+- Output shape: `[output_neurons]`
+
+For a batch:
+
+- Input shape: `[batch_size, input_neurons]`
+- Weight shape: `[output_neurons, input_neurons]`
+- Output shape: `[batch_size, output_neurons]`
+
+All tensor shape rules must be explicit.
+
+# 6. Tensor Engine Specification
+
+The tensor engine is the foundation of the numerical computation system.
+
+It must provide reliable operations for:
+
+- Scalar arithmetic.
+- Vector operations.
+- Matrix operations.
+- Matrix multiplication.
+- Element-wise multiplication.
+- Broadcasting where explicitly supported.
+- Summation.
+- Mean.
+- Transposition.
+- Dot products.
+- Shape inspection.
+- Numerical validation.
+
+## 6.1 Tensor representation
+
+A simple initial tensor implementation may use:
+
+- Numeric storage.
+- Shape metadata.
+- Data type metadata.
+- Optional gradient storage.
+- Optional operation history.
+
+The implementation should support a lightweight educational tensor representation without immediately attempting to reproduce the entire PyTorch tensor system.
+
+## 6.2 Shape validation
+
+Every operation must verify input dimensions.
+
+For matrix multiplication:
+
+\[
+A_{m \times n}B_{n \times p}=C_{m \times p}
+\]
+
+The inner dimensions must match.
+
+An invalid operation must produce a meaningful error rather than silently generating incorrect output.
+
+## 6.3 Numerical precision
+
+The initial browser engine should use JavaScript number arithmetic, which generally uses IEEE 754 double-precision floating-point representation.
+
+The engine must document that its numerical behavior may differ from typical PyTorch float32 training.
+
+Numerical comparisons between browser and framework execution must use explicit tolerances.
+
+Do not require exact equality for floating-point computations when small rounding differences are expected.
+
+## 6.4 Numerical safety
+
+The engine must detect or handle:
+
+- NaN.
+- Positive infinity.
+- Negative infinity.
+- Invalid dimensions.
+- Division by zero.
+- Overflow.
+- Underflow where relevant.
+- Invalid logarithm inputs.
+- Invalid probability distributions.
+
+Numerical stability should be treated as an engineering requirement, not a cosmetic feature.
+
+# 7. Activation Function Engine
+
+The activation engine must provide mathematically correct implementations of common activation functions.
+
+Initial supported functions:
+
+| Function | Mathematical definition | Primary learning objective |
+|---|---|---|
+| Linear | \(f(x)=x\) | Linear transformations |
+| Sigmoid | \(1/(1+e^{-x})\) | Probability-like outputs |
+| Tanh | \(\tanh(x)\) | Centered nonlinear outputs |
+| ReLU | \(\max(0,x)\) | Sparse activation |
+| Leaky ReLU | \(\max(\alpha x,x)\) | Negative input behavior |
+| Softmax | \(e^{x_i}/\sum_j e^{x_j}\) | Multiclass outputs |
+| GELU | \(x\Phi(x)\) | Transformer-related activation |
+| SiLU | \(x\sigma(x)\) | Modern neural architectures |
+
+## 7.1 Required capabilities
+
+For every supported activation:
+
+1. Forward calculation.
+2. Derivative calculation where required.
+3. Input/output inspection.
+4. Graph visualization.
+5. Numerical test cases.
+6. Edge-case handling.
+
+## 7.2 Activation playground
+
+The learner must be able to:
+
+- Select an activation.
+- Change the input value.
+- Observe the output.
+- Inspect the derivative.
+- Compare activation functions.
+- Observe saturation and dead-neuron behavior.
+
+The activation playground should use actual function calculations.
+
+# 8. Network Graph Model
+
+The network graph represents the topology of a neural network.
+
+It must be independent of the visual graph renderer.
+
+The graph model should represent:
+
+- Input layer.
+- Hidden layers.
+- Output layer.
+- Neurons.
+- Connections.
+- Weights.
+- Biases.
+- Activation functions.
+- Layer configuration.
+- Network metadata.
+
+## 8.1 Graph representation
+
+A conceptual representation:
+
+```json
+{
+  "network_id": "network-001",
+  "architecture": {
+    "layers": [
+      {
+        "id": "input",
+        "type": "input",
+        "neurons": 2
+      },
+      {
+        "id": "hidden-1",
+        "type": "hidden",
+        "neurons": 3,
+        "activation": "relu"
+      },
+      {
+        "id": "output",
+        "type": "output",
+        "neurons": 1,
+        "activation": "sigmoid"
+      }
+    ]
+  }
+}
+```
+
+The graph schema must be versioned.
+
+## 8.2 Topology validation
+
+Before execution, validate:
+
+- At least one input layer.
+- At least one output layer.
+- Valid neuron counts.
+- Valid connection endpoints.
+- Valid weight dimensions.
+- Supported activation functions.
+- Valid layer ordering.
+- Supported graph topology.
+
+The MVP should support sequential feedforward networks first.
+
+Advanced graph structures, skip connections, recurrent connections, attention mechanisms, and arbitrary computational graphs should be introduced through later architecture extensions.
+
+# 9. Parameter Manager
+
+The parameter manager owns trainable network parameters.
+
+Parameters include:
+
+- Weight matrices.
+- Bias vectors.
+- Parameter identifiers.
+- Initialization methods.
+- Current values.
+- Gradients.
+- Version or update information.
+
+## 9.1 Initialization methods
+
+Initially support:
+
+- Zero initialization.
+- Constant initialization.
+- Random uniform.
+- Random normal.
+- Xavier/Glorot initialization.
+- He/Kaiming initialization.
+
+Initialization must be configurable.
+
+Random initialization must support seeded randomness for reproducible experiments.
+
+## 9.2 Parameter inspection
+
+The learner must be able to inspect:
+
+- Individual weights.
+- Bias values.
+- Parameter matrices.
+- Parameter distributions.
+- Parameter changes during training.
+
+The engine should support visual representations of weight matrices and parameter updates.
+
+# 10. Forward Propagation Engine
+
+Forward propagation calculates the network output from its inputs and parameters.
+
+For each layer:
+
+\[
+z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)}
+\]
+
+\[
+a^{(l)}=f^{(l)}(z^{(l)})
+\]
+
+The process repeats until the output layer.
+
+## 10.1 Forward execution requirements
+
+The engine must:
+
+1. Validate input dimensions.
+2. Retrieve network parameters.
+3. Calculate weighted sums.
+4. Apply activation functions.
+5. Record intermediate values.
+6. Record computational operations.
+7. Return the final output.
+8. Produce an execution trace.
+
+## 10.2 Execution trace
+
+Each layer execution should record:
+
+- Layer identifier.
+- Input activation.
+- Weight matrix reference or snapshot.
+- Bias vector.
+- Pre-activation values.
+- Activation function.
+- Output activation.
+- Execution duration where meaningful.
+
+The trace must contain sufficient information for educational inspection.
+
+## 10.3 Step-by-step execution
+
+The learner should be able to execute:
+
+- One neuron.
+- One layer.
+- One complete forward pass.
+
+The interface must support stepping through computations without changing their mathematical results.
+
+# 11. Loss Function Engine
+
+The loss engine calculates the difference between model predictions and expected targets.
+
+Initial supported loss functions:
+
+## 11.1 Mean Squared Error
+
+\[
+MSE=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2
+\]
+
+Useful for understanding regression and squared prediction error.
+
+## 11.2 Binary Cross-Entropy
+
+\[
+BCE=-\frac{1}{n}\sum_{i=1}^{n}
+[y_i\log(\hat y_i)+(1-y_i)\log(1-\hat y_i)]
+\]
+
+Useful for binary classification.
+
+The implementation must protect against invalid logarithm inputs and extreme probabilities.
+
+## 11.3 Categorical Cross-Entropy
+
+\[
+L=-\sum_i y_i\log(\hat y_i)
+\]
+
+Useful for multiclass classification.
+
+## 11.4 Loss playground
+
+The learner should be able to:
+
+- Supply predictions.
+- Supply target values.
+- Select a loss function.
+- Calculate the loss.
+- Compare losses.
+- Inspect the mathematical calculation.
+- Observe how predictions affect the loss.
+
+For numerically stable implementations, combine softmax and cross-entropy using a log-sum-exp formulation where appropriate.
+
+The engine must clearly distinguish between logits and probabilities.
+
+# 12. Gradient Engine
+
+The gradient engine calculates derivatives of network parameters with respect to an objective.
+
+A gradient indicates how sensitive a loss is to a parameter.
+
+For a parameter \(\theta\):
+
+\[
+\frac{\partial L}{\partial \theta}
+\]
+
+The gradient engine must support:
+
+- Scalar derivatives.
+- Vector derivatives.
+- Matrix derivatives.
+- Element-wise derivatives.
+- Gradient accumulation.
+- Gradient validation.
+
+The implementation must define the relationship between each parameter and its gradient.
+
+# 13. Backpropagation Engine
+
+Backpropagation calculates gradients by applying the chain rule through the network.
+
+For a simple layer:
+
+\[
+z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)}
+\]
+
+The layer error term can be represented as:
+
+\[
+\delta^{(l)}=
+\frac{\partial L}{\partial z^{(l)}}
+\]
+
+For a standard feedforward layer:
+
+\[
+\frac{\partial L}{\partial W^{(l)}}=
+\delta^{(l)}(a^{(l-1)})^T
+\]
+
+\[
+\frac{\partial L}{\partial b^{(l)}}=
+\delta^{(l)}
+\]
+
+For the preceding layer:
+
+\[
+\delta^{(l-1)}=
+(W^{(l)})^T\delta^{(l)}
+\odot f'(z^{(l-1)})
+\]
+
+The exact output-layer gradient depends on the chosen loss and activation combination.
+
+## 13.1 Backpropagation capabilities
+
+The engine must support:
+
+- Forward graph construction.
+- Gradient propagation.
+- Chain-rule inspection.
+- Parameter gradient calculation.
+- Gradient accumulation.
+- Gradient visualization.
+- Gradient validation.
+
+## 13.2 Educational backpropagation mode
+
+The learner should be able to inspect the chain of derivatives.
+
+For example:
+
+\[
+\frac{\partial L}{\partial w}
+=
+\frac{\partial L}{\partial a}
+\frac{\partial a}{\partial z}
+\frac{\partial z}{\partial w}
+\]
+
+The interface should explain each term and connect it to the corresponding computational operation.
+
+## 13.3 Computational graph
+
+The engine should represent differentiable operations as nodes and dependencies.
+
+A conceptual graph:
+
+```mermaid
+flowchart LR
+    A[Input x] --> B[Multiply by weight]
+    C[Weight w] --> B
+    B --> D[Add bias]
+    E[Bias b] --> D
+    D --> F[Activation]
+    F --> G[Prediction]
+    G --> H[Loss]
+    H --> I[Backward gradient]
+    I --> J[Parameter gradients]
+```
+
+The graph must reflect actual dependencies, not a generic illustration disconnected from execution.
+
+# 14. Gradient Verification
+
+Backpropagation is mathematically sensitive. A small implementation error can produce a network that appears to train while learning incorrectly.
+
+The engine must implement numerical gradient checking.
+
+## 14.1 Finite-difference approximation
+
+For a parameter \(\theta\):
+
+\[
+\frac{\partial L}{\partial \theta}
+\approx
+\frac{L(\theta+\epsilon)-L(\theta-\epsilon)}
+{2\epsilon}
+\]
+
+Where \(\epsilon\) is a small numerical perturbation.
+
+## 14.2 Gradient comparison
+
+Compare:
+
+- Analytical gradient.
+- Numerically approximated gradient.
+- Absolute difference.
+- Relative difference.
+
+Example:
+
+```text
+Parameter: weight_1
+
+Analytical gradient:       0.2451
+Numerical approximation:   0.2450
+Absolute difference:       0.0001
+```
+
+These are illustrative values.
+
+Gradient checking should run on small networks and carefully selected test cases.
+
+It must avoid inappropriate comparisons around nondifferentiable points and should account for numerical precision.
+
+# 15. Optimizer Engine
+
+The optimizer engine updates trainable parameters using gradients.
+
+## 15.1 Gradient Descent
+
+\[
+\theta_{t+1}=
+\theta_t-\eta\nabla_\theta L
+\]
+
+Where:
+
+- \(\theta_t\): current parameter.
+- \(\eta\): learning rate.
+- \(\nabla_\theta L\): gradient.
+
+## 15.2 Supported optimizers
+
+Initial optimizers:
+
+- Batch Gradient Descent.
+- Stochastic Gradient Descent.
+- Mini-batch SGD.
+- SGD with Momentum.
+- RMSprop.
+- Adam.
+- AdamW.
+
+Each optimizer must have explicit state and configuration.
+
+For Adam, this includes moving averages of gradients and squared gradients.
+
+## 15.3 Optimizer inspection
+
+The learner should be able to inspect:
+
+- Current learning rate.
+- Parameter values before updates.
+- Gradients.
+- Update magnitude.
+- Parameter values after updates.
+- Optimizer state where educationally relevant.
+
+The engine must not change parameters during a visualization-only step unless an update operation was actually executed.
+
+# 16. Training Engine
+
+The training engine orchestrates repeated model execution.
+
+A basic training loop:
+
+```text
+Initialize parameters
+
+For each epoch:
+    For each batch:
+        Run forward propagation
+        Calculate loss
+        Calculate gradients
+        Update parameters
+
+    Evaluate model
+    Record metrics
+```
+
+## 16.1 Training configuration
+
+Support:
+
+- Epoch count.
+- Batch size.
+- Learning rate.
+- Optimizer.
+- Loss function.
+- Initialization method.
+- Random seed.
+- Training/validation split.
+- Shuffle configuration.
+
+## 16.2 Training metrics
+
+Track:
+
+- Training loss.
+- Validation loss.
+- Training accuracy where applicable.
+- Validation accuracy where applicable.
+- Epoch duration.
+- Parameter update statistics.
+- Gradient statistics.
+
+The system must not assume that decreasing training loss means the model generalizes well.
+
+## 16.3 Training controls
+
+The learner must be able to:
+
+- Start training.
+- Pause training where supported.
+- Resume training where supported.
+- Stop training.
+- Reset an experiment.
+- Change configuration for a new run.
+- Inspect training history.
+
+The engine must define which controls are available in synchronous browser simulation and which require backend execution.
+
+# 17. Dataset Engine
+
+The browser engine should support small educational datasets.
+
+Initial dataset functionality:
+
+- Manual sample creation.
+- Small generated datasets.
+- Basic numerical transformations.
+- Training/validation splitting.
+- Batch generation.
+- Shuffling.
+- Label inspection.
+- Feature inspection.
+
+Initial educational datasets may include:
+
+- AND logic gate.
+- OR logic gate.
+- XOR logic gate.
+- Simple linear regression.
+- Binary classification.
+- Two-dimensional classification.
+- Small synthetic clusters.
+
+The dataset engine must preserve reproducible random generation where seeds are supplied.
+
+Large or externally sourced datasets must use the backend dataset infrastructure.
+
+# 18. Visualization Architecture
+
+Visualization must be driven by actual simulation state and execution traces.
+
+The visualization layer must not independently calculate neural network results.
+
+## 18.1 Main visualization components
+
+| Component | Purpose |
+|---|---|
+| Network Graph | Displays network architecture |
+| Neuron Inspector | Displays neuron inputs and calculations |
+| Weight Inspector | Displays weights and biases |
+| Activation Plot | Displays activation function behavior |
+| Forward Pass Inspector | Displays intermediate values |
+| Backpropagation Inspector | Displays gradients and derivative flow |
+| Loss Plot | Displays loss behavior |
+| Optimizer Inspector | Displays parameter updates |
+| Training Dashboard | Displays training metrics |
+| Tensor Inspector | Displays tensor shapes and values |
+| Execution Timeline | Displays operation sequence |
+
+## 18.2 Visualization states
+
+Every computational component should distinguish:
+
+- Not executed.
+- Ready.
+- Running.
+- Completed.
+- Failed.
+- Invalid configuration.
+
+The interface must never visually imply that a computation succeeded when it failed.
+
+## 18.3 Progressive disclosure
+
+Beginners should initially see:
+
+- A simple network.
+- A small number of inputs.
+- Clear numerical values.
+- One computational operation at a time.
+
+Advanced users should be able to open:
+
+- Full tensor values.
+- Computational graph.
+- Gradients.
+- Parameter matrices.
+- Operation traces.
+- Numerical diagnostics.
+
+The underlying computation should remain consistent across difficulty levels.
+
+# 19. Execution Trace Architecture
+
+The trace engine records what happened during simulation.
+
+An execution trace should contain:
+
+- Trace identifier.
+- Simulation identifier.
+- Network configuration version.
+- Operation identifier.
+- Operation type.
+- Input references.
+- Output references.
+- Relevant parameters.
+- Execution order.
+- Numerical results.
+- Optional timing information.
+
+Example conceptual trace:
+
+```json
+{
+  "trace_id": "trace-001",
+  "operations": [
+    {
+      "operation": "weighted_sum",
+      "layer_id": "hidden-1",
+      "inputs": [2, 3],
+      "weights": [0.5, 0.2],
+      "bias": 0.1,
+      "output": 1.7
+    },
+    {
+      "operation": "relu",
+      "input": 1.7,
+      "output": 1.7
+    }
+  ]
+}
+```
+
+The trace schema must be versioned.
+
+Large tensor values should not be duplicated unnecessarily in every operation record. Use references to immutable snapshots or compact representations where appropriate.
+
+The trace engine must support:
+
+- Step-by-step playback.
+- Operation selection.
+- Value inspection.
+- Comparison between runs.
+- Export for educational notebooks where supported.
+
+# 20. Engine and Frontend Contracts
+
+The simulation engine should expose a stable interface.
+
+Conceptual TypeScript interfaces:
+
+```typescript
+interface SimulationConfig {
+  network: NetworkConfig;
+  inputs: number[][];
+  executionMode: "step" | "full";
+  randomSeed?: number;
+}
+
+interface SimulationResult {
+  simulationId: string;
+  outputs: number[][];
+  traceId: string;
+  status: "completed" | "failed";
+}
+
+interface NetworkConfig {
+  layers: LayerConfig[];
+  initialization: InitializationConfig;
+}
+
+interface LayerConfig {
+  id: string;
+  type: "input" | "hidden" | "output";
+  neurons: number;
+  activation?: string;
+}
+
+interface ExecutionTrace {
+  traceId: string;
+  operations: OperationTrace[];
+}
+
+interface OperationTrace {
+  id: string;
+  type: string;
+  inputs: unknown[];
+  outputs: unknown[];
+}
+```
+
+These are initial interface concepts. Production interfaces must use strongly typed operation-specific structures rather than relying on unrestricted `unknown` fields.
+
+The frontend should consume engine outputs through defined interfaces.
+
+It should not depend on internal numerical implementation details.
+
+# 21. Simulation Execution Modes
+
+Support three distinct execution modes.
+
+## 21.1 Guided mode
+
+Designed for beginners.
+
+Characteristics:
+
+- One operation at a time.
+- Contextual explanations.
+- Visible formulas.
+- Small numerical examples.
+- Guided predictions.
+- Immediate feedback.
+
+## 21.2 Inspection mode
+
+Designed for learners who understand the basic process.
+
+Characteristics:
+
+- Full forward pass.
+- Intermediate tensor inspection.
+- Weight and bias inspection.
+- Gradient inspection.
+- Execution trace.
+- Parameter comparisons.
+
+## 21.3 Experiment mode
+
+Designed for independent investigation.
+
+Characteristics:
+
+- Editable architecture.
+- Configurable parameters.
+- Repeated runs.
+- Parameter comparisons.
+- Training metrics.
+- Exportable experiment records.
+
+All modes must use the same validated computational engine.
+
+They must not implement different mathematical interpretations of the same operation.
+
+# 22. Simulation vs Real Python/PyTorch Execution
+
+This boundary is critical.
+
+The browser engine is designed for transparency, small-scale educational calculations, and rapid feedback.
+
+The Python/PyTorch environment is designed for actual framework execution and realistic engineering workloads.
+
+| Capability | Browser simulation | Python/PyTorch |
+|---|---|---|
+| Single neuron | Yes | Yes |
+| Small feedforward network | Yes | Yes |
+| Forward propagation inspection | Yes | Yes |
+| Basic backpropagation | Yes | Yes |
+| Gradient descent demonstrations | Yes | Yes |
+| Small synthetic datasets | Yes | Yes |
+| Large datasets | No, except limited previews | Yes |
+| Actual PyTorch training | No | Yes |
+| GPU execution | No | Where infrastructure supports it |
+| Advanced architecture libraries | Limited | Yes |
+| Framework debugging | Limited | Yes |
+| Production-scale benchmarking | No | Yes |
+| Large model training | No | Requires suitable execution infrastructure |
+
+## 22.1 Escalation mechanism
+
+The Academy should allow a learner to move from a browser simulation to real execution.
+
+Example workflow:
+
+1. Build a network in the browser.
+2. Configure layers and activations.
+3. Run the simulation.
+4. Inspect the mathematical operations.
+5. Export a compatible architecture configuration.
+6. Generate or adapt equivalent Python/PyTorch code.
+7. Submit the code or approved workload to an isolated worker.
+8. Compare framework output with browser output.
+9. Investigate differences.
+
+The transition must preserve the conceptual relationship between the two environments.
+
+The system must explicitly communicate differences in:
+
+- Numeric precision.
+- Initialization.
+- Tensor layout.
+- Batch handling.
+- Default framework behavior.
+- Optimizer implementation.
+- Randomness.
+- Floating-point tolerances.
+
+# 23. Numerical Verification and Reference Testing
+
+The simulation engine must have a dedicated mathematical verification suite.
+
+## 23.1 Reference examples
+
+Establish fixed reference cases for:
+
+- Weighted sums.
+- Activation functions.
+- Matrix multiplication.
+- Forward propagation.
+- Loss functions.
+- Derivatives.
+- Backpropagation.
+- Parameter updates.
+
+Each reference case must specify:
+
+- Input values.
+- Parameters.
+- Expected result.
+- Numerical tolerance.
+- Source of expected result.
+- Test purpose.
+
+## 23.2 Independent verification
+
+For selected operations, compare results against an independent implementation such as NumPy or PyTorch.
+
+The browser implementation must not validate itself using the same calculation code that it is supposed to test.
+
+## 23.3 Gradient checks
+
+Gradient verification must be included in continuous integration for supported differentiable operations.
+
+## 23.4 Regression testing
+
+Any change to the numerical engine must run the reference suite.
+
+A visualization change must not silently alter mathematical behavior.
+
+# 24. Performance and Resource Management
+
+Browser computation must remain responsive.
+
+The engine should define configurable limits for:
+
+- Number of layers.
+- Neurons per layer.
+- Total parameters.
+- Batch size.
+- Trace size.
+- Execution duration.
+- Visualization node count.
+
+Initial limits should be conservative and tuned through actual measurements.
+
+The engine must:
+
+- Avoid unnecessary tensor copies.
+- Avoid recomputing unchanged operations.
+- Use memoization where valid.
+- Support cancellation of expensive simulations.
+- Avoid blocking the main browser thread for heavy computation.
+- Consider Web Workers for larger browser simulations.
+
+Web Workers should be introduced when profiling demonstrates that synchronous execution affects responsiveness.
+
+## 24.1 Performance testing
+
+Measure:
+
+- Computation duration.
+- Trace generation overhead.
+- Memory usage.
+- Rendering duration.
+- Interaction latency.
+- Scaling behavior as network size increases.
+
+The team must record a performance baseline before optimization.
+
+# 25. Error Handling and Diagnostics
+
+The engine must provide structured errors.
+
+Initial error categories:
+
+| Error | Meaning |
+|---|---|
+| INVALID_NETWORK | Network configuration is invalid |
+| INVALID_TENSOR_SHAPE | Tensor dimensions are incompatible |
+| UNSUPPORTED_OPERATION | Requested operation is unavailable |
+| INVALID_ACTIVATION | Activation function is unsupported |
+| NUMERICAL_ERROR | Computation produced an invalid numerical value |
+| INVALID_LOSS_INPUT | Loss function received invalid inputs |
+| GRADIENT_ERROR | Gradient calculation failed |
+| RESOURCE_LIMIT | Simulation exceeded configured limits |
+| EXECUTION_CANCELLED | Execution was cancelled |
+
+Each error should contain:
+
+- Stable error code.
+- Human-readable message.
+- Relevant operation identifier.
+- Relevant layer identifier where available.
+- Safe diagnostic details.
+
+Do not expose sensitive internal implementation details.
+
+# 26. Educational Laboratory Integration
+
+The simulation engine must power a progressive laboratory curriculum.
+
+Recommended initial labs:
+
+| Lab | Subject | Demonstrated capability |
+|---|---|---|
+| 01 | Artificial neuron | Weighted sum and bias |
+| 02 | Activation functions | Nonlinear transformation |
+| 03 | Multiple neurons | Layer computation |
+| 04 | Forward propagation | Network execution |
+| 05 | Loss functions | Prediction error |
+| 06 | Derivatives | Sensitivity |
+| 07 | Backpropagation | Gradient propagation |
+| 08 | Gradient descent | Parameter updates |
+| 09 | Learning rate | Optimization behavior |
+| 10 | Overfitting | Generalization failure |
+| 11 | Initialization | Parameter initialization |
+| 12 | Optimizer comparison | Training behavior |
+
+Every laboratory must have:
+
+- Problem context.
+- Learning objectives.
+- Initial configuration.
+- Guided experiment.
+- Prediction task.
+- Actual computation.
+- Result inspection.
+- Failure investigation.
+- Independent challenge.
+- Competency assessment.
+
+# 27. Failure Investigation Labs
+
+The engine must intentionally support controlled failure experiments.
+
+Learners should be able to investigate:
+
+- Vanishing gradients.
+- Exploding gradients.
+- Dead ReLU neurons.
+- Excessively large learning rates.
+- Excessively small learning rates.
+- Poor weight initialization.
+- Overfitting.
+- Underfitting.
+- Numerical instability.
+- Incorrect tensor dimensions.
+- Incorrect activation/loss combinations.
+- Data leakage in training workflows.
+
+Each failure lab should let learners modify one or more variables and observe the effect.
+
+The system must distinguish a mathematically valid result from a desirable engineering outcome.
+
+For example, a network that produces a numerical output is not necessarily a network that has learned a useful mapping.
+
+# 28. Experiment Reproducibility
+
+Every saved simulation should preserve enough information to reproduce it.
+
+Required metadata:
+
+- Simulation identifier.
+- Engine version.
+- Configuration schema version.
+- Network architecture.
+- Weights and biases.
+- Activation functions.
+- Inputs.
+- Dataset reference if applicable.
+- Random seed where applicable.
+- Execution mode.
+- Relevant numerical settings.
+- Creation timestamp.
+- Result references.
+- Trace reference.
+
+The system must distinguish:
+
+- A saved configuration.
+- A completed simulation.
+- A verified result.
+- An experimental conclusion.
+
+These are different records and must not be treated as interchangeable.
+
+# 29. Security and Integrity
+
+The browser simulation engine must not be treated as a trusted execution environment.
+
+Security requirements:
+
+- Validate imported network configurations.
+- Restrict configuration size.
+- Reject unsupported operations.
+- Avoid executing arbitrary imported JavaScript.
+- Validate serialized experiment data.
+- Prevent unauthorized access to saved simulations.
+- Enforce ownership checks through backend APIs.
+- Protect artifact downloads.
+- Apply limits to computational workloads.
+
+The browser engine must not receive privileged backend credentials.
+
+The Python/PyTorch worker security requirements are defined more fully in Document 09 and must remain consistent with the execution controls established in Documents 05 and 07.
+
+# 30. Testing Strategy
+
+## 30.1 Unit testing
+
+Test individual functions:
+
+- Tensor operations.
+- Activation functions.
+- Derivatives.
+- Loss functions.
+- Optimizers.
+- Parameter initialization.
+
+## 30.2 Integration testing
+
+Test complete operations:
+
+- Neuron execution.
+- Layer execution.
+- Forward propagation.
+- Loss calculation.
+- Backpropagation.
+- Optimizer updates.
+- Training loops.
+
+## 30.3 Numerical testing
+
+Test:
+
+- Known mathematical examples.
+- Boundary values.
+- Floating-point tolerances.
+- Gradient checks.
+- Invalid numerical inputs.
+- Browser/PyTorch comparisons.
+
+## 30.4 Property-based testing
+
+Where appropriate, verify mathematical properties.
+
+Examples:
+
+- ReLU outputs are never negative.
+- Sigmoid outputs remain between zero and one.
+- Softmax outputs sum approximately to one for valid finite inputs.
+- A zero-weight linear neuron outputs its bias.
+- Matrix multiplication produces the expected output shape.
+- A correctly calculated gradient matches finite-difference estimates within a defined tolerance.
+
+## 30.5 Visual integration testing
+
+Verify:
+
+- Displayed values match engine outputs.
+- Layer ordering matches execution ordering.
+- Selected neurons show correct inputs and outputs.
+- Trace playback follows the actual operation sequence.
+- Failed computations display failure states.
+- Parameter changes trigger valid recomputation.
+
+# 31. Recommended Code Organization
+
+Suggested package structure:
+
+```text
+simulation-engine/
+├── src/
+│   ├── core/
+│   │   ├── tensor/
+│   │   ├── numeric/
+│   │   ├── random/
+│   │   └── validation/
+│   ├── network/
+│   │   ├── graph/
+│   │   ├── layers/
+│   │   └── parameters/
+│   ├── operations/
+│   │   ├── linear/
+│   │   ├── activations/
+│   │   ├── losses/
+│   │   └── gradients/
+│   ├── engines/
+│   │   ├── forward/
+│   │   ├── backward/
+│   │   ├── optimizer/
+│   │   └── training/
+│   ├── trace/
+│   ├── datasets/
+│   ├── experiments/
+│   ├── adapters/
+│   │   ├── visualization/
+│   │   └── serialization/
+│   └── index.ts
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── numerical/
+│   ├── property/
+│   └── regression/
+├── examples/
+├── benchmarks/
+├── package.json
+└── README.md
+```
+
+This structure is a starting point. Actual modules should be introduced as their responsibilities become necessary.
+
+# 32. Implementation Roadmap
+
+Implementation should progress from small, independently verifiable mathematical operations to complete neural network workflows.
+
+## Phase 1: Numerical Foundation
+
+Implement:
+
+- Numeric utilities.
+- Tensor representation.
+- Vector operations.
+- Matrix operations.
+- Shape validation.
+- Numerical safety checks.
+- Reference tests.
+
+**Exit criteria:** Core tensor operations pass mathematical reference tests.
+
+## Phase 2: Single Neuron and Activations
+
+Implement:
+
+- Artificial neuron.
+- Weighted sum.
+- Bias.
+- Activation functions.
+- Derivatives.
+- Neuron inspection interface.
+
+**Exit criteria:** A learner can configure a neuron and inspect verified calculations.
+
+## Phase 3: Network Graph and Forward Propagation
+
+Implement:
+
+- Network topology.
+- Layers.
+- Parameters.
+- Initialization.
+- Forward execution.
+- Execution traces.
+
+**Exit criteria:** A learner can build a small feedforward network and inspect every layer's output.
+
+## Phase 4: Loss and Backpropagation
+
+Implement:
+
+- Loss functions.
+- Derivative calculations.
+- Gradient propagation.
+- Parameter gradients.
+- Gradient checking.
+- Backpropagation visualization.
+
+**Exit criteria:** Analytical gradients pass finite-difference validation for supported test networks.
+
+## Phase 5: Optimization
+
+Implement:
+
+- Gradient descent.
+- SGD.
+- Momentum.
+- RMSprop.
+- Adam.
+- AdamW.
+- Parameter update inspection.
+
+**Exit criteria:** The engine can execute reproducible optimization steps and expose parameter changes.
+
+## Phase 6: Training and Datasets
+
+Implement:
+
+- Small datasets.
+- Batching.
+- Training loops.
+- Validation.
+- Metrics.
+- Experiment recording.
+
+**Exit criteria:** A learner can train a small network and inspect actual training metrics.
+
+## Phase 7: Visualization and Learning Integration
+
+Implement:
+
+- Network graph renderer.
+- Neuron inspector.
+- Tensor inspector.
+- Forward pass viewer.
+- Backpropagation viewer.
+- Training dashboard.
+- Guided learning mode.
+
+**Exit criteria:** Visualizations are driven by real engine results and remain consistent with numerical reference tests.
+
+## Phase 8: Framework Comparison
+
+Implement:
+
+- Configuration export.
+- Python/PyTorch integration.
+- Reference input/output comparison.
+- Numerical difference reporting.
+- Experiment linking.
+
+**Exit criteria:** Equivalent supported computations can be compared across the browser engine and Python/PyTorch with documented tolerances.
+
+## Phase 9: Advanced Extensions
+
+After the core engine is stable, consider:
+
+- Convolution operations.
+- Recurrent networks.
+- Attention mechanisms.
+- Transformer blocks.
+- Automatic differentiation graph extensions.
+- Quantization demonstrations.
+- Distributed training concepts.
+- GPU-oriented visualizations.
+
+These are extensions, not prerequisites for a correct MVP.
+
+# 33. MVP Definition
+
+The first working version must demonstrate a complete mathematical path.
+
+A learner should be able to:
+
+1. Create a network with two inputs, one hidden layer, and one output.
+2. Set weights and biases.
+3. Select activation functions.
+4. Supply input values.
+5. Execute forward propagation.
+6. Inspect intermediate values.
+7. Calculate a loss.
+8. Execute backpropagation.
+9. Inspect gradients.
+10. Apply a gradient descent update.
+11. Execute another forward pass.
+12. Compare the results before and after the update.
+13. Save the experiment.
+14. Reproduce the saved configuration.
+
+This is the minimum meaningful demonstration of a functioning neural network simulation engine.
+
+# 34. Acceptance Criteria
+
+The engine is ready for its initial release when:
+
+- Core tensor operations are mathematically verified.
+- Tensor shape validation works.
+- Supported activation functions pass reference tests.
+- A single neuron produces correct calculations.
+- Feedforward networks execute correctly.
+- Forward traces expose intermediate values.
+- Loss calculations pass reference tests.
+- Backpropagation gradients pass numerical checks.
+- Optimizers update parameters correctly.
+- Small datasets can be used for training.
+- Training metrics reflect actual calculations.
+- Random seeds support reproducibility.
+- Visualization values match engine outputs.
+- Invalid operations produce structured errors.
+- Resource limits prevent uncontrolled browser workloads.
+- Saved experiments can be reconstructed.
+- Browser/PyTorch comparison behavior is documented.
+
+# 35. Engineering Governance
+
+The simulation engine must follow these rules:
+
+1. Mathematical correctness takes priority over animation quality.
+2. Visualization must consume computational results, not invent them.
+3. Every supported operation must have tests.
+4. Numerical edge cases must be documented.
+5. Tensor shape conventions must remain consistent.
+6. Randomness must be controllable for reproducibility.
+7. The browser engine must not pretend to be a complete replacement for PyTorch.
+8. Heavy computation must be moved out of the browser when necessary.
+9. Changes to numerical behavior require regression testing.
+10. Educational explanations must accurately describe the underlying operations.
+
+Every new operation should include:
+
+- Mathematical definition.
+- Input/output contract.
+- Implementation.
+- Unit tests.
+- Reference examples.
+- Edge-case tests.
+- Visualization integration where applicable.
+- Documentation.
+- Performance considerations.
+
+# 36. Final Architectural Decision
+
+The Academy will use a TypeScript-based educational simulation engine with explicit tensor operations, network representations, forward and backward computation, optimization, training, and execution tracing.
+
+The engine will prioritize:
+
+- Correct calculations.
+- Transparent execution.
+- Beginner accessibility.
+- Progressive complexity.
+- Reproducible experiments.
+- Numerical verification.
+- Clear integration with Python/PyTorch.
+
+The engine will remain separate from the visualization layer and the backend execution infrastructure.
+
+This separation ensures that the Academy can evolve its interface, educational experience, and real execution capabilities without compromising the mathematical foundation.
+
+---
+
+# NEXT DOCUMENT
+
+**DOCUMENT 09: PYTHON/PYTORCH EXECUTION INFRASTRUCTURE & ISOLATED COMPUTATION ENVIRONMENT SPECIFICATION**
+
+Document 09 will define the real execution environment, including:
+
+- Python execution architecture.
+- PyTorch integration.
+- Docker-based isolation.
+- Worker lifecycle.
+- Job scheduling.
+- CPU and memory limits.
+- Dataset mounting.
+- GPU support strategy.
+- Dependency management.
+- Execution timeouts.
+- Network restrictions.
+- Artifact collection.
+- Logging and monitoring.
+- Cancellation and cleanup.
+- Multi-user resource isolation.
+- Execution security and threat controls.
+
+Its objective is to make the Academy capable of running actual engineering workloads safely, not merely demonstrating them in a browser.

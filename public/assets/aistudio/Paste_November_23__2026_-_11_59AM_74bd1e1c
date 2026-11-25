@@ -1,0 +1,2798 @@
+# NEURAL NETWORK ENGINEERING ACADEMY
+# DOCUMENT 13: CURRICULUM SPECIFICATION & LESSON AUTHORING STANDARD
+
+**Document Type:** Curriculum Architecture and Instructional Engineering Specification  
+**Document Number:** 13  
+**Status:** Proposed Technical Baseline  
+**Product:** Neural Network Engineering Academy  
+**Curriculum Level:** Absolute Beginner to Advanced Research and Engineering  
+**Related Documents:** 01–12
+
+---
+
+# 1. DOCUMENT PURPOSE
+
+## 1.1 Purpose
+
+This document defines the Academy's curriculum architecture, learning objectives, concept dependencies, lesson structure, practical laboratory standards, assessment methodology, and instructional content governance.
+
+The purpose is to ensure that the Academy teaches neural networks as engineering systems rather than as collections of mathematical formulas, programming examples, or disconnected tutorials.
+
+The curriculum must help learners develop the ability to:
+
+- Understand neural network concepts.
+- Explain the mathematical operations underlying neural networks.
+- Implement neural network components.
+- Build and train models.
+- Inspect computational behavior.
+- Diagnose failures.
+- Evaluate model performance.
+- Optimize systems under realistic constraints.
+- Design controlled experiments.
+- Conduct evidence-based research.
+
+## 1.2 Primary Educational Objective
+
+The Academy's primary objective is **demonstrated engineering competence**.
+
+A learner should not be considered competent merely because they:
+
+- Completed a lesson.
+- Watched a video.
+- Read an explanation.
+- Memorized a formula.
+- Copied code.
+- Obtained a successful training result.
+- Passed a multiple-choice quiz.
+
+Competence must be supported by evidence that the learner can apply knowledge in an appropriate context.
+
+## 1.3 Curriculum Design Problem
+
+Neural network engineering requires knowledge from several connected disciplines:
+
+- Mathematics.
+- Programming.
+- Computer science.
+- Statistics.
+- Machine learning.
+- Optimization.
+- Data engineering.
+- Software engineering.
+- Systems engineering.
+- Experimental research.
+
+Teaching these disciplines as isolated subjects creates a fragmented learning experience.
+
+The Academy must establish explicit bridges between them.
+
+For example:
+
+Linear algebra should not be taught only as abstract matrix manipulation. Learners must understand how matrix multiplication represents the simultaneous computation of many artificial neurons.
+
+Calculus should not be taught only as symbolic differentiation. Learners must understand how derivatives measure local sensitivity and how gradients guide parameter updates.
+
+Statistics should not be taught only through formulas. Learners must understand uncertainty, sampling, generalization, and the limitations of model evaluation.
+
+---
+
+# 2. CURRICULUM DESIGN PRINCIPLES
+
+## 2.1 Reality Before Abstraction
+
+Begin with a concrete problem or observable behavior.
+
+Then introduce the concepts needed to explain it.
+
+Example:
+
+A learner observes that a neural network produces incorrect predictions.
+
+The lesson investigates:
+
+- What information enters the model?
+- What transformations occur?
+- How are parameters used?
+- What determines the output?
+- How is prediction error measured?
+- How can the model change its parameters?
+
+Mathematics and theory should emerge as tools for explaining and solving the problem.
+
+## 2.2 First-Principles Learning
+
+Teach important concepts from their underlying assumptions.
+
+For example, explain the artificial neuron by examining:
+
+1. Inputs.
+2. Parameters.
+3. Weighted combination.
+4. Bias.
+5. Activation function.
+6. Output.
+
+Then derive the mathematical representation.
+
+Do not begin with a complicated formula and expect beginners to infer the system it represents.
+
+## 2.3 Inversion Thinking
+
+Every major concept should include an investigation of how it fails.
+
+Examples:
+
+- What happens if all weights are initialized to zero?
+- What happens if the learning rate is too large?
+- What happens if the dataset contains leakage?
+- What happens if the model has insufficient capacity?
+- What happens if the evaluation metric does not match the objective?
+- What happens if the input distribution changes?
+
+Understanding failure is a central learning activity, not an optional advanced topic.
+
+## 2.4 Concept-to-Implementation Bridge
+
+Each important theoretical concept should connect to at least one implementation or practical experiment.
+
+Example:
+
+Concept: Gradient descent.
+
+Bridge:
+
+- Understand the derivative.
+- Calculate a gradient manually.
+- Implement a parameter update in Python.
+- Compare the result with PyTorch.
+- Observe how different learning rates affect optimization.
+- Diagnose unstable training.
+
+## 2.5 Progressive Complexity
+
+Each concept should progress through appropriate levels:
+
+1. Explain.
+2. Observe.
+3. Apply.
+4. Implement.
+5. Diagnose.
+6. Optimize.
+7. Investigate independently.
+
+Not every concept requires all seven levels, but major engineering concepts should reach implementation and diagnosis.
+
+## 2.6 Evidence-Based Progression
+
+Progression should be based on demonstrated capability.
+
+However, learners should not be trapped behind rigid prerequisites when they want to explore advanced material.
+
+The Academy should distinguish:
+
+- Recommended prerequisites.
+- Required prerequisites for a specific assessment.
+- Optional supporting knowledge.
+
+---
+
+# 3. CURRICULUM ARCHITECTURE
+
+## 3.1 Learning Hierarchy
+
+The curriculum uses the following hierarchy:
+
+```text
+Academy
+  |
+  +-- Learning Path
+        |
+        +-- Course
+              |
+              +-- Module
+                    |
+                    +-- Concept
+                    |
+                    +-- Lesson
+                    |
+                    +-- Laboratory
+                    |
+                    +-- Challenge
+                    |
+                    +-- Assessment
+                    |
+                    +-- Project
+```
+
+Each element serves a distinct purpose.
+
+### Learning Path
+
+A recommended sequence of courses organized around a competency goal.
+
+### Course
+
+A coherent subject area.
+
+### Module
+
+A group of related concepts and learning activities.
+
+### Concept
+
+A fundamental knowledge unit that can be referenced across multiple lessons.
+
+### Lesson
+
+A structured instructional experience focused on specific learning objectives.
+
+### Laboratory
+
+A practical environment for observing, implementing, or investigating a concept.
+
+### Challenge
+
+A task requiring the learner to apply knowledge with reduced guidance.
+
+### Assessment
+
+A mechanism for collecting evidence of understanding or competence.
+
+### Project
+
+An integrated engineering task combining multiple concepts.
+
+---
+
+# 4. CURRICULUM COMPETENCY FRAMEWORK
+
+The Academy should organize learning around six major competency domains.
+
+## 4.1 Mathematical Competence
+
+Learners should be able to:
+
+- Manipulate vectors and matrices.
+- Understand tensor dimensions.
+- Interpret derivatives and gradients.
+- Apply probability and statistics.
+- Understand optimization objectives.
+- Reason about numerical stability.
+
+## 4.2 Computational Competence
+
+Learners should be able to:
+
+- Write Python code.
+- Use NumPy.
+- Implement numerical operations.
+- Understand data structures.
+- Use PyTorch tensors.
+- Debug computational errors.
+- Compare custom implementations with framework implementations.
+
+## 4.3 Neural Network Competence
+
+Learners should be able to:
+
+- Explain artificial neurons.
+- Construct network architectures.
+- Implement forward propagation.
+- Understand loss functions.
+- Derive and implement backpropagation.
+- Configure optimization.
+- Train and evaluate neural networks.
+
+## 4.4 Engineering Competence
+
+Learners should be able to:
+
+- Design reproducible experiments.
+- Manage datasets.
+- Track model versions.
+- Diagnose failures.
+- Optimize resource usage.
+- Deploy models.
+- Monitor model behavior.
+
+## 4.5 Research Competence
+
+Learners should be able to:
+
+- Formulate research questions.
+- Develop testable hypotheses.
+- Design controlled experiments.
+- Establish baselines.
+- Analyze results.
+- Identify limitations.
+- Communicate evidence responsibly.
+
+## 4.6 Systems Competence
+
+Learners should be able to:
+
+- Understand training pipelines.
+- Evaluate computational complexity.
+- Understand memory and hardware constraints.
+- Reason about distributed training.
+- Understand inference systems.
+- Evaluate reliability and scalability.
+
+---
+
+# 5. COMPLETE CURRICULUM ROADMAP
+
+The following curriculum establishes the recommended progression from beginner foundations to advanced engineering and research.
+
+The roadmap is not a promise that every learner must complete every module in a fixed amount of time.
+
+It defines the knowledge and competence structure.
+
+---
+
+# STAGE 0: ORIENTATION TO AI AND NEURAL NETWORKS
+
+## Purpose
+
+Establish an accurate understanding of artificial intelligence, machine learning, deep learning, and neural networks.
+
+## Module 0.1: Understanding Artificial Intelligence
+
+Concepts:
+
+- What artificial intelligence means.
+- AI as a broad field.
+- Rule-based systems.
+- Machine learning.
+- Deep learning.
+- Narrow AI versus general intelligence.
+- Practical limitations of AI systems.
+
+Learning objectives:
+
+The learner can explain the difference between AI, machine learning, and deep learning using concrete examples.
+
+## Module 0.2: Understanding Machine Learning
+
+Concepts:
+
+- Learning from data.
+- Features.
+- Labels.
+- Predictions.
+- Training.
+- Evaluation.
+- Generalization.
+
+Practical activity:
+
+Identify the inputs, target, and evaluation objective in a simple prediction problem.
+
+## Module 0.3: What Is a Neural Network?
+
+Concepts:
+
+- Artificial neurons.
+- Network connections.
+- Parameters.
+- Layers.
+- Forward computation.
+- Learning from error.
+
+Practical activity:
+
+Build a simple conceptual neuron using manually supplied inputs and weights.
+
+## Module 0.4: The Machine Learning Problem
+
+Concepts:
+
+- Problem definition.
+- Data collection.
+- Model selection.
+- Training.
+- Validation.
+- Testing.
+- Deployment.
+
+Challenge:
+
+Analyze a real-world prediction problem and determine whether a neural network is an appropriate solution.
+
+**Stage exit evidence:** The learner can describe a complete machine-learning workflow and explain where neural networks fit within it.
+
+---
+
+# STAGE 1: MATHEMATICAL FOUNDATIONS
+
+## Purpose
+
+Develop the mathematical knowledge required to understand and implement neural networks.
+
+Mathematics should be taught in context rather than as a disconnected prerequisite course.
+
+## Module 1.1: Algebra and Functions
+
+Concepts:
+
+- Variables.
+- Expressions.
+- Equations.
+- Functions.
+- Function composition.
+- Exponents.
+- Logarithms.
+- Inequalities.
+
+Applications:
+
+- Activation functions.
+- Loss functions.
+- Learning-rate calculations.
+- Logarithmic probability.
+
+Laboratory:
+
+Explore how changing function inputs changes outputs.
+
+## Module 1.2: Coordinate Systems and Graphs
+
+Concepts:
+
+- Cartesian coordinates.
+- Points.
+- Lines.
+- Slopes.
+- Graph interpretation.
+- Multivariable functions.
+
+Applications:
+
+- Decision boundaries.
+- Loss landscapes.
+- Gradient visualization.
+
+## Module 1.3: Vectors
+
+Concepts:
+
+- Vector representation.
+- Vector dimensions.
+- Addition.
+- Scalar multiplication.
+- Dot product.
+- Norms.
+- Vector geometry.
+
+Applications:
+
+- Input representations.
+- Neuron calculations.
+- Parameter updates.
+
+Laboratory:
+
+Calculate the output of a neuron using vector operations.
+
+## Module 1.4: Matrices
+
+Concepts:
+
+- Matrix representation.
+- Matrix dimensions.
+- Matrix addition.
+- Matrix multiplication.
+- Transpose.
+- Identity matrix.
+- Matrix-vector multiplication.
+
+Applications:
+
+- Dense layers.
+- Batch computation.
+- Parameter representation.
+
+Laboratory:
+
+Compare individual neuron calculations with vectorized matrix computation.
+
+## Module 1.5: Tensor Fundamentals
+
+Concepts:
+
+- Scalars.
+- Vectors.
+- Matrices.
+- Higher-dimensional tensors.
+- Tensor shape.
+- Tensor indexing.
+- Broadcasting.
+- Batch dimensions.
+
+Applications:
+
+- PyTorch tensors.
+- Image data.
+- Batch training.
+- Transformer representations.
+
+Challenge:
+
+Diagnose a neural network implementation with incompatible tensor shapes.
+
+## Module 1.6: Calculus Foundations
+
+Concepts:
+
+- Limits.
+- Continuity.
+- Derivatives.
+- Derivative interpretation.
+- Partial derivatives.
+- Chain rule.
+- Gradients.
+- Jacobians.
+- Hessians at an introductory level.
+
+Applications:
+
+- Backpropagation.
+- Gradient descent.
+- Sensitivity analysis.
+
+Laboratory:
+
+Calculate the derivative of a simple function and investigate how it changes with the input.
+
+## Module 1.7: Probability
+
+Concepts:
+
+- Events.
+- Probability distributions.
+- Conditional probability.
+- Independence.
+- Bayes' theorem.
+- Expectation.
+- Variance.
+- Entropy.
+
+Applications:
+
+- Classification.
+- Probabilistic prediction.
+- Uncertainty.
+- Cross-entropy.
+
+## Module 1.8: Statistics
+
+Concepts:
+
+- Population and sample.
+- Sampling bias.
+- Mean and median.
+- Variance and standard deviation.
+- Correlation.
+- Confidence intervals.
+- Hypothesis testing.
+- Statistical significance.
+- Effect size.
+
+Applications:
+
+- Dataset analysis.
+- Model evaluation.
+- Experiment interpretation.
+
+## Module 1.9: Information Theory
+
+Concepts:
+
+- Information content.
+- Entropy.
+- Cross-entropy.
+- Kullback-Leibler divergence.
+- Information compression.
+
+Applications:
+
+- Classification loss.
+- Probability distributions.
+- Representation learning.
+
+## Module 1.10: Numerical Computation
+
+Concepts:
+
+- Floating-point representation.
+- Precision.
+- Rounding.
+- Overflow.
+- Underflow.
+- Numerical stability.
+- Approximation.
+- Finite differences.
+
+Applications:
+
+- Stable softmax.
+- Gradient checking.
+- Mixed precision.
+- Numerical debugging.
+
+**Stage exit evidence:** The learner can apply the relevant mathematics to explain and calculate basic neural network operations.
+
+---
+
+# STAGE 2: PYTHON AND COMPUTATIONAL FOUNDATIONS
+
+## Purpose
+
+Develop the programming competence needed to implement and investigate neural networks.
+
+## Module 2.1: Python Fundamentals
+
+Concepts:
+
+- Variables.
+- Data types.
+- Operators.
+- Conditional statements.
+- Loops.
+- Functions.
+- Modules.
+- Exceptions.
+
+Practical activity:
+
+Implement mathematical operations as reusable Python functions.
+
+## Module 2.2: Python Data Structures
+
+Concepts:
+
+- Lists.
+- Tuples.
+- Dictionaries.
+- Sets.
+- Iteration.
+- Data organization.
+
+Applications:
+
+- Dataset records.
+- Model configurations.
+- Experiment metadata.
+
+## Module 2.3: Object-Oriented Programming
+
+Concepts:
+
+- Classes.
+- Objects.
+- Methods.
+- Encapsulation.
+- Inheritance.
+- Composition.
+
+Applications:
+
+- Model components.
+- Training systems.
+- Dataset abstractions.
+
+## Module 2.4: NumPy
+
+Concepts:
+
+- Arrays.
+- Shapes.
+- Indexing.
+- Vectorization.
+- Broadcasting.
+- Matrix operations.
+- Random number generation.
+
+Laboratory:
+
+Implement a vectorized artificial neuron.
+
+## Module 2.5: Software Engineering Fundamentals
+
+Concepts:
+
+- Modular code.
+- Naming.
+- Documentation.
+- Testing.
+- Debugging.
+- Version control.
+- Dependency management.
+
+Challenge:
+
+Refactor a monolithic neural network script into testable modules.
+
+## Module 2.6: PyTorch Fundamentals
+
+Concepts:
+
+- Tensor creation.
+- Tensor operations.
+- Device management.
+- Autograd.
+- `nn.Module`.
+- Loss functions.
+- Optimizers.
+- Data loaders.
+
+Laboratory:
+
+Implement a small model using PyTorch and compare it with a custom NumPy implementation.
+
+**Stage exit evidence:** The learner can write, test, and debug Python code that performs numerical computation.
+
+---
+
+# STAGE 3: ARTIFICIAL NEURON ANATOMY
+
+## Purpose
+
+Understand the fundamental computational unit of a neural network.
+
+## Module 3.1: Neuron Inputs
+
+Concepts:
+
+- Input features.
+- Feature representation.
+- Input vectors.
+- Input scaling.
+
+## Module 3.2: Weights
+
+Concepts:
+
+- Parameters.
+- Connection strength.
+- Weight matrices.
+- Parameter initialization.
+
+## Module 3.3: Bias
+
+Concepts:
+
+- Bias parameter.
+- Output shifting.
+- Interaction between weights and bias.
+
+## Module 3.4: Weighted Sum
+
+Mathematical representation:
+
+\[
+z = \sum_{i=1}^{n} w_i x_i + b
+\]
+
+Vector form:
+
+\[
+z = \mathbf{w}^{T}\mathbf{x} + b
+\]
+
+## Module 3.5: Activation Function
+
+Concepts:
+
+- Nonlinear transformation.
+- Linear versus nonlinear models.
+- Activation behavior.
+
+## Module 3.6: Complete Neuron
+
+\[
+a = \phi(\mathbf{w}^{T}\mathbf{x}+b)
+\]
+
+Laboratory:
+
+Build a neuron from scratch and inspect every operation.
+
+Challenge:
+
+Determine why a neuron without an appropriate nonlinear activation cannot represent certain nonlinear relationships.
+
+**Stage exit evidence:** The learner can implement and explain an artificial neuron without relying on a high-level neural network framework.
+
+---
+
+# STAGE 4: NETWORK ARCHITECTURE
+
+## Purpose
+
+Understand how individual neurons form connected computational systems.
+
+## Module 4.1: Layers
+
+Concepts:
+
+- Input layer.
+- Hidden layer.
+- Output layer.
+- Layer dimensions.
+- Layer composition.
+
+## Module 4.2: Dense Networks
+
+Concepts:
+
+- Fully connected layers.
+- Weight matrices.
+- Bias vectors.
+- Matrix-based computation.
+
+## Module 4.3: Network Depth and Width
+
+Concepts:
+
+- Number of layers.
+- Number of neurons.
+- Representation capacity.
+- Parameter count.
+
+## Module 4.4: Computational Graphs
+
+Concepts:
+
+- Nodes.
+- Operations.
+- Dependencies.
+- Forward execution.
+- Gradient flow.
+
+## Module 4.5: Network Configuration
+
+Concepts:
+
+- Architecture design.
+- Input and output dimensions.
+- Parameter count.
+- Valid topology.
+
+Laboratory:
+
+Construct networks with different widths and depths, then compare their parameter counts and behavior.
+
+**Stage exit evidence:** The learner can construct a valid feedforward network and explain its computational structure.
+
+---
+
+# STAGE 5: ACTIVATION FUNCTIONS
+
+## Purpose
+
+Understand how activation functions introduce nonlinear behavior and influence optimization.
+
+## Module 5.1: Linear Activation
+
+Concepts:
+
+- Linear transformations.
+- Composition of linear layers.
+- Limitations of purely linear networks.
+
+## Module 5.2: Sigmoid
+
+Concepts:
+
+- Logistic function.
+- Output range.
+- Saturation.
+- Derivative.
+
+Applications:
+
+- Binary probability outputs.
+- Historical neural network architectures.
+
+## Module 5.3: Tanh
+
+Concepts:
+
+- Centered output.
+- Saturation.
+- Gradient behavior.
+
+## Module 5.4: ReLU
+
+Concepts:
+
+- Piecewise linearity.
+- Computational efficiency.
+- Dead neurons.
+
+## Module 5.5: Leaky ReLU
+
+Concepts:
+
+- Negative slope.
+- Mitigation of inactive units.
+
+## Module 5.6: Softmax
+
+Concepts:
+
+- Normalized exponential values.
+- Probability distributions.
+- Multiclass output.
+
+## Module 5.7: GELU and SiLU
+
+Concepts:
+
+- Smooth nonlinearities.
+- Modern architecture usage.
+- Computational trade-offs.
+
+Laboratory:
+
+Compare activation outputs and derivatives across input ranges.
+
+**Stage exit evidence:** The learner can select and explain an activation function appropriate to a defined model component.
+
+---
+
+# STAGE 6: FORWARD PROPAGATION
+
+## Purpose
+
+Understand how a neural network transforms input data into predictions.
+
+## Module 6.1: Single-Layer Forward Computation
+
+Concepts:
+
+- Inputs.
+- Weights.
+- Bias.
+- Weighted sum.
+- Activation.
+
+## Module 6.2: Multi-Layer Forward Propagation
+
+Concepts:
+
+- Layer composition.
+- Intermediate activations.
+- Sequential transformations.
+
+## Module 6.3: Vectorized Forward Propagation
+
+Concepts:
+
+- Matrix operations.
+- Batch computation.
+- Tensor dimensions.
+
+## Module 6.4: Execution Traces
+
+Concepts:
+
+- Intermediate values.
+- Computation order.
+- Numerical inspection.
+
+Laboratory:
+
+Trace a network from input through every layer to its output.
+
+Challenge:
+
+Debug a forward propagation implementation that produces incorrect dimensions or values.
+
+**Stage exit evidence:** The learner can calculate and implement forward propagation for a small neural network.
+
+---
+
+# STAGE 7: LOSS FUNCTIONS
+
+## Purpose
+
+Understand how model predictions are compared with target values.
+
+## Module 7.1: Prediction and Target
+
+Concepts:
+
+- Model output.
+- Ground truth.
+- Prediction error.
+- Objective functions.
+
+## Module 7.2: Mean Squared Error
+
+Concepts:
+
+- Squared residuals.
+- Regression.
+- Sensitivity to large errors.
+
+## Module 7.3: Binary Cross-Entropy
+
+Concepts:
+
+- Binary classification.
+- Bernoulli likelihood.
+- Probability prediction.
+
+## Module 7.4: Categorical Cross-Entropy
+
+Concepts:
+
+- Multiclass classification.
+- One-hot targets.
+- Probability distributions.
+
+## Module 7.5: Loss Function Selection
+
+Concepts:
+
+- Task-dependent objectives.
+- Output activation compatibility.
+- Reduction methods.
+- Numerical stability.
+
+Laboratory:
+
+Compare loss values for different predictions and targets.
+
+Challenge:
+
+Explain why a model can achieve a low loss while still failing an important real-world objective.
+
+**Stage exit evidence:** The learner can select, calculate, and interpret an appropriate loss function.
+
+---
+
+# STAGE 8: BACKPROPAGATION
+
+## Purpose
+
+Understand how neural networks calculate gradients of their parameters.
+
+## Module 8.1: Derivative Review
+
+Concepts:
+
+- Local sensitivity.
+- Derivative of a function.
+- Partial derivatives.
+
+## Module 8.2: Computational Graph
+
+Concepts:
+
+- Operation dependencies.
+- Forward values.
+- Reverse computation.
+
+## Module 8.3: Chain Rule
+
+Concepts:
+
+- Composition of functions.
+- Local derivatives.
+- Gradient propagation.
+
+## Module 8.4: Output Layer Gradients
+
+Concepts:
+
+- Loss derivatives.
+- Prediction error.
+- Parameter sensitivity.
+
+## Module 8.5: Hidden Layer Gradients
+
+Concepts:
+
+- Gradient propagation.
+- Activation derivatives.
+- Weight and bias gradients.
+
+## Module 8.6: Complete Backpropagation
+
+Concepts:
+
+- Gradient calculation.
+- Parameter gradients.
+- Computational efficiency.
+
+## Module 8.7: Gradient Checking
+
+Concepts:
+
+- Finite differences.
+- Numerical approximation.
+- Analytical versus numerical gradients.
+
+Laboratory:
+
+Implement backpropagation for a small network and compare the gradients against PyTorch autograd.
+
+**Stage exit evidence:** The learner can explain and implement backpropagation for a small network and validate its gradients.
+
+---
+
+# STAGE 9: OPTIMIZATION
+
+## Purpose
+
+Understand how gradients are used to improve model parameters.
+
+## Module 9.1: Gradient Descent
+
+Concepts:
+
+- Objective minimization.
+- Gradient direction.
+- Learning rate.
+- Parameter update.
+
+## Module 9.2: Stochastic Gradient Descent
+
+Concepts:
+
+- Sample-based updates.
+- Mini-batches.
+- Gradient noise.
+
+## Module 9.3: Momentum
+
+Concepts:
+
+- Velocity.
+- Accumulated gradients.
+- Smoothing updates.
+
+## Module 9.4: RMSprop
+
+Concepts:
+
+- Adaptive learning rates.
+- Moving averages of squared gradients.
+
+## Module 9.5: Adam
+
+Concepts:
+
+- First moment.
+- Second moment.
+- Bias correction.
+- Adaptive updates.
+
+## Module 9.6: AdamW
+
+Concepts:
+
+- Decoupled weight decay.
+- Regularization.
+- Optimization behavior.
+
+## Module 9.7: Learning Rate Strategies
+
+Concepts:
+
+- Learning rate schedules.
+- Warmup.
+- Decay.
+- Adaptive scheduling.
+
+Laboratory:
+
+Train the same model using different optimizers and compare convergence behavior.
+
+**Stage exit evidence:** The learner can configure and diagnose an optimization process using evidence from training behavior.
+
+---
+
+# STAGE 10: TRAINING AND GENERALIZATION
+
+## Purpose
+
+Understand how neural networks learn from data and how to evaluate whether they generalize.
+
+## Module 10.1: Training Data
+
+Concepts:
+
+- Dataset structure.
+- Features.
+- Targets.
+- Sampling.
+- Data preprocessing.
+
+## Module 10.2: Training Loop
+
+Concepts:
+
+- Forward pass.
+- Loss calculation.
+- Backward pass.
+- Parameter update.
+- Epochs.
+- Batches.
+
+## Module 10.3: Training, Validation, and Test Sets
+
+Concepts:
+
+- Dataset splitting.
+- Model selection.
+- Evaluation integrity.
+- Data leakage.
+
+## Module 10.4: Overfitting and Underfitting
+
+Concepts:
+
+- Model capacity.
+- Training performance.
+- Generalization gap.
+- Bias and variance.
+
+## Module 10.5: Regularization
+
+Concepts:
+
+- Weight decay.
+- Dropout.
+- Early stopping.
+- Data augmentation.
+
+## Module 10.6: Metrics
+
+Concepts:
+
+- Accuracy.
+- Precision.
+- Recall.
+- F1 score.
+- ROC-AUC.
+- Regression metrics.
+- Calibration.
+
+## Module 10.7: Generalization
+
+Concepts:
+
+- Distribution shift.
+- Robustness.
+- Out-of-sample performance.
+- Evaluation limitations.
+
+Laboratory:
+
+Investigate a model that achieves excellent training performance but poor validation performance.
+
+**Stage exit evidence:** The learner can train, evaluate, and diagnose a model without confusing training success with generalization.
+
+---
+
+# STAGE 11: NEURAL NETWORK ARCHITECTURES
+
+## Purpose
+
+Understand major neural network architecture families and the problems they are designed to address.
+
+Each architecture should be taught through its problem context, computational structure, assumptions, strengths, and limitations.
+
+## Module 11.1: Multilayer Perceptrons
+
+Concepts:
+
+- Dense layers.
+- Feedforward computation.
+- Tabular data.
+- Basic nonlinear function approximation.
+
+## Module 11.2: Convolutional Neural Networks
+
+Concepts:
+
+- Convolution.
+- Kernels.
+- Feature maps.
+- Stride.
+- Padding.
+- Pooling.
+- Translation-related inductive biases.
+
+Applications:
+
+- Image classification.
+- Image feature extraction.
+
+## Module 11.3: Recurrent Neural Networks
+
+Concepts:
+
+- Sequential data.
+- Hidden state.
+- Recurrent computation.
+- Temporal dependencies.
+
+## Module 11.4: LSTM and GRU
+
+Concepts:
+
+- Gating mechanisms.
+- Memory state.
+- Long-range dependency challenges.
+
+## Module 11.5: Attention
+
+Concepts:
+
+- Query.
+- Key.
+- Value.
+- Attention scores.
+- Weighted aggregation.
+
+## Module 11.6: Transformers
+
+Concepts:
+
+- Self-attention.
+- Multi-head attention.
+- Positional information.
+- Feedforward blocks.
+- Residual connections.
+- Layer normalization.
+
+## Module 11.7: Autoencoders
+
+Concepts:
+
+- Encoder.
+- Latent representation.
+- Decoder.
+- Reconstruction objective.
+
+## Module 11.8: Variational Autoencoders
+
+Concepts:
+
+- Latent distributions.
+- Sampling.
+- Reconstruction loss.
+- KL divergence.
+
+## Module 11.9: Generative Adversarial Networks
+
+Concepts:
+
+- Generator.
+- Discriminator.
+- Adversarial objectives.
+- Training instability.
+
+## Module 11.10: Graph Neural Networks
+
+Concepts:
+
+- Graph representation.
+- Nodes and edges.
+- Message passing.
+- Aggregation.
+
+## Module 11.11: Diffusion Models
+
+Concepts:
+
+- Forward noise process.
+- Reverse denoising process.
+- Noise prediction.
+- Sampling.
+
+## Module 11.12: Self-Supervised and Contrastive Learning
+
+Concepts:
+
+- Pretext tasks.
+- Positive and negative pairs.
+- Representation learning.
+- Contrastive objectives.
+
+**Stage exit evidence:** The learner can compare architecture families and justify a model choice for a defined problem.
+
+---
+
+# STAGE 12: DEEP LEARNING ENGINEERING
+
+## Purpose
+
+Move from small educational networks to practical model engineering.
+
+## Module 12.1: PyTorch Model Design
+
+Concepts:
+
+- `nn.Module`.
+- Parameter registration.
+- Model composition.
+- Forward methods.
+
+## Module 12.2: Data Pipelines
+
+Concepts:
+
+- Dataset classes.
+- Data loaders.
+- Preprocessing.
+- Batching.
+- Data augmentation.
+
+## Module 12.3: Training Infrastructure
+
+Concepts:
+
+- Training configuration.
+- Checkpoints.
+- Metrics.
+- Logging.
+- Experiment tracking.
+
+## Module 12.4: GPU Computing
+
+Concepts:
+
+- CPU and GPU.
+- Device placement.
+- CUDA concepts.
+- Memory allocation.
+- Throughput.
+
+## Module 12.5: Performance Engineering
+
+Concepts:
+
+- FLOPs.
+- Memory consumption.
+- Profiling.
+- Bottlenecks.
+- Vectorization.
+
+## Module 12.6: Mixed Precision
+
+Concepts:
+
+- Float32.
+- Float16.
+- BFloat16.
+- Numerical stability.
+- Loss scaling.
+
+## Module 12.7: Model Optimization
+
+Concepts:
+
+- Quantization.
+- Pruning.
+- Distillation.
+- LoRA.
+- Parameter-efficient fine-tuning.
+
+**Stage exit evidence:** The learner can implement and profile a practical PyTorch training pipeline.
+
+---
+
+# STAGE 13: ADVANCED SYSTEMS ENGINEERING
+
+## Purpose
+
+Understand the computational and operational systems required to train and deploy large or complex neural networks.
+
+## Module 13.1: Computational Complexity
+
+Concepts:
+
+- Time complexity.
+- Space complexity.
+- FLOPs.
+- Parameter count.
+- Scaling behavior.
+
+## Module 13.2: Memory Engineering
+
+Concepts:
+
+- Parameters.
+- Gradients.
+- Activations.
+- Optimizer state.
+- Memory bottlenecks.
+
+## Module 13.3: Distributed Training
+
+Concepts:
+
+- Data parallelism.
+- Model parallelism.
+- Pipeline parallelism.
+- Communication overhead.
+
+## Module 13.4: Training Reliability
+
+Concepts:
+
+- Checkpointing.
+- Recovery.
+- Failure handling.
+- Experiment continuity.
+
+## Module 13.5: Inference Engineering
+
+Concepts:
+
+- Batch inference.
+- Online inference.
+- Latency.
+- Throughput.
+- Model serving.
+
+## Module 13.6: Deployment
+
+Concepts:
+
+- API serving.
+- Containerization.
+- Model artifacts.
+- Versioning.
+- Monitoring.
+
+## Module 13.7: MLOps
+
+Concepts:
+
+- Model lifecycle.
+- Experiment tracking.
+- Data versioning.
+- Model registry.
+- Deployment pipelines.
+- Monitoring.
+
+**Stage exit evidence:** The learner can design and evaluate a model system under realistic resource and operational constraints.
+
+---
+
+# STAGE 14: RESEARCH METHODOLOGY
+
+## Purpose
+
+Develop the ability to investigate neural network behavior and produce reliable evidence.
+
+## Module 14.1: Research Questions
+
+Concepts:
+
+- Problem formulation.
+- Research scope.
+- Testability.
+- Practical significance.
+
+## Module 14.2: Hypotheses
+
+Concepts:
+
+- Null hypothesis.
+- Alternative hypothesis.
+- Prediction.
+- Falsifiability.
+
+## Module 14.3: Experimental Design
+
+Concepts:
+
+- Independent variables.
+- Dependent variables.
+- Control variables.
+- Baselines.
+- Replication.
+
+## Module 14.4: Experimental Reproducibility
+
+Concepts:
+
+- Random seeds.
+- Dataset versions.
+- Environment versions.
+- Configuration snapshots.
+- Artifact preservation.
+
+## Module 14.5: Statistical Evaluation
+
+Concepts:
+
+- Repeated trials.
+- Variability.
+- Confidence intervals.
+- Effect sizes.
+- Statistical limitations.
+
+## Module 14.6: Research Interpretation
+
+Concepts:
+
+- Correlation and causation.
+- Confounding variables.
+- Overclaiming.
+- Negative results.
+- Limitations.
+
+## Module 14.7: Research Communication
+
+Concepts:
+
+- Technical reports.
+- Experiment tables.
+- Methodology.
+- Results.
+- Discussion.
+- Limitations.
+
+**Stage exit evidence:** The learner can design and execute a controlled experiment, analyze the results, and communicate a defensible conclusion.
+
+---
+
+# STAGE 15: INTERPRETABILITY, ROBUSTNESS, AND RESPONSIBLE AI
+
+## Purpose
+
+Understand how neural network systems can fail, behave unexpectedly, or produce harmful outcomes.
+
+## Module 15.1: Model Interpretability
+
+Concepts:
+
+- Feature attribution.
+- Saliency.
+- Activation inspection.
+- Representation analysis.
+
+## Module 15.2: Robustness
+
+Concepts:
+
+- Noise sensitivity.
+- Distribution shift.
+- Adversarial examples.
+- Robust evaluation.
+
+## Module 15.3: Bias and Fairness
+
+Concepts:
+
+- Dataset representation.
+- Measurement bias.
+- Evaluation across groups.
+- Fairness limitations.
+
+## Module 15.4: Privacy
+
+Concepts:
+
+- Data minimization.
+- Sensitive training data.
+- Memorization.
+- Privacy risks.
+
+## Module 15.5: Model Security
+
+Concepts:
+
+- Data poisoning.
+- Model extraction.
+- Adversarial manipulation.
+- Supply-chain risks.
+
+## Module 15.6: Responsible Deployment
+
+Concepts:
+
+- Human oversight.
+- Monitoring.
+- Failure reporting.
+- Model limitations.
+- Appropriate use.
+
+**Stage exit evidence:** The learner can identify and evaluate important risks associated with a neural network system.
+
+---
+
+# 6. CONCEPT DEPENDENCY ARCHITECTURE
+
+## 6.1 Purpose
+
+The Academy must represent relationships between concepts explicitly.
+
+A concept dependency graph should identify which knowledge supports another concept.
+
+## 6.2 Dependency Types
+
+### Required Prerequisite
+
+A learner must demonstrate a defined level of competence before attempting a particular assessment or activity.
+
+### Recommended Prerequisite
+
+The concept is strongly useful but does not prevent exploration.
+
+### Supporting Concept
+
+The concept provides additional context or deeper understanding.
+
+### Cross-Domain Dependency
+
+A concept connects different disciplines.
+
+Example:
+
+The chain rule connects calculus, computational graphs, and backpropagation.
+
+## 6.3 Example Dependency Graph
+
+```mermaid id="f82n0w"
+flowchart TD
+    A[Python Basics]
+    B[Algebra]
+    C[Vectors and Matrices]
+    D[Calculus]
+    E[NumPy]
+    F[Artificial Neuron]
+    G[Network Architecture]
+    H[Forward Propagation]
+    I[Loss Functions]
+    J[Chain Rule]
+    K[Backpropagation]
+    L[Optimization]
+    M[Training]
+    N[Evaluation]
+    O[Research]
+
+    A --> E
+    B --> F
+    C --> F
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    D --> J
+    I --> K
+    J --> K
+    K --> L
+    L --> M
+    M --> N
+    N --> O
+```
+
+## 6.4 Dependency Governance
+
+Every required prerequisite must have a clear justification.
+
+Avoid unnecessary prerequisite chains.
+
+A learner should not be required to complete an entire mathematics course before exploring a simple neural network.
+
+Instead, provide contextual mathematical support and identify which concepts are required for deeper implementation.
+
+## 6.5 Dependency Validation
+
+The curriculum system should detect:
+
+- Circular prerequisites.
+- Missing concepts.
+- Unreferenced concepts.
+- Lessons with missing prerequisites.
+- Assessments without learning objectives.
+- Competencies without evidence sources.
+
+---
+
+# 7. LEARNING OBJECTIVE STANDARD
+
+## 7.1 Objective Requirements
+
+Every lesson must contain measurable learning objectives.
+
+Objectives must describe what the learner will be able to do.
+
+Avoid vague objectives such as:
+
+- Understand neural networks.
+- Learn backpropagation.
+- Know optimization.
+- Become familiar with PyTorch.
+
+Use observable actions.
+
+## 7.2 Objective Structure
+
+Each objective should specify:
+
+- Action.
+- Subject.
+- Context.
+- Expected performance.
+- Evidence.
+
+Example:
+
+"Given a two-layer neural network with specified inputs, weights, biases, and activation functions, calculate the output of each layer and verify the final prediction using a numerical implementation."
+
+## 7.3 Objective Classification
+
+Classify objectives as:
+
+- Conceptual.
+- Mathematical.
+- Computational.
+- Engineering.
+- Diagnostic.
+- Optimization.
+- Research.
+
+A lesson may contain several objective types.
+
+## 7.4 Objective Traceability
+
+Every objective must connect to:
+
+- At least one instructional section.
+- At least one learning activity.
+- An appropriate assessment.
+- A competency or concept record.
+
+---
+
+# 8. STANDARD LESSON AUTHORING TEMPLATE
+
+Every substantial lesson must follow a consistent instructional structure.
+
+The order may be adjusted when the concept requires it, but essential sections must not be omitted without justification.
+
+## 8.1 Lesson Metadata
+
+Required fields:
+
+- Lesson ID.
+- Title.
+- Course.
+- Module.
+- Concept references.
+- Difficulty.
+- Estimated duration.
+- Required prerequisites.
+- Learning objectives.
+- Competency targets.
+- Version.
+- Author.
+- Review status.
+
+## 8.2 Section 1: Problem Context
+
+Introduce the actual problem the concept helps solve.
+
+Explain:
+
+- What is happening?
+- Why does it matter?
+- What is currently difficult?
+- What limitation exists?
+- What question needs to be answered?
+
+## 8.3 Section 2: Prior Knowledge
+
+Identify the concepts needed to understand the lesson.
+
+Provide:
+
+- Short prerequisite explanations.
+- Links to relevant lessons.
+- Contextual definitions.
+- Optional review exercises.
+
+Do not force users to restart an entire course when a short explanation is sufficient.
+
+## 8.4 Section 3: Concept Explanation
+
+Explain the concept in plain language.
+
+Include:
+
+- Definition.
+- Purpose.
+- Core mechanism.
+- Important assumptions.
+- Practical interpretation.
+
+## 8.5 Section 4: Internal Mechanics
+
+Explain what happens inside the system.
+
+For a neural network operation, identify:
+
+- Inputs.
+- Parameters.
+- Operations.
+- Intermediate values.
+- Outputs.
+- Dependencies.
+
+## 8.6 Section 5: Mathematical Representation
+
+Introduce the mathematical formulation.
+
+Requirements:
+
+- Define all symbols.
+- Explain dimensions.
+- Connect the formula to the actual computation.
+- Identify assumptions.
+- Explain relevant numerical limitations.
+
+## 8.7 Section 6: Worked Numerical Example
+
+Provide a complete example with small values.
+
+The example should allow learners to calculate the result manually.
+
+For example, use a neuron with two inputs rather than immediately introducing a large network.
+
+## 8.8 Section 7: Visualization
+
+Provide an appropriate visualization.
+
+Possible formats:
+
+- Diagram.
+- Interactive simulation.
+- Computational graph.
+- Tensor visualization.
+- Plot.
+- Execution trace.
+
+The visualization must represent the concept accurately.
+
+## 8.9 Section 8: Python Implementation
+
+Provide a working implementation.
+
+The implementation should:
+
+- Be appropriately sized.
+- Use meaningful variable names.
+- Include relevant comments.
+- Explain important operations.
+- Include expected output.
+- Avoid unnecessary abstractions.
+
+## 8.10 Section 9: Engineering Interpretation
+
+Explain how the concept is used in real systems.
+
+Discuss:
+
+- Design decisions.
+- Trade-offs.
+- Computational cost.
+- Numerical behavior.
+- Practical constraints.
+
+## 8.11 Section 10: Failure Analysis
+
+Investigate realistic failure conditions.
+
+Include:
+
+- Common mistakes.
+- Symptoms.
+- Possible causes.
+- Diagnostic methods.
+- Corrective actions.
+
+## 8.12 Section 11: Practical Activity
+
+Provide a hands-on task.
+
+The learner should manipulate, implement, or investigate the concept.
+
+## 8.13 Section 12: Assessment
+
+Evaluate the learning objectives.
+
+Assessment should include appropriate combinations of:
+
+- Explanation.
+- Calculation.
+- Implementation.
+- Debugging.
+- Design.
+- Experimentation.
+
+## 8.14 Section 13: Reflection
+
+Ask the learner to identify:
+
+- What changed in their understanding?
+- What assumptions were important?
+- What failed?
+- What evidence supports their conclusion?
+- What remains uncertain?
+
+---
+
+# 9. LABORATORY AUTHORING STANDARD
+
+## 9.1 Purpose
+
+Laboratories transform knowledge into practical competence.
+
+A laboratory must have a defined learning objective and an actual task.
+
+It must not consist solely of watching a visualization.
+
+## 9.2 Laboratory Types
+
+### Observation Lab
+
+The learner observes system behavior.
+
+### Guided Experiment
+
+The learner changes controlled variables and predicts outcomes.
+
+### Implementation Lab
+
+The learner implements a component or system.
+
+### Debugging Lab
+
+The learner investigates a faulty implementation.
+
+### Optimization Lab
+
+The learner compares alternatives under defined constraints.
+
+### Research Lab
+
+The learner formulates and tests a hypothesis.
+
+## 9.3 Laboratory Metadata
+
+Every laboratory must define:
+
+- Lab ID.
+- Title.
+- Related concepts.
+- Objectives.
+- Difficulty.
+- Environment.
+- Required materials.
+- Initial state.
+- Task sequence.
+- Expected observations.
+- Evaluation criteria.
+- Reset behavior.
+- Failure conditions.
+
+## 9.4 Laboratory Structure
+
+A laboratory should contain:
+
+1. Problem statement.
+2. Initial system state.
+3. Task.
+4. Prediction.
+5. Execution.
+6. Observation.
+7. Analysis.
+8. Validation.
+9. Conclusion.
+
+## 9.5 Prediction Before Execution
+
+Where appropriate, require learners to predict the outcome before running an experiment.
+
+This encourages active reasoning.
+
+The prediction should not be used to punish honest uncertainty.
+
+The purpose is to compare the learner's mental model with observed behavior.
+
+## 9.6 Experiment Controls
+
+Controls should expose meaningful variables.
+
+Examples:
+
+- Input values.
+- Weights.
+- Bias.
+- Activation.
+- Learning rate.
+- Batch size.
+- Model depth.
+- Dataset size.
+
+Avoid presenting dozens of controls before the learner understands their purpose.
+
+## 9.7 Reset and Reproducibility
+
+Every laboratory must define:
+
+- Reset behavior.
+- Default configuration.
+- Random seed behavior where applicable.
+- Saved state behavior.
+- Experiment history.
+
+A reset should restore a documented state.
+
+---
+
+# 10. CHALLENGE DESIGN STANDARD
+
+## 10.1 Purpose
+
+Challenges evaluate whether learners can apply knowledge with reduced assistance.
+
+## 10.2 Challenge Types
+
+- Numerical calculation.
+- Conceptual explanation.
+- Code implementation.
+- Debugging.
+- Architecture design.
+- Experiment design.
+- Performance optimization.
+- Research investigation.
+
+## 10.3 Challenge Requirements
+
+Each challenge must specify:
+
+- Problem.
+- Context.
+- Inputs.
+- Constraints.
+- Expected output or deliverable.
+- Evaluation criteria.
+- Allowed tools.
+- Hint policy.
+- Difficulty.
+
+## 10.4 Challenge Progression
+
+Challenges should progress from:
+
+1. Clearly guided.
+2. Partially guided.
+3. Independent.
+4. Open-ended.
+
+## 10.5 Evaluation
+
+Evaluate the quality of the solution, not merely whether the final output matches a reference.
+
+For engineering challenges, assess:
+
+- Correctness.
+- Reasoning.
+- Robustness.
+- Testing.
+- Design quality.
+- Constraint handling.
+
+---
+
+# 11. ASSESSMENT AND COMPETENCE EVIDENCE
+
+## 11.1 Assessment Philosophy
+
+Assessment must determine what the learner can reliably do.
+
+The Academy should use multiple forms of evidence.
+
+## 11.2 Assessment Types
+
+### Knowledge Assessment
+
+Evaluates conceptual understanding.
+
+### Mathematical Assessment
+
+Evaluates calculations and mathematical reasoning.
+
+### Implementation Assessment
+
+Evaluates code and system construction.
+
+### Debugging Assessment
+
+Evaluates diagnosis and corrective reasoning.
+
+### Engineering Assessment
+
+Evaluates design decisions and trade-offs.
+
+### Research Assessment
+
+Evaluates experimental methodology and evidence interpretation.
+
+## 11.3 Competence Rubric
+
+Use a consistent four-level rubric.
+
+### Level 1: Emerging
+
+The learner can recognize concepts and complete tasks with substantial guidance.
+
+### Level 2: Developing
+
+The learner can apply concepts to familiar problems with limited assistance.
+
+### Level 3: Competent
+
+The learner can independently implement, test, and explain the concept in expected contexts.
+
+### Level 4: Advanced
+
+The learner can handle unfamiliar contexts, diagnose complex failures, evaluate trade-offs, and justify decisions using evidence.
+
+The rubric should be adapted to the specific competency.
+
+## 11.4 Evidence Types
+
+Competency evidence may include:
+
+- Assessment results.
+- Code submissions.
+- Numerical calculations.
+- Laboratory outcomes.
+- Debugging reports.
+- Architecture configurations.
+- Experiment records.
+- Research reports.
+
+## 11.5 Mastery Rules
+
+A competency should not be marked mastered based on a single weak indicator.
+
+For important engineering competencies, require multiple forms of evidence.
+
+Example:
+
+Backpropagation competence may require:
+
+- Correct conceptual explanation.
+- Correct manual calculation.
+- Correct implementation.
+- Gradient validation.
+
+## 11.6 Reassessment
+
+Learners should be able to reassess after receiving feedback and completing appropriate practice.
+
+The system should preserve assessment history.
+
+Do not erase previous failures simply because the learner later succeeds.
+
+---
+
+# 12. HINT AND FEEDBACK SYSTEM
+
+## 12.1 Hint Philosophy
+
+Hints should help learners recover their reasoning rather than immediately reveal the solution.
+
+## 12.2 Hint Levels
+
+### Hint 1: Direction
+
+Identifies the relevant concept or area of investigation.
+
+### Hint 2: Structure
+
+Suggests the steps or relationships needed.
+
+### Hint 3: Partial Solution
+
+Provides a key intermediate step.
+
+### Hint 4: Worked Solution
+
+Provides a complete explanation after appropriate learner effort or explicit request.
+
+## 12.3 Feedback Requirements
+
+Feedback should identify:
+
+- What is correct.
+- What is incorrect.
+- Why the issue matters.
+- How to investigate it.
+- What the learner should try next.
+
+## 12.4 Feedback Integrity
+
+Automated feedback must distinguish between:
+
+- Verified execution results.
+- Deterministic assessment results.
+- Heuristic feedback.
+- AI-generated suggestions.
+
+Do not present uncertain AI feedback as a definitive grading result.
+
+---
+
+# 13. PROJECT AND CAPSTONE STANDARD
+
+## 13.1 Purpose
+
+Projects integrate multiple competencies into realistic engineering work.
+
+## 13.2 Project Categories
+
+- Beginner implementation.
+- Intermediate model development.
+- Advanced engineering.
+- Research capstone.
+
+## 13.3 Project Structure
+
+Each project must define:
+
+- Problem context.
+- Stakeholders or intended users.
+- Requirements.
+- Constraints.
+- Dataset.
+- Baseline.
+- Model strategy.
+- Evaluation plan.
+- Deliverables.
+- Acceptance criteria.
+
+## 13.4 Required Engineering Artifacts
+
+Depending on project complexity:
+
+- Problem statement.
+- Data analysis.
+- Model design.
+- Implementation.
+- Tests.
+- Experiment records.
+- Evaluation report.
+- Failure analysis.
+- Deployment plan.
+- Limitations.
+
+## 13.5 Capstone Evaluation
+
+Evaluate:
+
+- Problem understanding.
+- Technical correctness.
+- Data quality.
+- Model design.
+- Experiment methodology.
+- Engineering reliability.
+- Evaluation quality.
+- Reproducibility.
+- Communication.
+
+A capstone should not be judged solely by model accuracy.
+
+---
+
+# 14. CONTENT AUTHORING AND VERSIONING
+
+## 14.1 Content as Structured Data
+
+Lessons should be authored using a structured content model.
+
+The content system should support:
+
+- Text.
+- Headings.
+- Mathematics.
+- Code.
+- Tables.
+- Diagrams.
+- Interactive components.
+- Assessments.
+- Laboratory references.
+- External references.
+
+## 14.2 Content Versioning
+
+Every published lesson should have a version.
+
+When a lesson changes materially, preserve enough information to identify:
+
+- Previous version.
+- New version.
+- Change reason.
+- Author.
+- Reviewer.
+- Publication date.
+
+## 14.3 Content Review
+
+Major lessons require review for:
+
+- Mathematical correctness.
+- Technical correctness.
+- Clarity.
+- Pedagogical quality.
+- Accessibility.
+- Practical relevance.
+- Assessment alignment.
+
+## 14.4 Source Integrity
+
+Technical claims should be supported by:
+
+- Reliable documentation.
+- Peer-reviewed research where appropriate.
+- Established textbooks.
+- Reproducible experiments.
+- Verified implementations.
+
+Do not invent references or present unsupported claims as established facts.
+
+---
+
+# 15. CURRICULUM QUALITY ASSURANCE
+
+## 15.1 Lesson Quality Checklist
+
+Before publication, verify:
+
+- Learning objectives are measurable.
+- Prerequisites are identified.
+- Concepts are explained accurately.
+- Mathematical symbols are defined.
+- Numerical examples are correct.
+- Code executes.
+- Visualizations represent real results.
+- Practical activities are meaningful.
+- Failure analysis is included where appropriate.
+- Assessment matches objectives.
+- Feedback is actionable.
+- Accessibility requirements are satisfied.
+
+## 15.2 Curriculum Coverage
+
+The curriculum should be periodically reviewed for:
+
+- Missing competencies.
+- Repeated content.
+- Unnecessary prerequisites.
+- Poor progression.
+- Insufficient practical work.
+- Overemphasis on theory without implementation.
+- Overemphasis on coding without explanation.
+
+## 15.3 Competency Coverage Matrix
+
+Maintain a matrix connecting:
+
+- Competencies.
+- Concepts.
+- Lessons.
+- Laboratories.
+- Challenges.
+- Assessments.
+- Projects.
+
+This ensures every important competency is taught and evaluated.
+
+## 15.4 Content Metrics
+
+Useful quality indicators include:
+
+- Assessment success by objective.
+- Laboratory completion.
+- Repeated failure patterns.
+- Hint usage.
+- Time spent on difficult tasks.
+- Competency reassessment outcomes.
+- Learner-reported clarity.
+
+Metrics should identify content problems, not merely rank learners.
+
+---
+
+# 16. ADAPTIVE LEARNING AND RECOMMENDATIONS
+
+## 16.1 Purpose
+
+The Academy may recommend learning activities based on demonstrated needs.
+
+## 16.2 Recommendation Inputs
+
+Potential inputs:
+
+- Assessment results.
+- Competency evidence.
+- Prerequisite relationships.
+- Laboratory performance.
+- Repeated errors.
+- User goals.
+- Current learning path.
+
+## 16.3 Recommendation Types
+
+- Review a prerequisite.
+- Repeat a laboratory.
+- Attempt a debugging challenge.
+- Explore a related concept.
+- Continue to the next lesson.
+- Begin an engineering project.
+
+## 16.4 Recommendation Transparency
+
+Every recommendation should explain its reason.
+
+Example:
+
+"Review matrix multiplication because the last two network-shape exercises showed difficulty identifying compatible tensor dimensions."
+
+## 16.5 Avoid Over-Adaptation
+
+Do not continuously change the curriculum based on weak signals.
+
+Users should retain control over their learning path.
+
+---
+
+# 17. CURRICULUM DATA MODEL
+
+The curriculum system should support the following conceptual entities.
+
+## 17.1 Core Entities
+
+- LearningPath.
+- Course.
+- Module.
+- Concept.
+- Lesson.
+- LearningObjective.
+- Competency.
+- Prerequisite.
+- Laboratory.
+- Challenge.
+- Assessment.
+- Question.
+- Hint.
+- Project.
+- ContentVersion.
+- ReviewRecord.
+
+## 17.2 Relationships
+
+Examples:
+
+- A course contains modules.
+- A module contains lessons.
+- A lesson references concepts.
+- A concept has prerequisites.
+- A lesson supports learning objectives.
+- An objective maps to competencies.
+- A laboratory evaluates objectives.
+- An assessment produces evidence.
+- A project integrates competencies.
+
+## 17.3 Database Alignment
+
+The curriculum content model must align with Document 06.
+
+Avoid introducing frontend-only curriculum entities that conflict with the authoritative database schema.
+
+---
+
+# 18. CURRICULUM IMPLEMENTATION PHASES
+
+## Phase 1: Curriculum Foundation
+
+Create:
+
+- Competency framework.
+- Course hierarchy.
+- Concept taxonomy.
+- Dependency graph.
+- Learning objectives.
+- Lesson template.
+
+## Phase 2: Foundational Content
+
+Develop:
+
+- AI and machine-learning orientation.
+- Mathematics foundations.
+- Python foundations.
+- Artificial neuron.
+- Network architecture.
+
+## Phase 3: Core Neural Network Mechanics
+
+Develop:
+
+- Activation functions.
+- Forward propagation.
+- Loss functions.
+- Backpropagation.
+- Optimization.
+- Training.
+
+## Phase 4: Practical Engineering
+
+Develop:
+
+- PyTorch implementation.
+- Dataset workflows.
+- Training pipelines.
+- Evaluation.
+- Debugging.
+- Experiment tracking.
+
+## Phase 5: Advanced Architectures
+
+Develop architecture-specific courses and laboratories.
+
+## Phase 6: Research and Systems Engineering
+
+Develop:
+
+- Advanced optimization.
+- Systems engineering.
+- Research methodology.
+- Interpretability.
+- Robustness.
+- Capstone projects.
+
+---
+
+# 19. MVP CURRICULUM
+
+The first release should provide a complete learning experience for a limited but coherent section of the curriculum.
+
+## 19.1 MVP Course Scope
+
+Include:
+
+1. AI and machine-learning orientation.
+2. Basic mathematics for neural networks.
+3. Python and NumPy foundations.
+4. Artificial neuron.
+5. Network architecture.
+6. Activation functions.
+7. Forward propagation.
+8. Basic loss functions.
+9. Introduction to gradient descent.
+
+## 19.2 MVP Laboratories
+
+Include:
+
+- Scalar and vector operations.
+- Matrix multiplication.
+- Artificial neuron.
+- Activation function exploration.
+- Forward propagation.
+- Loss calculation.
+- Gradient descent.
+
+## 19.3 MVP Assessments
+
+Include:
+
+- Conceptual questions.
+- Numerical calculations.
+- Basic implementation.
+- Tensor-shape debugging.
+- Short engineering explanations.
+
+## 19.4 MVP Acceptance
+
+The learner should be able to:
+
+- Explain an artificial neuron.
+- Calculate its output.
+- Implement it in Python.
+- Construct a small network.
+- Execute forward propagation.
+- Calculate a loss.
+- Explain the purpose of gradient descent.
+- Identify common implementation mistakes.
+
+The MVP should provide a complete, validated foundation before expanding into advanced architecture families.
+
+---
+
+# 20. ACCEPTANCE CRITERIA
+
+The curriculum system is ready for implementation when:
+
+1. The curriculum hierarchy is defined.
+2. Competency domains are documented.
+3. Learning objectives are measurable.
+4. Concept dependencies are represented.
+5. Required and recommended prerequisites are distinguished.
+6. Lesson authoring standards are established.
+7. Laboratory types and structures are defined.
+8. Challenge standards are documented.
+9. Assessment evidence is defined.
+10. Competency levels are established.
+11. Hint and feedback policies are defined.
+12. Project and capstone requirements are established.
+13. Content versioning and review processes are defined.
+14. Curriculum quality metrics are identified.
+15. Adaptive recommendations have clear rules.
+16. Curriculum entities align with the database architecture.
+17. MVP content is bounded.
+18. Every major competency has a valid assessment path.
+19. Technical content is reviewed for correctness.
+20. The curriculum emphasizes demonstrated competence rather than content consumption.
+
+---
+
+# 21. FINAL CURRICULUM GOVERNANCE RULES
+
+The following rules are mandatory:
+
+1. Every lesson must have measurable objectives.
+2. Every major concept must connect to practical application.
+3. Every major engineering concept must include failure analysis.
+4. Every laboratory must have a defined task and expected evidence.
+5. Every assessment must align with learning objectives.
+6. Competence must be based on evidence.
+7. Lesson completion must not automatically imply mastery.
+8. Learners must be able to access supporting explanations contextually.
+9. Prerequisites must be justified.
+10. Advanced exploration must remain possible where safe and appropriate.
+11. Technical content must be validated.
+12. Numerical examples must be reproducible.
+13. Code examples must be tested.
+14. Visualizations must represent actual computation.
+15. Research conclusions must be grounded in evidence.
+16. Curriculum changes must be versioned.
+17. Learning recommendations must be explainable.
+18. The curriculum must remain aligned with the Academy's engineering architecture.
+19. The Academy must measure practical competence, not merely engagement.
+20. Curriculum quality must be continuously reviewed using learner performance and technical evidence.
+
+---
+
+# 22. CONCLUSION
+
+The Neural Network Engineering Academy must teach learners to reason about neural networks as computational systems.
+
+The curriculum begins with the mathematical and programming foundations required to understand simple neurons. It progresses through architecture, forward propagation, loss functions, backpropagation, optimization, training, and generalization.
+
+From there, learners develop practical PyTorch engineering skills, study advanced architectures, investigate systems constraints, and conduct controlled research.
+
+The curriculum must maintain a continuous connection between:
+
+**Concept → Mathematics → Computation → Implementation → Experiment → Diagnosis → Engineering → Research**
+
+The final measure of success is not how many lessons a learner has completed.
+
+It is whether the learner can independently understand a problem, select appropriate tools, construct a solution, validate its behavior, diagnose failures, evaluate trade-offs, and communicate conclusions supported by evidence.
+
+**End of Document 13.**

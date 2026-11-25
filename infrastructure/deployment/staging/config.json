@@ -1,0 +1,29 @@
+{
+  "environment": "staging",
+  "app": {
+    "port": 3000,
+    "logLevel": "info",
+    "structuredLogs": true,
+    "gracefulShutdownTimeoutMs": 10000
+  },
+  "database": {
+    "provider": "postgresql",
+    "poolMax": 10,
+    "connectionTimeoutMs": 15000,
+    "pitrEnabled": true,
+    "backupVerificationSchedule": "0 3 * * *"
+  },
+  "executionWorker": {
+    "concurrency": 3,
+    "defaultTimeoutSeconds": 10,
+    "nonRootUid": "65534:65534",
+    "networkMode": "none",
+    "gpuEnabled": false
+  },
+  "slos": {
+    "apiAvailabilityPct": 99.5,
+    "jobCompletionPct": 98.0,
+    "artifactStorageAvailabilityPct": 99.9
+  },
+  "secretsPolicy": "All credentials injected via staging runtime secret manager; never committed."
+}

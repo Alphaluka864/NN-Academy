@@ -1,0 +1,80 @@
+services:
+  postgres-staging:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${SQL_USER:?Inject SQL_USER via staging secret manager}
+      POSTGRES_PASSWORD: ${SQL_PASSWORD:?Inject SQL_PASSWORD via staging secret manager}
+      POSTGRES_DB: ${SQL_DB_NAME:-nna_staging}
+    volumes:
+      - nna_pg_staging:/var/lib/postgresql/data
+    networks:
+      - nna_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_USER} -d ${SQL_DB_NAME:-nna_staging}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  app:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/app/Dockerfile
+    environment:
+      APP_ENV: staging
+      NODE_ENV: production
+      PORT: 3000
+      SQL_HOST: postgres-staging
+      SQL_USER: ${SQL_USER}
+      SQL_PASSWORD: ${SQL_PASSWORD}
+      SQL_DB_NAME: ${SQL_DB_NAME:-nna_staging}
+      OBJECT_STORE_DIR: /app/.nna-object-store
+      EXECUTION_WORKER_CONCURRENCY: 3
+      EXECUTION_JOB_TIMEOUT_SECONDS: 10
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "3000:3000"
+    networks:
+      - nna_internal
+    depends_on:
+      postgres-staging:
+        condition: service_healthy
+    volumes:
+      - nna_objects_staging:/app/.nna-object-store
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1536M
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  worker-sandbox:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/worker/Dockerfile
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    network_mode: "none"
+    user: "65534:65534"
+    pids_limit: 48
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+
+networks:
+  nna_internal:
+    driver: bridge
+
+volumes:
+  nna_pg_staging:
+  nna_objects_staging:

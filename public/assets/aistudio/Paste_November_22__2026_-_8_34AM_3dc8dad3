@@ -1,0 +1,2643 @@
+# NEURAL NETWORK ENGINEERING ACADEMY
+# DOCUMENT 12: FRONTEND UX/UI ARCHITECTURE, DESIGN SYSTEM & INTERACTION ENGINEERING SPECIFICATION
+
+**Document Type:** Frontend Architecture and UX/UI Engineering Specification  
+**Document Number:** 12  
+**Status:** Proposed Technical Baseline  
+**Product:** Neural Network Engineering Academy  
+**Architecture:** Hybrid Browser Simulation + Real Python/PyTorch Execution  
+**Primary Frontend:** React + TypeScript  
+**Related Documents:** 01–11
+
+---
+
+# 1. DOCUMENT PURPOSE
+
+## 1.1 Purpose
+
+This document defines the frontend architecture, user experience, visual system, interaction patterns, and implementation standards for the Neural Network Engineering Academy.
+
+The objective is to establish a unified engineering environment where users can learn neural networks, experiment with mathematical operations, construct architectures, execute real machine-learning workloads, inspect computational behavior, and conduct research.
+
+The frontend must not become a collection of unrelated educational pages and technical tools.
+
+It must provide a coherent experience in which each feature connects to the larger learning and engineering process.
+
+## 1.2 Core Design Problem
+
+The Academy serves users with different levels of knowledge and different objectives.
+
+A beginner may need to understand what a neuron is.
+
+An intermediate learner may need to inspect matrix multiplication and activation functions.
+
+An engineer may need to construct a neural network, execute training, inspect gradients, and compare optimization strategies.
+
+A researcher may need to formulate hypotheses, run controlled experiments, compare results, and preserve reproducibility.
+
+The interface must support all these activities without overwhelming beginners or restricting advanced users.
+
+This creates four major design requirements:
+
+1. Simplicity without removing technical depth.
+2. Progressive learning without arbitrary feature restrictions.
+3. Visual explanations grounded in actual computation.
+4. Consistent interaction patterns across all Academy engines.
+
+## 1.3 Product Design Objective
+
+The frontend should help users move through the following process:
+
+**Understand → Explore → Experiment → Implement → Inspect → Diagnose → Optimize → Research**
+
+Each stage should have an appropriate interface and interaction model.
+
+## 1.4 Scope
+
+This specification covers:
+
+- Frontend technology architecture.
+- Application information architecture.
+- Navigation and workspace organization.
+- Learning and laboratory experiences.
+- Design system and reusable components.
+- State management.
+- Backend API integration.
+- Simulation visualization.
+- Real Python/PyTorch execution interfaces.
+- AI learning assistant integration.
+- Accessibility.
+- Responsive behavior.
+- Performance.
+- Frontend security.
+- Error handling.
+- Testing and quality assurance.
+- Implementation roadmap.
+
+---
+
+# 2. FRONTEND ENGINEERING PRINCIPLES
+
+## 2.1 Core Principles
+
+### Principle 1: Interface must represent reality
+
+The interface must display actual system states and computation results.
+
+For example, when visualizing forward propagation, displayed neuron values must originate from the simulation engine's computation output.
+
+The frontend must never generate decorative values that appear to represent real calculations.
+
+### Principle 2: Progressive disclosure
+
+Beginners should initially see the information needed to complete their current task.
+
+Advanced controls should remain accessible through expandable panels, advanced settings, or specialized workspace modes.
+
+Do not arbitrarily lock advanced functionality behind lesson completion.
+
+### Principle 3: One coherent environment
+
+The dashboard, lessons, laboratories, execution tools, and research workspace must share:
+
+- Navigation conventions.
+- Visual language.
+- Component behavior.
+- Authentication state.
+- User preferences.
+- Learning context.
+- Consistent error handling.
+
+### Principle 4: Explainability
+
+When a user performs an operation, the interface should make it possible to inspect what happened.
+
+For example, executing a neural network should expose:
+
+- Input values.
+- Weight matrices.
+- Bias vectors.
+- Intermediate activations.
+- Output values.
+- Relevant tensor dimensions.
+- Execution steps.
+- Errors and numerical warnings.
+
+### Principle 5: User control
+
+Users should be able to control experiments, pause or cancel execution where supported, reset simulations, inspect intermediate results, and compare configurations.
+
+### Principle 6: Engineering before decoration
+
+Animation and visual effects must serve a functional purpose.
+
+Motion should explain transitions, reveal relationships, or indicate system activity. It should not interfere with computation, reading, or accessibility.
+
+### Principle 7: Separation of execution environments
+
+The frontend must clearly distinguish:
+
+- Browser-based educational simulations.
+- Real Python/PyTorch execution through isolated backend workers.
+
+These are different execution environments and must never be presented as interchangeable.
+
+---
+
+# 3. FRONTEND TECHNOLOGY ARCHITECTURE
+
+## 3.1 Technology Stack
+
+The following stack is the recommended implementation baseline.
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| UI framework | React | Component architecture |
+| Language | TypeScript | Type safety |
+| Build framework | Vite | Frontend development and production builds |
+| Routing | React Router | Application navigation |
+| Styling | Tailwind CSS | Utility-based styling |
+| Component primitives | Radix UI | Accessible interaction primitives |
+| Server state | TanStack Query | API data and caching |
+| Client state | Zustand | Shared local application state |
+| Local state | React hooks | Component-specific state |
+| Forms | React Hook Form | Form management |
+| Validation | Zod | Runtime schema validation |
+| Charts | D3.js / Plotly | Data visualization |
+| Architecture canvas | React Flow | Neural network architecture builder |
+| Code editor | Monaco Editor | Python and code editing |
+| Motion | Framer Motion | Purposeful interface transitions |
+| Testing | Vitest | Unit and component tests |
+| Browser testing | Playwright | End-to-end testing |
+| Accessibility | axe-core | Automated accessibility checks |
+
+## 3.2 Why Vite for the Initial Frontend?
+
+Use Vite with React and TypeScript for the initial implementation.
+
+The Academy requires a highly interactive authenticated application with substantial client-side engineering workspaces.
+
+Vite provides:
+
+- Fast development startup.
+- Efficient hot module replacement.
+- Straightforward integration with a separate FastAPI backend.
+- Flexible deployment.
+- Less framework-specific complexity for an application that does not initially depend on server-rendered content.
+
+Server-rendered public documentation or marketing pages can be implemented separately if later required.
+
+Do not introduce Next.js solely because it is popular. Technology selection should follow product requirements.
+
+## 3.3 Frontend Architecture Pattern
+
+Use a modular frontend application.
+
+Do not introduce micro-frontends during the initial release.
+
+Recommended structure:
+
+- Application shell.
+- Feature modules.
+- Shared UI component library.
+- API integration layer.
+- Domain-specific state stores.
+- Visualization adapters.
+- Utility and validation libraries.
+
+Each feature module should own its screens, domain-specific components, hooks, and types.
+
+## 3.4 High-Level Architecture
+
+```mermaid
+flowchart TB
+    USER[User]
+
+    USER --> APP[React Application]
+
+    APP --> SHELL[Application Shell]
+    SHELL --> LEARN[Learning Engine UI]
+    SHELL --> SIM[Simulation Engine UI]
+    SHELL --> ENG[Engineering Engine UI]
+    SHELL --> RES[Research Engine UI]
+
+    LEARN --> API[Typed API Client]
+    SIM --> SIMCORE[Browser Simulation Adapter]
+    ENG --> API
+    RES --> API
+
+    SIMCORE --> BROWSER[TypeScript Computation Engine]
+
+    API --> BACKEND[FastAPI Backend]
+
+    BACKEND --> DB[(PostgreSQL)]
+    BACKEND --> QUEUE[Execution Queue]
+    BACKEND --> STORAGE[Object Storage]
+
+    QUEUE --> WORKER[Isolated Python/PyTorch Workers]
+    WORKER --> STORAGE
+```
+
+The browser computation engine and backend execution workers are separate systems.
+
+The frontend coordinates both but does not replace either.
+
+---
+
+# 4. APPLICATION INFORMATION ARCHITECTURE
+
+## 4.1 Primary Navigation
+
+The application should use a persistent navigation shell.
+
+Recommended primary navigation:
+
+1. Dashboard
+2. Learning Roadmap
+3. Courses
+4. Laboratories
+5. Engineering Workspace
+6. Research Workspace
+7. Projects
+8. Progress
+
+Secondary navigation:
+
+- Math Playground.
+- Neural Network Builder.
+- Execution Inspector.
+- Dataset Laboratory.
+- Training Studio.
+- Experiment Tracker.
+- AI Learning Assistant.
+- Notebook.
+- Settings.
+
+The interface should avoid exposing every secondary tool as a top-level navigation item.
+
+Instead, group related capabilities into meaningful workspaces.
+
+## 4.2 Navigation Hierarchy
+
+```text
+Academy
+│
+├── Dashboard
+│
+├── Learning
+│   ├── Roadmap
+│   ├── Courses
+│   ├── Modules
+│   ├── Lessons
+│   └── Assessments
+│
+├── Laboratories
+│   ├── Mathematics Playground
+│   ├── Neuron Laboratory
+│   ├── Forward Propagation
+│   ├── Backpropagation
+│   ├── Optimization
+│   ├── Training Laboratory
+│   └── Failure Investigation
+│
+├── Engineering
+│   ├── Neural Network Builder
+│   ├── Python Workspace
+│   ├── Execution Inspector
+│   ├── Dataset Laboratory
+│   ├── Training Studio
+│   └── Experiment Tracker
+│
+├── Research
+│   ├── Research Projects
+│   ├── Hypotheses
+│   ├── Experiments
+│   ├── Results
+│   └── Research Notebooks
+│
+├── Projects
+│   ├── Guided Projects
+│   ├── Independent Projects
+│   └── Capstone Projects
+│
+└── Account
+    ├── Profile
+    ├── Preferences
+    └── Settings
+```
+
+## 4.3 Navigation Context
+
+When users move between related tools, preserve relevant context.
+
+Example:
+
+A learner studies backpropagation, opens the associated laboratory, creates an experiment, and then inspects the results.
+
+The system should preserve:
+
+- Current lesson.
+- Selected experiment.
+- Relevant network configuration.
+- Dataset selection.
+- Simulation state where appropriate.
+- Current workspace context.
+
+However, do not preserve stale or invalid execution state as though it were current.
+
+---
+
+# 5. THE FOUR ENGINE EXPERIENCES
+
+The Academy has four connected engines.
+
+Each engine should have a recognizable purpose while sharing the same application shell.
+
+## 5.1 Learning Engine
+
+Purpose:
+
+Help users develop conceptual understanding and technical knowledge.
+
+Primary interfaces:
+
+- Roadmap.
+- Course pages.
+- Lesson pages.
+- Assessments.
+- Concept explanations.
+- Learning progress.
+
+The Learning Engine should emphasize reading, explanation, examples, exercises, and structured progression.
+
+## 5.2 Simulation Engine
+
+Purpose:
+
+Help users observe and manipulate neural network computations.
+
+Primary interfaces:
+
+- Mathematics Playground.
+- Neuron Laboratory.
+- Network Simulation.
+- Forward Propagation Inspector.
+- Backpropagation Inspector.
+- Optimizer Playground.
+
+The Simulation Engine must expose actual results produced by the TypeScript computation engine defined in Document 08.
+
+## 5.3 Engineering Engine
+
+Purpose:
+
+Help users construct and execute real machine-learning systems.
+
+Primary interfaces:
+
+- Architecture Builder.
+- Python Workspace.
+- Dataset Laboratory.
+- Training Studio.
+- Execution Inspector.
+- Model Evaluation.
+- Experiment Tracker.
+
+Real training and execution must use backend-controlled Python/PyTorch workers.
+
+## 5.4 Research Engine
+
+Purpose:
+
+Help users investigate questions and produce reproducible evidence.
+
+Primary interfaces:
+
+- Research Projects.
+- Research Questions.
+- Hypotheses.
+- Experiment Plans.
+- Experiment Results.
+- Research Notebooks.
+- Comparative Analysis.
+
+The Research Engine should encourage hypothesis-driven experimentation rather than random parameter adjustment.
+
+---
+
+# 6. LEARNING MODES AND DIFFICULTY LEVELS
+
+## 6.1 Four Learning Modes
+
+Each relevant lesson or laboratory should support four interaction modes.
+
+### Learn Mode
+
+The user studies a concept.
+
+Interface elements:
+
+- Explanation.
+- Mathematical definitions.
+- Diagrams.
+- Worked examples.
+- Important terminology.
+- Knowledge checks.
+
+### Guided Experiment Mode
+
+The user performs structured experiments with instructions.
+
+Interface elements:
+
+- Step-by-step tasks.
+- Interactive controls.
+- Expected observations.
+- Hints.
+- Live computation results.
+- Reflection prompts.
+
+### Engineering Mode
+
+The user builds or modifies actual systems.
+
+Interface elements:
+
+- Code editor.
+- Architecture builder.
+- Configuration panels.
+- Execution controls.
+- Logs.
+- Results.
+- Debugging tools.
+
+### Research Mode
+
+The user investigates an independent question.
+
+Interface elements:
+
+- Research question.
+- Hypothesis.
+- Experimental variables.
+- Baselines.
+- Results.
+- Evidence.
+- Limitations.
+- Conclusions.
+
+Not every lesson requires all four modes. The interface should expose only relevant modes.
+
+## 6.2 Seven Difficulty Levels
+
+The Academy should progressively support:
+
+| Level | Purpose | Expected activity |
+|---|---|---|
+| Foundation | Explain | Understand a concept |
+| Exploration | Observe | Inspect behavior |
+| Application | Apply | Solve structured problems |
+| Implementation | Build | Implement a system |
+| Debugging | Diagnose | Identify failure causes |
+| Optimization | Improve | Evaluate performance and trade-offs |
+| Research | Discover | Test original hypotheses |
+
+Difficulty should be communicated through meaningful labels and task complexity.
+
+Do not rely exclusively on numerical levels.
+
+## 6.3 Progressive Disclosure
+
+Example: a beginner opens the forward propagation laboratory.
+
+Initially visible:
+
+- Input values.
+- Neuron.
+- Weights.
+- Bias.
+- Activation function.
+- Output.
+
+Advanced expansion:
+
+- Tensor dimensions.
+- Matrix operations.
+- Computational graph.
+- Intermediate numerical values.
+- Gradient information.
+- Floating-point behavior.
+- Performance information.
+
+The beginner can start with a simple model and progressively inspect its internal mechanics.
+
+---
+
+# 7. DASHBOARD EXPERIENCE
+
+## 7.1 Purpose
+
+The dashboard should provide an accurate summary of the user's learning and engineering activities.
+
+It should not become a decorative analytics page.
+
+## 7.2 Required Sections
+
+### Welcome and Current Context
+
+Display:
+
+- Current learning stage.
+- Current course or project.
+- Recent activity.
+- Suggested continuation.
+
+### Learning Progress
+
+Display:
+
+- Completed lessons.
+- Current modules.
+- Demonstrated competencies.
+- Assessment results.
+
+Completion and competence must remain separate concepts.
+
+Completing a lesson does not automatically prove mastery.
+
+### Active Workspaces
+
+Display:
+
+- Running or queued experiments.
+- Recent laboratory sessions.
+- Active projects.
+- Unreviewed results.
+
+### Recommended Next Activities
+
+Recommendations should be based on:
+
+- Prerequisite relationships.
+- Demonstrated competency.
+- Failed assessments.
+- Incomplete experiments.
+- User-selected learning goals.
+
+Recommendations should explain why an activity is suggested.
+
+### Recent Activity
+
+Show meaningful actions:
+
+- Lesson completed.
+- Experiment executed.
+- Model trained.
+- Assessment attempted.
+- Research note created.
+
+## 7.3 Dashboard Acceptance Criteria
+
+- Users can resume their latest activity.
+- Progress values come from backend records.
+- Running jobs have accurate states.
+- Recommendations have identifiable reasons.
+- Empty states provide useful starting points.
+- Dashboard information does not falsely imply mastery.
+
+---
+
+# 8. ROADMAP AND CURRICULUM INTERFACE
+
+## 8.1 Purpose
+
+The roadmap presents the complete learning structure.
+
+It should communicate relationships between concepts rather than merely displaying a list of lessons.
+
+## 8.2 Required Capabilities
+
+- Course and module hierarchy.
+- Lesson progression.
+- Prerequisite visualization.
+- Concept relationships.
+- Estimated workload where available.
+- Completion status.
+- Competency evidence.
+- Search and filtering.
+
+## 8.3 Concept Dependency Visualization
+
+Example:
+
+```mermaid
+flowchart TD
+    A[Mathematics Foundations]
+    B[Artificial Neuron]
+    C[Activation Functions]
+    D[Forward Propagation]
+    E[Loss Functions]
+    F[Backpropagation]
+    G[Optimization]
+    H[Training Systems]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+```
+
+The roadmap should support both:
+
+- Structured recommended progression.
+- Direct access to available advanced concepts.
+
+## 8.4 Curriculum Navigation
+
+Users should be able to navigate:
+
+Course → Module → Lesson → Laboratory → Assessment.
+
+The interface should retain breadcrumbs and contextual navigation.
+
+---
+
+# 9. LESSON EXPERIENCE
+
+## 9.1 Layout
+
+The lesson interface should use a three-part layout.
+
+**Left panel:** Course and lesson navigation.
+
+**Main panel:** Lesson content.
+
+**Right panel:** Contextual information and learning tools.
+
+The right panel may contain:
+
+- Glossary.
+- Key formulas.
+- Learning objectives.
+- AI tutor.
+- Related concepts.
+- Progress indicators.
+
+Panels should be collapsible.
+
+## 9.2 Lesson Content Structure
+
+A lesson may contain:
+
+1. Problem introduction.
+2. Real-world context.
+3. Concept explanation.
+4. Internal system mechanics.
+5. Mathematical formulation.
+6. Visual representation.
+7. Numerical example.
+8. Python implementation.
+9. Engineering considerations.
+10. Failure analysis.
+11. Practical exercise.
+12. Assessment.
+13. Reflection.
+
+The interface must support mixed content:
+
+- Text.
+- Mathematics.
+- Diagrams.
+- Code.
+- Tables.
+- Interactive simulations.
+- Embedded experiments.
+
+## 9.3 Reading Experience
+
+Required features:
+
+- Clear typography.
+- Appropriate line length.
+- Mathematical formula rendering.
+- Syntax-highlighted code.
+- Copyable code snippets.
+- Expandable explanations.
+- Reading progress.
+- Keyboard navigation.
+
+Do not force users through unnecessary animations before they can access lesson content.
+
+## 9.4 Contextual Learning
+
+Users should be able to select a technical term and access its definition without losing their current position.
+
+The glossary should support:
+
+- Definition.
+- Mathematical meaning.
+- Related concepts.
+- Practical example.
+- Related lessons.
+
+---
+
+# 10. MATHEMATICS PLAYGROUND
+
+## 10.1 Purpose
+
+The Mathematics Playground provides an interactive environment for investigating mathematical operations used in neural networks.
+
+## 10.2 Initial Capabilities
+
+- Scalar operations.
+- Vectors.
+- Matrices.
+- Matrix multiplication.
+- Dot products.
+- Derivatives.
+- Partial derivatives.
+- Activation functions.
+- Probability distributions.
+- Loss functions.
+- Gradient calculations.
+
+## 10.3 Interface Layout
+
+Recommended layout:
+
+- Operation selector.
+- Input editor.
+- Visualization panel.
+- Mathematical explanation.
+- Computation result.
+- Step-by-step execution.
+
+## 10.4 Example: Matrix Multiplication
+
+Users should be able to:
+
+1. Enter matrix A.
+2. Enter matrix B.
+3. Inspect their dimensions.
+4. Execute multiplication.
+5. Observe valid or invalid shape relationships.
+6. Inspect individual multiplication steps.
+7. View the resulting matrix.
+
+The result must come from the actual computation engine.
+
+## 10.5 Numerical Validation
+
+Display useful warnings for:
+
+- Invalid dimensions.
+- NaN values.
+- Infinite values.
+- Invalid numerical domains.
+- Unsupported operations.
+
+---
+
+# 11. NEURAL NETWORK LABORATORY
+
+## 11.1 Purpose
+
+The Neural Network Laboratory is the primary interactive learning environment for neural network mechanics.
+
+## 11.2 Main Interface
+
+The laboratory should contain:
+
+- Network visualization.
+- Input configuration.
+- Parameter inspector.
+- Activation selector.
+- Execution controls.
+- Output panel.
+- Computation trace.
+- Explanation panel.
+
+## 11.3 Interactive Operations
+
+Users should be able to:
+
+- Add neurons.
+- Configure weights.
+- Configure biases.
+- Select activation functions.
+- Enter input values.
+- Execute forward propagation.
+- Inspect intermediate values.
+- Reset the experiment.
+- Compare different configurations.
+
+## 11.4 Execution Controls
+
+Recommended controls:
+
+- Run.
+- Step forward.
+- Step backward where trace replay is supported.
+- Reset.
+- Pause where execution is asynchronous.
+- Show intermediate calculations.
+
+## 11.5 Visualization Integrity
+
+The visualization layer must consume computation results.
+
+For example:
+
+```text
+User configuration
+       |
+       v
+Simulation Engine
+       |
+       v
+Execution Trace
+       |
+       v
+Visualization Adapter
+       |
+       v
+Network Visualization
+```
+
+Do not independently calculate neuron outputs inside visual components.
+
+## 11.6 Inspection Panel
+
+Display:
+
+- Layer number.
+- Neuron identifier.
+- Input values.
+- Weight values.
+- Bias.
+- Weighted sum.
+- Activation function.
+- Output.
+- Tensor shape.
+
+Advanced mode should expose additional numerical information.
+
+---
+
+# 12. NEURAL NETWORK ARCHITECTURE BUILDER
+
+## 12.1 Purpose
+
+The Architecture Builder allows users to construct and inspect neural network topologies.
+
+## 12.2 Technology
+
+Use React Flow for the initial architecture canvas.
+
+## 12.3 Required Features
+
+- Add layers.
+- Add nodes.
+- Connect nodes.
+- Remove connections.
+- Configure layer types.
+- Configure dimensions.
+- Configure activation functions.
+- Validate topology.
+- Save architecture configurations.
+- Export compatible configuration data.
+- Generate a supported Python implementation.
+
+## 12.4 Architecture Components
+
+Initial node types:
+
+- Input Layer.
+- Dense Layer.
+- Convolutional Layer.
+- Pooling Layer.
+- Activation.
+- Flatten.
+- Dropout.
+- Output Layer.
+
+Later node types may include:
+
+- Embedding.
+- Recurrent Layer.
+- Attention.
+- Normalization.
+- Residual Connection.
+- Transformer Block.
+
+## 12.5 Inspector Panel
+
+When a node is selected, display:
+
+- Node type.
+- Input dimensions.
+- Output dimensions.
+- Parameters.
+- Activation.
+- Configuration validation.
+- Estimated parameter count.
+
+## 12.6 Validation
+
+The builder must identify:
+
+- Missing inputs.
+- Invalid connections.
+- Incompatible tensor dimensions.
+- Unsupported layer combinations.
+- Missing output layers.
+- Invalid configuration values.
+
+Do not allow visually valid but computationally invalid architectures to be represented as executable.
+
+---
+
+# 13. PYTHON/PYTORCH WORKSPACE
+
+## 13.1 Purpose
+
+This workspace allows users to write and execute real Python code.
+
+It is not a browser simulation.
+
+Execution must be submitted to the backend infrastructure defined in Document 09.
+
+## 13.2 Interface Layout
+
+Recommended layout:
+
+- File explorer.
+- Code editor.
+- Execution controls.
+- Output console.
+- Resource monitor.
+- Artifact browser.
+- Documentation and contextual help.
+
+## 13.3 Code Editor
+
+Use Monaco Editor.
+
+Required features:
+
+- Python syntax highlighting.
+- Line numbers.
+- Search.
+- Find and replace.
+- Basic editing support.
+- Error locations where available.
+- Configurable editor settings.
+
+Autocomplete and language-server features may be introduced progressively.
+
+## 13.4 Execution Controls
+
+Users should be able to:
+
+- Submit code.
+- Inspect submission status.
+- View execution logs.
+- Cancel supported jobs.
+- Inspect errors.
+- Download permitted artifacts.
+- Reopen previous executions.
+
+## 13.5 Execution Environment Indicator
+
+The interface must visibly distinguish:
+
+- Browser Simulation.
+- Python Execution.
+- PyTorch Execution.
+
+Each execution should display its environment and relevant runtime information.
+
+## 13.6 Safety
+
+The frontend must not imply that client-side restrictions secure Python execution.
+
+All actual execution authorization, isolation, resource enforcement, and filesystem restrictions belong to the backend infrastructure.
+
+---
+
+# 14. EXECUTION INSPECTOR
+
+## 14.1 Purpose
+
+The Execution Inspector provides visibility into real computation jobs.
+
+## 14.2 Job Information
+
+Display:
+
+- Job identifier.
+- Job type.
+- Execution environment.
+- Submission time.
+- Queue status.
+- Current status.
+- Start time.
+- Completion time.
+- Duration.
+- Resource consumption where available.
+
+## 14.3 Job Lifecycle
+
+Support the backend states defined in Document 07:
+
+```text
+Queued
+  |
+Scheduled
+  |
+Starting
+  |
+Running
+  |
+Completed / Failed / Timed Out / Cancelled
+```
+
+Also represent cancellation and resource exhaustion accurately.
+
+## 14.4 Logs
+
+Logs should support:
+
+- Timestamp.
+- Severity.
+- Source.
+- Search.
+- Filtering.
+- Auto-scroll.
+- Manual scrolling.
+- Copying.
+- Downloading where authorized.
+
+## 14.5 Error Presentation
+
+Errors should be understandable without hiding technical information.
+
+Provide:
+
+- Short explanation.
+- Original error message.
+- Relevant traceback.
+- Possible causes where evidence supports them.
+- Links to related documentation.
+
+Do not present speculative AI-generated explanations as verified causes.
+
+---
+
+# 15. DATASET LABORATORY
+
+## 15.1 Purpose
+
+The Dataset Laboratory allows users to inspect and manage datasets used in machine-learning experiments.
+
+## 15.2 Required Features
+
+- Dataset discovery.
+- Dataset upload.
+- Dataset metadata.
+- Dataset versioning.
+- Schema inspection.
+- Feature inspection.
+- Sample preview.
+- Missing-value analysis.
+- Class distribution.
+- Dataset splitting.
+- Preprocessing configuration.
+
+## 15.3 Dataset Overview
+
+Display:
+
+- Dataset name.
+- Version.
+- Source.
+- Format.
+- Size.
+- Number of samples.
+- Feature count.
+- Target variable.
+- Data quality information.
+
+## 15.4 Data Visualization
+
+Potential visualizations:
+
+- Histograms.
+- Scatter plots.
+- Correlation matrices.
+- Class distributions.
+- Missing-value summaries.
+- Feature distributions.
+
+Visualizations must use actual dataset information.
+
+## 15.5 Upload Feedback
+
+The interface should clearly communicate:
+
+- Upload progress.
+- Validation status.
+- Processing status.
+- Failure reasons.
+- Successful registration.
+
+File upload security is enforced by the backend and storage architecture.
+
+---
+
+# 16. TRAINING STUDIO
+
+## 16.1 Purpose
+
+The Training Studio provides an interface for configuring, launching, and monitoring neural network training.
+
+## 16.2 Configuration
+
+Users should be able to configure:
+
+- Model.
+- Dataset.
+- Training and validation split.
+- Batch size.
+- Epoch count.
+- Learning rate.
+- Optimizer.
+- Loss function.
+- Random seed.
+- Device where supported.
+- Checkpoint behavior.
+
+## 16.3 Live Training Visualization
+
+Display:
+
+- Training loss.
+- Validation loss.
+- Accuracy where appropriate.
+- Learning rate.
+- Epoch progress.
+- Batch progress where available.
+- Execution duration.
+- Resource usage where available.
+
+## 16.4 Training Controls
+
+- Start.
+- Cancel.
+- Inspect.
+- Save configuration.
+- Compare runs.
+- Open artifacts.
+
+Pause and resume must only be exposed when the backend actually supports reliable checkpoint-based continuation.
+
+## 16.5 Failure Detection
+
+Highlight potential problems:
+
+- Non-finite loss.
+- Exploding gradients.
+- Vanishing gradients.
+- Overfitting.
+- Underfitting.
+- Data leakage warnings.
+- Unstable training.
+
+A warning must distinguish measured evidence from a heuristic interpretation.
+
+---
+
+# 17. EXPERIMENT TRACKER
+
+## 17.1 Purpose
+
+The Experiment Tracker allows users to compare multiple training or simulation runs.
+
+## 17.2 Required Information
+
+Each experiment should display:
+
+- Experiment name.
+- Configuration.
+- Model version.
+- Dataset version.
+- Random seed.
+- Runtime environment.
+- Metrics.
+- Artifact references.
+- Creation time.
+- Execution status.
+
+## 17.3 Comparison Interface
+
+Users should be able to select multiple experiments and compare:
+
+- Training loss.
+- Validation loss.
+- Accuracy.
+- Runtime.
+- Resource consumption.
+- Parameter counts.
+- Configuration differences.
+
+## 17.4 Reproducibility
+
+An experiment must preserve enough metadata to reproduce or meaningfully investigate its results.
+
+The UI should identify missing reproducibility information instead of silently presenting an incomplete record as reproducible.
+
+---
+
+# 18. AI LEARNING ASSISTANT INTERFACE
+
+## 18.1 Purpose
+
+The AI assistant supports learning, reasoning, and technical investigation.
+
+It must not replace the Academy's actual learning tools or computation engines.
+
+## 18.2 Interaction Context
+
+The assistant should be able to receive permitted contextual information such as:
+
+- Current course.
+- Current lesson.
+- Current concept.
+- Active laboratory.
+- Selected computation trace.
+- Current code.
+- Execution errors.
+- Selected experiment.
+
+Only relevant context should be provided.
+
+## 18.3 Assistant Modes
+
+Potential modes:
+
+- Explain a concept.
+- Explain a calculation.
+- Review code.
+- Diagnose an error.
+- Suggest experiments.
+- Compare architectures.
+- Review research methodology.
+
+## 18.4 Transparency
+
+The interface should distinguish:
+
+- Verified computation results.
+- Backend execution results.
+- Retrieved educational material.
+- AI-generated explanations.
+- AI-generated recommendations.
+
+AI explanations must not appear as though they are authoritative execution records.
+
+## 18.5 Tool Permissions
+
+Actions that change user data, execute workloads, or affect sensitive resources must use explicit permission and confirmation flows where required.
+
+The AI assistant must not bypass normal application authorization.
+
+---
+
+# 19. RESEARCH WORKSPACE
+
+## 19.1 Purpose
+
+The Research Workspace supports structured investigation.
+
+## 19.2 Research Interface
+
+Recommended sections:
+
+- Research overview.
+- Research question.
+- Hypothesis.
+- Background and related concepts.
+- Experiment design.
+- Independent variables.
+- Dependent variables.
+- Controlled variables.
+- Baseline.
+- Results.
+- Interpretation.
+- Limitations.
+- Conclusion.
+
+## 19.3 Research Notebook
+
+Users should be able to create entries containing:
+
+- Text.
+- Mathematical expressions.
+- Code references.
+- Experiment references.
+- Charts.
+- Observations.
+- Conclusions.
+
+Entries should retain timestamps and relevant experiment references.
+
+## 19.4 Evidence-Based Conclusions
+
+The interface should encourage users to separate:
+
+- Observation.
+- Interpretation.
+- Hypothesis.
+- Evidence.
+- Conclusion.
+- Limitation.
+
+The goal is to prevent users from treating an interesting chart as proof of a scientific claim.
+
+---
+
+# 20. PROJECTS AND CHALLENGES
+
+## 20.1 Project Interface
+
+Each project should communicate:
+
+- Objective.
+- Problem context.
+- Expected deliverables.
+- Required concepts.
+- Technical constraints.
+- Evaluation criteria.
+- Progress.
+- Submission history.
+
+## 20.2 Challenge Interface
+
+Challenges should support:
+
+- Problem statement.
+- Input/output specifications.
+- Constraints.
+- Starter materials.
+- Hints.
+- Execution or submission.
+- Automated assessment where appropriate.
+- Human or AI-assisted feedback where supported.
+
+## 20.3 Assessment Integrity
+
+The frontend should never infer mastery solely from button clicks, time spent, or lesson completion.
+
+Competence should be supported by meaningful evidence.
+
+---
+
+# 21. PROGRESS AND MASTERY INTERFACE
+
+## 21.1 Purpose
+
+Display the learner's development over time.
+
+## 21.2 Separate Progress Dimensions
+
+Track independently:
+
+- Content completion.
+- Assessment performance.
+- Practical implementation.
+- Debugging ability.
+- Engineering competence.
+- Research competence.
+
+## 21.3 Competency Evidence
+
+A competency record should be connected to evidence such as:
+
+- Assessment result.
+- Completed implementation.
+- Successful experiment.
+- Debugging task.
+- Reviewed research output.
+
+## 21.4 Progress Visualization
+
+Use:
+
+- Competency maps.
+- Learning timelines.
+- Course progress.
+- Experiment history.
+- Project milestones.
+
+Avoid meaningless gamification metrics that do not represent actual ability.
+
+---
+
+# 22. DESIGN SYSTEM
+
+## 22.1 Purpose
+
+The design system provides shared visual and interaction standards.
+
+It should make different Academy modules feel like parts of one product.
+
+## 22.2 Design Foundations
+
+Define reusable tokens for:
+
+- Colors.
+- Typography.
+- Spacing.
+- Border radius.
+- Elevation.
+- Borders.
+- Focus states.
+- Motion.
+- Breakpoints.
+- Layering.
+
+Store tokens centrally rather than embedding unrelated values in individual components.
+
+## 22.3 Color System
+
+Recommended semantic color roles:
+
+- Background.
+- Surface.
+- Elevated surface.
+- Primary text.
+- Secondary text.
+- Muted text.
+- Primary action.
+- Secondary action.
+- Success.
+- Warning.
+- Error.
+- Information.
+- Border.
+- Focus indicator.
+
+Color should communicate meaning consistently.
+
+Do not use color alone to communicate job status, validation, or severity.
+
+## 22.4 Typography
+
+Use a readable sans-serif family for general interface content.
+
+Use a monospace family for:
+
+- Code.
+- Tensor values.
+- Logs.
+- Execution traces.
+- Technical identifiers.
+
+Typography should establish clear hierarchy without excessively large headings.
+
+## 22.5 Spacing
+
+Adopt a consistent spacing scale.
+
+Example:
+
+```text
+4px
+8px
+12px
+16px
+24px
+32px
+48px
+64px
+```
+
+Components should use the shared scale wherever possible.
+
+## 22.6 Reusable Components
+
+The shared component library should include:
+
+### Navigation
+
+- AppSidebar.
+- TopNavigation.
+- Breadcrumbs.
+- WorkspaceTabs.
+- CommandPalette.
+
+### General UI
+
+- Button.
+- IconButton.
+- Input.
+- Select.
+- Checkbox.
+- RadioGroup.
+- Tooltip.
+- Popover.
+- Modal.
+- Drawer.
+- Tabs.
+- Card.
+- Badge.
+- Alert.
+- Toast.
+
+### Learning
+
+- LessonCard.
+- CourseCard.
+- ConceptCard.
+- GlossaryTooltip.
+- LearningProgress.
+- CompetencyIndicator.
+
+### Engineering
+
+- CodeEditor.
+- ConsolePanel.
+- ExecutionStatus.
+- JobLogViewer.
+- TensorInspector.
+- MetricCard.
+- ExperimentTable.
+- DatasetPreview.
+
+### Simulation
+
+- NetworkCanvas.
+- NeuronNode.
+- ConnectionEdge.
+- ParameterInspector.
+- ExecutionTrace.
+- ActivationPlot.
+- GradientInspector.
+
+### Research
+
+- ResearchQuestionEditor.
+- HypothesisCard.
+- ExperimentConfiguration.
+- ResultsComparison.
+- ResearchNotebook.
+
+## 22.7 Component Rules
+
+Every shared component must define:
+
+- Purpose.
+- Props and types.
+- Default behavior.
+- Loading state.
+- Disabled state.
+- Error state.
+- Accessibility behavior.
+- Responsive behavior.
+
+Avoid creating multiple components with slightly different implementations of the same interaction.
+
+---
+
+# 23. COMPLEX WORKSPACE LAYOUTS
+
+## 23.1 Standard Engineering Layout
+
+Complex workspaces should support a configurable panel system.
+
+```text
++----------------------------------------------------------+
+| Application Navigation                                   |
++-------------+--------------------------------------------+
+|             |                                            |
+| Workspace   |              Main Canvas                   |
+| Navigation  |                                            |
+|             |                                            |
+|             +--------------------------------------------+
+|             |                                            |
+|             |              Console / Results            |
++-------------+--------------------------------------------+
+| Inspector / Context Panel                                |
++----------------------------------------------------------+
+```
+
+The exact arrangement should vary by task.
+
+## 23.2 Panel Behavior
+
+Support:
+
+- Resizing.
+- Collapsing.
+- Expanding.
+- Moving between supported positions.
+- Restoring default layout.
+- Persisting user preferences where appropriate.
+
+Do not persist transient data as durable workspace configuration.
+
+## 23.3 Workspace Presets
+
+Potential presets:
+
+- Learning.
+- Simulation.
+- Coding.
+- Training.
+- Research.
+
+Each preset should optimize the visible tools for its task.
+
+---
+
+# 24. FRONTEND STATE MANAGEMENT
+
+## 24.1 State Categories
+
+Separate state into three major categories.
+
+### Server State
+
+Examples:
+
+- Courses.
+- Lessons.
+- User progress.
+- Datasets.
+- Models.
+- Experiments.
+- Execution jobs.
+
+Use TanStack Query.
+
+### Local Application State
+
+Examples:
+
+- Current workspace.
+- Selected panels.
+- Active experiment selection.
+- Global UI preferences.
+- Temporary shared configuration.
+
+Use Zustand where state must be shared across components.
+
+### Component State
+
+Examples:
+
+- Open dropdown.
+- Current input value.
+- Temporary dialog state.
+- Local tab selection.
+
+Use React state and hooks.
+
+## 24.2 State Management Rules
+
+- Do not duplicate server state unnecessarily.
+- Do not use global state for every component.
+- Derive values rather than storing redundant copies.
+- Keep API state separate from temporary UI state.
+- Invalidate relevant queries after successful mutations.
+- Use explicit state transitions for complex job workflows.
+
+## 24.3 Persisted Preferences
+
+Potential preferences:
+
+- Theme.
+- Sidebar width.
+- Workspace layout.
+- Editor settings.
+- Preferred visualization mode.
+
+Only persist data that users expect to survive navigation or reload.
+
+Sensitive authentication data must not be placed in ordinary browser storage.
+
+---
+
+# 25. API INTEGRATION
+
+## 25.1 API Client
+
+Use a centralized typed API client aligned with Document 07.
+
+Generate types from the FastAPI OpenAPI specification or maintain a rigorously validated equivalent.
+
+## 25.2 API Integration Responsibilities
+
+The client should handle:
+
+- Base URL configuration.
+- Session authentication.
+- CSRF handling.
+- Request serialization.
+- Response validation.
+- Error normalization.
+- Pagination.
+- Request cancellation.
+- Retry policies.
+- Request identifiers.
+
+## 25.3 Error Handling
+
+Use a shared error representation.
+
+```typescript
+type ApiError = {
+  code: string;
+  message: string;
+  details?: unknown;
+  requestId?: string;
+};
+```
+
+The interface should display a human-readable message while preserving technical information for debugging.
+
+## 25.4 Job Updates
+
+Use Server-Sent Events for real-time job status updates where supported.
+
+Polling should be available as a fallback.
+
+The frontend must handle:
+
+- Disconnected streams.
+- Reconnection.
+- Duplicate events.
+- Out-of-order events.
+- Stale status.
+- Terminal job states.
+
+## 25.5 API Boundaries
+
+The frontend is not an authorization boundary.
+
+All resource access and permission checks must be performed by the backend.
+
+---
+
+# 26. SIMULATION VISUALIZATION INTEGRATION
+
+## 26.1 Integration Principle
+
+The frontend visualizer must consume outputs from the simulation engine defined in Document 08.
+
+It must not independently implement neural network calculations.
+
+## 26.2 Data Flow
+
+```text
+User Input
+    |
+    v
+Simulation Configuration
+    |
+    v
+Simulation Engine
+    |
+    v
+Execution Trace
+    |
+    v
+Visualization Adapter
+    |
+    v
+React Components
+```
+
+## 26.3 Visualization Adapter
+
+The adapter should translate engine outputs into UI-friendly structures.
+
+It may format values and map identifiers, but it must not alter computational meaning.
+
+## 26.4 Required Visualizations
+
+- Network topology.
+- Neuron activations.
+- Weight values.
+- Bias values.
+- Tensor dimensions.
+- Forward propagation.
+- Backpropagation.
+- Gradient flow.
+- Loss curves.
+- Optimizer behavior.
+
+## 26.5 Numerical Precision
+
+The frontend should display precision appropriate to the operation.
+
+Avoid hiding significant numerical behavior through excessive rounding.
+
+Provide expandable precision where useful.
+
+---
+
+# 27. EXECUTION INFRASTRUCTURE INTEGRATION
+
+## 27.1 Boundary
+
+Real Python/PyTorch execution belongs to the isolated execution infrastructure defined in Document 09.
+
+The browser submits jobs and displays results.
+
+It does not execute arbitrary user Python code in the browser as a substitute for backend isolation.
+
+## 27.2 Job Submission Flow
+
+```text
+User writes code
+      |
+      v
+Frontend validates request structure
+      |
+      v
+Backend authorization
+      |
+      v
+Job creation
+      |
+      v
+Execution queue
+      |
+      v
+Isolated worker
+      |
+      v
+Logs and artifacts
+      |
+      v
+Frontend displays results
+```
+
+Frontend validation improves usability but does not replace backend validation.
+
+## 27.3 Artifact Access
+
+Use authorized backend-mediated access or short-lived presigned URLs.
+
+Do not expose private storage credentials.
+
+---
+
+# 28. ACCESSIBILITY
+
+## 28.1 Standard
+
+Target WCAG 2.2 AA.
+
+## 28.2 Requirements
+
+- Full keyboard navigation.
+- Visible focus indicators.
+- Semantic HTML.
+- Screen-reader labels.
+- Sufficient contrast.
+- Accessible form validation.
+- Accessible dialogs.
+- Reduced-motion support.
+- Non-color status indicators.
+- Meaningful alternative text.
+- Accessible charts and data tables.
+
+## 28.3 Complex Visualizations
+
+Network diagrams and charts must provide an alternative way to inspect their information.
+
+For example, a user should be able to inspect neuron values through a structured table or accessible detail panel rather than relying entirely on visual positioning.
+
+## 28.4 Reduced Motion
+
+Respect system-level reduced-motion preferences.
+
+Avoid essential information being communicated exclusively through animation.
+
+---
+
+# 29. RESPONSIVE DESIGN
+
+## 29.1 Desktop
+
+Desktop is the primary environment for complex engineering activities.
+
+Support:
+
+- Multiple panels.
+- Large network canvases.
+- Code editors.
+- Experiment comparison.
+- Research notebooks.
+
+## 29.2 Tablet
+
+Support:
+
+- Lesson reading.
+- Basic simulations.
+- Dataset inspection.
+- Progress review.
+- Simplified workspace layouts.
+
+## 29.3 Mobile
+
+Support:
+
+- Dashboard.
+- Course navigation.
+- Lesson reading.
+- Glossary.
+- Progress.
+- Basic laboratory interaction.
+- Execution status monitoring.
+
+Complex code editing and large architecture diagrams may be simplified on mobile.
+
+Do not attempt to compress a desktop engineering workspace into an unusable narrow layout.
+
+## 29.4 Responsive Strategy
+
+Use content-driven breakpoints.
+
+At smaller widths:
+
+- Collapse navigation.
+- Convert side panels into drawers.
+- Stack related sections.
+- Simplify charts.
+- Preserve important actions.
+- Avoid horizontal overflow.
+
+---
+
+# 30. FRONTEND PERFORMANCE
+
+## 30.1 Performance Objectives
+
+The application should remain responsive during ordinary learning and engineering workflows.
+
+Performance targets should be measured on representative devices and networks.
+
+Initial engineering targets:
+
+- Main application shell should render quickly under the agreed test conditions.
+- Route-level code splitting should reduce initial bundle size.
+- Large workspaces should load only when needed.
+- Common interactions should remain responsive.
+- Large tables and logs should use virtualization where appropriate.
+
+## 30.2 Optimization Techniques
+
+- Route-level lazy loading.
+- Component-level lazy loading.
+- Dynamic imports.
+- Memoization where profiling justifies it.
+- Virtualized tables and logs.
+- Chart data sampling.
+- Web Workers for suitable browser computation.
+- Debounced search.
+- Efficient query caching.
+- Avoid unnecessary rerenders.
+
+## 30.3 Visualization Performance
+
+Large neural network graphs and datasets may contain thousands of visual elements.
+
+Use rendering strategies appropriate to the scale.
+
+Do not assume that every neuron or connection should always be rendered as an individual DOM element.
+
+## 30.4 Performance Monitoring
+
+Measure:
+
+- Initial load.
+- Route transitions.
+- Interaction latency.
+- Rendering time.
+- Memory usage.
+- Large chart rendering.
+- Editor responsiveness.
+- Workspace stability.
+
+---
+
+# 31. FRONTEND SECURITY
+
+## 31.1 Security Principles
+
+The frontend must follow the security architecture in Document 11.
+
+## 31.2 Required Controls
+
+- Safe rendering of user-generated content.
+- Sanitized Markdown where HTML is allowed.
+- Context-aware output encoding.
+- Content Security Policy.
+- Secure session handling.
+- CSRF protection.
+- Dependency auditing.
+- No secrets embedded in frontend bundles.
+- Safe file-upload interfaces.
+- No trust in client-side authorization checks.
+
+## 31.3 XSS Prevention
+
+Treat the following as untrusted:
+
+- User notes.
+- Research content.
+- AI responses.
+- Uploaded metadata.
+- Dataset labels.
+- Code comments.
+- External documentation.
+
+Avoid unsafe HTML rendering.
+
+## 31.4 AI Output
+
+AI-generated content must be rendered safely.
+
+Do not execute AI-generated scripts, HTML, or code automatically.
+
+## 31.5 Frontend Authorization
+
+Hiding a button is not authorization.
+
+The backend must independently verify every protected operation.
+
+---
+
+# 32. LOADING, ERROR, EMPTY, AND OFFLINE STATES
+
+Every important screen must define its non-happy-path behavior.
+
+## 32.1 Loading
+
+Use meaningful loading indicators.
+
+Avoid blank pages during data retrieval.
+
+For longer operations, show the actual operation state.
+
+## 32.2 Empty States
+
+Examples:
+
+No experiments:
+
+"Your experiments will appear here after you run your first experiment."
+
+No datasets:
+
+"Upload or select a dataset to begin exploring data."
+
+No research projects:
+
+"Create a research project to organize questions, hypotheses, and experiments."
+
+## 32.3 Error States
+
+Provide:
+
+- Clear explanation.
+- Retry where safe.
+- Request identifier where available.
+- Technical detail where appropriate.
+- A recovery path.
+
+## 32.4 Offline and Disconnected States
+
+The interface should communicate when:
+
+- API connectivity is lost.
+- An SSE stream disconnects.
+- A job's status cannot be refreshed.
+- A previous result is cached and potentially stale.
+
+Do not display stale data as though it were live.
+
+---
+
+# 33. ANALYTICS AND TELEMETRY
+
+## 33.1 Purpose
+
+Measure product usability and system behavior.
+
+## 33.2 Useful Events
+
+- Lesson opened.
+- Lesson completed.
+- Laboratory started.
+- Experiment submitted.
+- Job completed.
+- Assessment attempted.
+- Project created.
+- Error encountered.
+- Workspace interaction.
+
+## 33.3 Privacy
+
+Collect only information needed for product improvement and operational reliability.
+
+Avoid capturing:
+
+- Passwords.
+- Session tokens.
+- Private code contents without a clear requirement and consent.
+- Sensitive research notes.
+- Unnecessary personal data.
+
+Analytics must respect the product's privacy and retention policies.
+
+---
+
+# 34. TESTING AND QUALITY ASSURANCE
+
+## 34.1 Unit Tests
+
+Test:
+
+- Utility functions.
+- State transitions.
+- Data formatting.
+- Validation logic.
+- Visualization adapters.
+- API response handling.
+
+## 34.2 Component Tests
+
+Test:
+
+- Buttons.
+- Forms.
+- Modals.
+- Navigation.
+- Job status components.
+- Editors.
+- Data tables.
+- Complex workspace components.
+
+## 34.3 Integration Tests
+
+Test:
+
+- Frontend and API interactions.
+- Authentication behavior.
+- Lesson navigation.
+- Laboratory configuration.
+- Experiment submission.
+- Execution status updates.
+- Artifact access.
+
+## 34.4 End-to-End Tests
+
+Important user journeys:
+
+1. Register and access dashboard.
+2. Navigate roadmap and open a lesson.
+3. Complete a guided experiment.
+4. Inspect a forward propagation trace.
+5. Build a valid network architecture.
+6. Submit a Python execution job.
+7. Inspect job logs and results.
+8. Upload and inspect a dataset.
+9. Launch a training experiment.
+10. Compare experiment results.
+11. Create a research project.
+
+## 34.5 Accessibility Tests
+
+Use automated checks and manual keyboard and screen-reader testing.
+
+Automated accessibility scans alone are insufficient.
+
+## 34.6 Visual Regression
+
+Test critical layouts at representative viewport sizes.
+
+Prioritize:
+
+- Dashboard.
+- Lesson.
+- Laboratory.
+- Architecture Builder.
+- Python Workspace.
+- Training Studio.
+
+## 34.7 Performance Tests
+
+Test large datasets, large execution logs, and complex network visualizations.
+
+---
+
+# 35. FRONTEND PROJECT STRUCTURE
+
+Recommended initial structure:
+
+```text
+frontend/
+│
+├── public/
+│
+├── src/
+│   │
+│   ├── app/
+│   │   ├── router/
+│   │   ├── providers/
+│   │   ├── layouts/
+│   │   └── configuration/
+│   │
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── navigation/
+│   │   ├── charts/
+│   │   └── workspace/
+│   │
+│   ├── features/
+│   │   ├── dashboard/
+│   │   ├── learning/
+│   │   ├── curriculum/
+│   │   ├── laboratories/
+│   │   ├── mathematics/
+│   │   ├── simulation/
+│   │   ├── architecture-builder/
+│   │   ├── python-workspace/
+│   │   ├── execution/
+│   │   ├── datasets/
+│   │   ├── training/
+│   │   ├── experiments/
+│   │   ├── research/
+│   │   ├── projects/
+│   │   └── assistant/
+│   │
+│   ├── services/
+│   │   ├── api/
+│   │   ├── authentication/
+│   │   ├── event-streams/
+│   │   └── uploads/
+│   │
+│   ├── stores/
+│   │
+│   ├── hooks/
+│   │
+│   ├── schemas/
+│   │
+│   ├── types/
+│   │
+│   ├── utilities/
+│   │
+│   ├── styles/
+│   │
+│   └── tests/
+│
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+```
+
+## 35.1 Feature Module Convention
+
+A feature should group related implementation files.
+
+Example:
+
+```text
+features/
+└── execution/
+    ├── components/
+    ├── pages/
+    ├── hooks/
+    ├── services/
+    ├── schemas/
+    ├── types/
+    └── tests/
+```
+
+Avoid placing all components in one global folder.
+
+Avoid creating abstractions before there is a real repeated requirement.
+
+---
+
+# 36. IMPLEMENTATION ROADMAP
+
+Implementation should follow dependency order rather than visual excitement.
+
+## Phase 1: Frontend Foundation
+
+Implement:
+
+- Vite and React setup.
+- TypeScript.
+- Routing.
+- Application shell.
+- Design tokens.
+- Shared UI components.
+- API client foundation.
+- Error boundaries.
+- Testing setup.
+
+Acceptance:
+
+The application runs reliably and has a coherent navigable shell.
+
+## Phase 2: Dashboard and Curriculum
+
+Implement:
+
+- Dashboard.
+- Roadmap.
+- Course listing.
+- Module navigation.
+- Lesson layout.
+- Basic progress display.
+
+Acceptance:
+
+Users can navigate the learning structure and resume activities.
+
+## Phase 3: Lesson and Guided Learning Experience
+
+Implement:
+
+- Lesson content renderer.
+- Mathematics rendering.
+- Code blocks.
+- Glossary.
+- Learning modes.
+- Guided exercises.
+- Assessment interfaces.
+
+Acceptance:
+
+Users can study concepts and complete structured learning activities.
+
+## Phase 4: Simulation Visualization
+
+Implement:
+
+- Mathematics Playground.
+- Neural Network Laboratory.
+- Simulation adapter.
+- Execution trace viewer.
+- Parameter inspector.
+- Activation visualization.
+
+Acceptance:
+
+Visualizations display real outputs from the simulation engine.
+
+## Phase 5: Engineering Workspace
+
+Implement:
+
+- Architecture Builder.
+- Python Workspace.
+- Execution Inspector.
+- Dataset Laboratory.
+- Training Studio.
+- Experiment Tracker.
+
+Acceptance:
+
+Users can construct and execute real workloads through the isolated backend.
+
+## Phase 6: AI and Research Experience
+
+Implement:
+
+- Contextual AI assistant.
+- Research Workspace.
+- Research notebooks.
+- Hypothesis management.
+- Experiment comparison.
+- Evidence presentation.
+
+Acceptance:
+
+Users can organize and investigate research questions with traceable results.
+
+## Phase 7: Product Hardening
+
+Implement:
+
+- Responsive refinement.
+- Accessibility improvements.
+- Performance optimization.
+- Security testing.
+- Telemetry.
+- Visual regression.
+- Error recovery improvements.
+
+Acceptance:
+
+The application satisfies agreed release criteria under realistic usage.
+
+---
+
+# 37. MVP SCOPE
+
+The initial frontend release must remain focused.
+
+## 37.1 MVP Features
+
+- Application shell.
+- Dashboard.
+- Learning roadmap.
+- Course and lesson navigation.
+- Lesson experience.
+- Basic progress tracking.
+- Mathematics Playground.
+- Basic Neural Network Laboratory.
+- Simulation visualization.
+- Basic guided experiments.
+- Authentication integration.
+- Responsive navigation.
+- Shared design system.
+
+## 37.2 Post-MVP Features
+
+- Advanced architecture builder.
+- Full Python/PyTorch workspace.
+- Advanced execution inspector.
+- Dataset Laboratory.
+- Training Studio.
+- Experiment Tracker.
+- Research Workspace.
+- Advanced AI tutor context.
+- Advanced workspace customization.
+
+These features can be developed in parallel with backend capabilities when dependencies permit, but should not delay a coherent first release.
+
+## 37.3 Explicit Exclusions from MVP
+
+- Multiple frontend micro-applications.
+- Sophisticated multi-user real-time collaboration.
+- Full cloud GPU management interface.
+- Advanced workspace marketplace.
+- Complex customization engine.
+- Excessive gamification.
+- Large-scale distributed frontend architecture.
+
+---
+
+# 38. ACCEPTANCE CRITERIA
+
+The frontend is ready for its intended release when:
+
+1. The application uses a consistent shared design system.
+2. Users can navigate all released product areas.
+3. Learning progress is displayed from authoritative backend data.
+4. Lesson content supports mathematics, code, and visual explanations.
+5. Simulation visuals consume actual computation results.
+6. Browser simulations and real Python execution are clearly separated.
+7. Execution jobs display accurate backend states.
+8. Errors are understandable and recoverable where possible.
+9. Complex workspaces remain usable under realistic data volumes.
+10. Keyboard navigation works across primary flows.
+11. Accessibility targets are tested.
+12. Responsive layouts work at supported viewport sizes.
+13. No secrets are embedded in frontend code.
+14. Backend authorization remains authoritative.
+15. Critical user journeys have automated end-to-end tests.
+16. Frontend performance is measured against agreed budgets.
+17. Empty, loading, disconnected, and failure states are implemented.
+18. AI-generated explanations are distinguishable from verified computation.
+19. Research records can link to the experiments and evidence they describe.
+20. The interface does not claim a level of mastery unsupported by actual evidence.
+
+---
+
+# 39. DESIGN AND ENGINEERING GOVERNANCE
+
+## 39.1 Design Review
+
+Major interface changes should be reviewed for:
+
+- Usability.
+- Accessibility.
+- Consistency.
+- Technical feasibility.
+- Performance.
+- Security.
+- Alignment with product requirements.
+
+## 39.2 Component Governance
+
+New shared components should only be introduced when a repeated requirement exists.
+
+Feature-specific components should remain inside their feature modules until reuse is justified.
+
+## 39.3 Architecture Decisions
+
+Significant frontend architectural changes should be recorded as Architecture Decision Records.
+
+Examples:
+
+- Replacing Vite.
+- Changing state management.
+- Introducing a new charting library.
+- Introducing micro-frontends.
+- Changing workspace layout architecture.
+
+## 39.4 Quality Gates
+
+Every major feature must pass:
+
+- Type checking.
+- Linting.
+- Unit tests.
+- Relevant integration tests.
+- Accessibility checks.
+- Security review where applicable.
+- Performance review where relevant.
+
+---
+
+# 40. CROSS-DOCUMENT CONSISTENCY
+
+This specification depends on the following project documents:
+
+| Document | Relationship |
+|---|---|
+| 01: Custom Instructions | Product vision and teaching philosophy |
+| 02: Engineering Governance | Technical standards and development governance |
+| 03: PRD | Functional and non-functional requirements |
+| 04: Learning Experience | Learning modes and progression |
+| 05: System Architecture | Overall platform boundaries |
+| 06: Database Architecture | Persistent data and domain models |
+| 07: API Architecture | Frontend/backend communication |
+| 08: Simulation Engine | Browser computation and trace contracts |
+| 09: Execution Infrastructure | Real Python/PyTorch workloads |
+| 10: AI Learning Assistant | Contextual assistant integration |
+| 11: Security Architecture | Frontend and platform security requirements |
+
+Frontend implementation must not independently redefine backend responsibilities or computational behavior.
+
+If a conflict appears, record it, identify the owning architectural domain, and resolve it through the project's architecture governance process.
+
+---
+
+# 41. FINAL ARCHITECTURAL DECISIONS
+
+The following decisions establish the baseline for frontend implementation:
+
+1. React and TypeScript form the frontend foundation.
+2. Vite is the initial build environment.
+3. The frontend is a modular application, not a micro-frontend system.
+4. TanStack Query manages server state.
+5. Zustand manages shared client-side state where justified.
+6. React state manages local component state.
+7. React Flow powers the initial architecture builder.
+8. D3.js and Plotly support specialized visualizations.
+9. Monaco Editor powers the Python workspace.
+10. Browser simulation is distinct from real Python/PyTorch execution.
+11. All simulation visualizations consume actual computation outputs.
+12. The four engines share one coherent application shell.
+13. Progressive disclosure supports beginners and advanced users.
+14. Complex workspaces prioritize desktop usability.
+15. Mobile supports essential learning and monitoring activities.
+16. WCAG 2.2 AA is the accessibility target.
+17. Frontend authorization is never trusted as a security boundary.
+18. AI output is clearly distinguished from verified computation.
+19. Performance and accessibility are engineering requirements, not final-stage decoration.
+20. The initial release prioritizes a complete learning and simulation experience over an unfinished collection of advanced tools.
+
+---
+
+# 42. CONCLUSION
+
+The frontend is the interaction layer through which users understand and operate the Academy.
+
+Its responsibility is not simply to display information. It must expose the relationships between concepts, computations, engineering decisions, experiments, and research evidence.
+
+The interface should allow a beginner to understand a single artificial neuron without unnecessary complexity while allowing an advanced engineer to inspect a training pipeline without artificial limitations.
+
+The most important architectural rule is consistency between what the interface displays and what the underlying systems actually do.
+
+A computation must be real. An execution state must be authoritative. A progress indicator must reflect evidence. A research result must remain traceable.
+
+The Academy should ultimately feel like one connected engineering environment, not a collection of educational pages with unrelated tools attached.
+
+**End of Document 12.**

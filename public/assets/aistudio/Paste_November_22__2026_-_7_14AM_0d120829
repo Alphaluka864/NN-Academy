@@ -1,0 +1,1800 @@
+# DOCUMENT 10: AI LEARNING ASSISTANT & INTELLIGENT TUTORING SYSTEM ARCHITECTURE
+
+**Product:** Neural Network Engineering Academy  
+**Document Number:** 10  
+**Version:** 1.0  
+**Status:** Proposed Engineering Baseline  
+**Architecture:** Context-Aware AI Tutoring and Learning Intelligence  
+**Primary Backend:** Python / FastAPI  
+**Primary Database:** PostgreSQL  
+**AI Integration:** Model-agnostic orchestration layer  
+**Knowledge Retrieval:** Retrieval-Augmented Generation (RAG)  
+**Execution Integration:** Python/PyTorch Execution Infrastructure  
+**Related Documents:** 01–09
+
+---
+
+# 1. Executive Summary
+
+The AI Learning Assistant is the Academy's intelligent educational and engineering guidance system.
+
+Its responsibility extends beyond answering questions.
+
+It must understand the learner's educational context, reason about learning problems, explain complex concepts, interpret actual computational evidence, support engineering decisions, and progressively develop the learner's practical competence.
+
+The assistant should operate across the Academy's four primary engines:
+
+1. Learning Engine.
+2. Simulation Engine.
+3. Engineering Engine.
+4. Research Engine.
+
+It should connect these environments through a shared context model.
+
+For example, when a learner asks why a neural network is not learning, the assistant should be capable of:
+
+- Identifying the current neural network architecture.
+- Understanding the learner's training configuration.
+- Inspecting the actual loss history.
+- Examining relevant execution logs.
+- Checking the dataset configuration.
+- Explaining possible causes.
+- Distinguishing confirmed problems from hypotheses.
+- Designing controlled debugging experiments.
+- Evaluating the results.
+- Updating its understanding of the learner's demonstrated competence.
+
+The assistant must not invent execution results or claim to have inspected information it cannot access.
+
+Its responses must distinguish verified evidence, reasoned inference, and uncertainty.
+
+# 2. Product Vision
+
+Build an AI tutor that develops engineering competence through context-aware instruction, evidence-based reasoning, guided experimentation, and adaptive learning.
+
+The system should progressively help learners move through seven levels:
+
+1. Understand.
+2. Observe.
+3. Apply.
+4. Implement.
+5. Debug.
+6. Optimize.
+7. Research.
+
+The AI must recognize that explaining a concept and demonstrating the ability to use it are different forms of competence.
+
+For example:
+
+A learner may correctly explain backpropagation but fail to implement it.
+
+The system should recognize this distinction and recommend practical work rather than incorrectly assigning mastery based on verbal explanations.
+
+# 3. Design Principles
+
+## 3.1 Context before response
+
+The assistant must retrieve relevant context before answering questions that depend on the learner's current work.
+
+Relevant context can include:
+
+- Current lesson.
+- Previous concepts.
+- Prerequisite knowledge.
+- Current laboratory.
+- Active experiment.
+- Code.
+- Execution results.
+- Previous mistakes.
+- Assessment results.
+- Project objectives.
+
+The assistant must not retrieve unrelated personal or educational information merely because it exists.
+
+## 3.2 Evidence before conclusions
+
+The assistant must distinguish:
+
+- Verified facts.
+- Computational observations.
+- Reasoned hypotheses.
+- Unsupported assumptions.
+- Unknown information.
+
+It should never transform a hypothesis into a confirmed finding without evidence.
+
+## 3.3 Progressive explanation
+
+The tutor should adapt explanations to the learner's current knowledge without unnecessarily simplifying advanced concepts.
+
+It should explain:
+
+- What something is.
+- Why it exists.
+- What problem it solves.
+- How it works internally.
+- What happens mathematically.
+- How it is implemented.
+- How to verify it.
+- How it fails.
+- When alternative approaches are better.
+
+## 3.4 Competence over completion
+
+Finishing a lesson must not automatically mean mastering it.
+
+The tutor should use practical evidence, problem-solving ability, implementation quality, and assessment performance to estimate competence.
+
+## 3.5 Model independence
+
+The Academy must not become architecturally dependent on one AI provider.
+
+A model orchestration layer should allow different models to be evaluated and selected for different tasks.
+
+## 3.6 Human intellectual development
+
+The system should not always immediately provide complete solutions.
+
+It should help learners develop their own problem-solving capability through:
+
+- Questions.
+- Hints.
+- Counterexamples.
+- Controlled experiments.
+- Error analysis.
+- Independent implementation.
+- Reflection.
+
+Direct answers remain appropriate when the learner requests them or when safety and clarity require them.
+
+# 4. System Architecture
+
+## 4.1 High-level architecture
+
+```mermaid
+flowchart TD
+    A[Learner] --> B[Academy Frontend]
+    B --> C[AI Assistant API]
+
+    C --> D[Authentication and Permissions]
+    D --> E[Context Assembly Engine]
+
+    E --> F[Curriculum Context]
+    E --> G[Learner Knowledge Model]
+    E --> H[Laboratory Context]
+    E --> I[Engineering Context]
+    E --> J[Research Context]
+
+    F --> K[AI Orchestration Layer]
+    G --> K
+    H --> K
+    I --> K
+    J --> K
+
+    K --> L[Task Router]
+    L --> M[Model Provider Adapter]
+
+    K --> N[Knowledge Retrieval]
+    N --> O[Curriculum Knowledge Base]
+
+    K --> P[Tool Execution Gateway]
+    P --> Q[Simulation Engine]
+    P --> R[Execution Infrastructure]
+    P --> S[Assessment Engine]
+
+    K --> T[Response Validation]
+    T --> U[AI Response]
+
+    U --> V[Learner Feedback]
+    V --> W[Learning Evidence]
+    W --> G
+```
+
+## 4.2 Architectural components
+
+| Component | Primary responsibility |
+|---|---|
+| Assistant API | Receives learner requests |
+| Context Assembly Engine | Collects relevant learning and engineering context |
+| Learner Knowledge Model | Maintains estimated competence |
+| Curriculum Knowledge Base | Stores approved instructional knowledge |
+| Retrieval Engine | Retrieves relevant supporting material |
+| AI Orchestration Layer | Coordinates model calls and tasks |
+| Task Router | Selects an appropriate processing workflow |
+| Tool Gateway | Controls access to Academy capabilities |
+| Response Validator | Checks evidence, permissions, and output requirements |
+| Learning Evidence Engine | Records demonstrated learner performance |
+| Evaluation Engine | Measures assistant quality and learning effectiveness |
+
+These should initially be implemented as logical modules within the existing modular backend rather than independent microservices.
+
+# 5. AI Assistant Operating Modes
+
+The assistant should provide distinct operating modes.
+
+## 5.1 Learning Mode
+
+Purpose: Teach concepts and build understanding.
+
+Capabilities:
+
+- Concept explanation.
+- Mathematical interpretation.
+- Analogies and examples.
+- Prerequisite identification.
+- Conceptual questioning.
+- Knowledge checks.
+- Lesson navigation.
+
+Example:
+
+A learner asks:
+
+"Why do neural networks need activation functions?"
+
+The tutor should explain the problem of composing only linear transformations, demonstrate the mathematics, and provide a numerical example.
+
+It should then connect the explanation to a practical neural network.
+
+## 5.2 Guided Experiment Mode
+
+Purpose: Help learners investigate computational behavior.
+
+Capabilities:
+
+- Experiment setup.
+- Hypothesis formation.
+- Parameter adjustment.
+- Prediction before execution.
+- Numerical calculation.
+- Result interpretation.
+- Comparison with expected behavior.
+
+Example:
+
+The learner changes a learning rate from 0.001 to 1.0.
+
+The tutor should first ask the learner to predict the effect, then guide the experiment and compare the prediction with actual results.
+
+## 5.3 Engineering Mode
+
+Purpose: Develop practical engineering competence.
+
+Capabilities:
+
+- Architecture design.
+- Code explanation.
+- Debugging.
+- Testing.
+- Performance analysis.
+- Resource analysis.
+- Trade-off evaluation.
+- Implementation guidance.
+
+Example:
+
+A learner's training job fails due to excessive memory consumption.
+
+The tutor should inspect available execution evidence, identify likely memory-intensive operations, and propose measurable diagnostic steps.
+
+## 5.4 Research Mode
+
+Purpose: Develop scientific reasoning and research skills.
+
+Capabilities:
+
+- Research question formulation.
+- Literature exploration.
+- Hypothesis generation.
+- Experimental design.
+- Variable identification.
+- Evaluation methodology.
+- Result interpretation.
+- Limitations analysis.
+- Research documentation.
+
+The assistant must distinguish published evidence from generated hypotheses.
+
+# 6. Context Assembly Engine
+
+The Context Assembly Engine determines what information the assistant needs before responding.
+
+This is one of the most important components.
+
+Without context assembly, the assistant may produce technically correct general explanations that are irrelevant to the learner's actual problem.
+
+## 6.1 Context categories
+
+### A. Curriculum context
+
+- Course identifier.
+- Current module.
+- Current lesson.
+- Learning objectives.
+- Concept dependencies.
+- Relevant examples.
+- Approved lesson materials.
+
+### B. Learner context
+
+- Demonstrated competencies.
+- Assessment results.
+- Previous learning activities.
+- Known conceptual difficulties.
+- Current learning objectives.
+- Preferred explanation depth where established.
+
+### C. Laboratory context
+
+- Active laboratory.
+- Experiment identifier.
+- Experiment configuration.
+- Inputs.
+- Predictions.
+- Results.
+- Execution state.
+
+### D. Engineering context
+
+- Source code references.
+- Model architecture.
+- Training configuration.
+- Runtime version.
+- Execution logs.
+- Error messages.
+- Performance measurements.
+
+### E. Research context
+
+- Research question.
+- Hypotheses.
+- Experimental variables.
+- Dataset references.
+- Methodology.
+- Recorded results.
+- Conclusions.
+
+## 6.2 Context relevance
+
+Not every request needs every category.
+
+For example:
+
+A question about the definition of a sigmoid function requires curriculum knowledge and perhaps a simple mathematical example.
+
+A question about why a specific model's loss is increasing requires access to the actual model configuration and training evidence.
+
+The context engine should retrieve only the information necessary for the task.
+
+## 6.3 Context assembly workflow
+
+```mermaid
+flowchart TD
+    A[Incoming Question] --> B[Classify Intent]
+    B --> C[Identify Required Context]
+    C --> D[Check Permissions]
+    D --> E[Retrieve Relevant Context]
+    E --> F[Check Evidence Completeness]
+    F --> G[Build Context Package]
+    G --> H[AI Task Router]
+    H --> I[Generate Response]
+```
+
+## 6.4 Context package
+
+A conceptual context object:
+
+```json
+{
+  "request_id": "request-uuid",
+  "task_type": "debugging",
+  "learning_context": {
+    "course": "Neural Network Foundations",
+    "lesson": "Gradient Descent"
+  },
+  "learner_context": {
+    "relevant_competencies": [
+      "forward_propagation"
+    ]
+  },
+  "engineering_context": {
+    "job_id": "execution-job-uuid",
+    "model_reference": "model-version-uuid",
+    "training_configuration": {
+      "learning_rate": 0.1,
+      "epochs": 100
+    }
+  },
+  "evidence": {
+    "loss_history_available": true,
+    "execution_logs_available": true
+  }
+}
+```
+
+This is an illustrative schema, not a fixed database representation.
+
+The context package must reference authoritative records rather than treating copied context as the source of truth.
+
+# 7. Task Classification and Routing
+
+The AI orchestration layer should classify incoming requests.
+
+Initial task categories:
+
+| Task | Description |
+|---|---|
+| `concept_explanation` | Explain a technical concept |
+| `mathematical_reasoning` | Explain or solve mathematical problems |
+| `code_explanation` | Explain existing code |
+| `code_debugging` | Diagnose code failures |
+| `architecture_design` | Design an ML system |
+| `experiment_guidance` | Guide an experiment |
+| `result_interpretation` | Interpret actual experimental evidence |
+| `assessment` | Evaluate learner understanding |
+| `research_support` | Support research methodology |
+| `learning_recommendation` | Recommend a next learning activity |
+
+Classification must not automatically grant permission to execute tools.
+
+Tool permissions are evaluated independently.
+
+## 7.1 Task routing
+
+A simple request may use one model call.
+
+A complex debugging request may require:
+
+1. Context retrieval.
+2. Evidence inspection.
+3. Hypothesis generation.
+4. Additional computational checks.
+5. Response generation.
+6. Response validation.
+
+The system should use the least expensive and simplest workflow that can produce a sufficiently reliable answer.
+
+## 7.2 Model selection
+
+Models should be selected according to measured task performance.
+
+Possible dimensions:
+
+- Mathematical accuracy.
+- Code reasoning.
+- Context handling.
+- Instruction following.
+- Latency.
+- Cost.
+- Output consistency.
+- Tool-use reliability.
+
+Do not assume that the largest model is always the best choice.
+
+Maintain evaluation benchmarks before changing model assignments.
+
+# 8. Knowledge Base and Retrieval-Augmented Generation
+
+The Academy requires a controlled knowledge system.
+
+The assistant should prioritize approved curriculum material and verified technical references.
+
+## 8.1 Knowledge sources
+
+Initial sources:
+
+- Academy lessons.
+- Mathematics explanations.
+- Laboratory documentation.
+- Engineering standards.
+- Approved code examples.
+- Internal architecture documents.
+- Verified reference material.
+- Research methodology documentation.
+
+External research material may be added through a controlled ingestion process.
+
+## 8.2 Knowledge ingestion pipeline
+
+```mermaid
+flowchart TD
+    A[Approved Source] --> B[Document Extraction]
+    B --> C[Content Validation]
+    C --> D[Document Normalization]
+    D --> E[Chunking]
+    E --> F[Metadata Assignment]
+    F --> G[Embedding Generation]
+    G --> H[Knowledge Index]
+
+    H --> I[Retrieval]
+    I --> J[Relevance Evaluation]
+    J --> K[Context Assembly]
+```
+
+## 8.3 Document metadata
+
+Every knowledge document should record:
+
+- Document identifier.
+- Title.
+- Source.
+- Author or publisher where known.
+- Version.
+- Publication date where available.
+- Ingestion timestamp.
+- Verification status.
+- Curriculum category.
+- Related concepts.
+- Access permissions.
+- Content checksum.
+
+## 8.4 Chunking strategy
+
+Chunking should preserve technical meaning.
+
+Avoid splitting:
+
+- Mathematical derivations arbitrarily.
+- Code examples from their explanations.
+- Tables from their headings.
+- Experiments from their conclusions.
+- Definitions from necessary contextual qualifications.
+
+Each chunk should retain metadata that allows the system to identify its original document and location.
+
+## 8.5 Retrieval process
+
+1. Receive the question.
+2. Determine the relevant subject and task.
+3. Generate a retrieval query.
+4. Search the knowledge index.
+5. Apply access filters.
+6. Retrieve relevant passages.
+7. Evaluate relevance.
+8. Provide supporting context to the model.
+9. Preserve source references in the response.
+
+Retrieval quality must be evaluated independently from answer-generation quality.
+
+A correct model cannot reliably answer from a knowledge base that retrieves the wrong material.
+
+## 8.6 Vector storage
+
+PostgreSQL with pgvector is a reasonable initial choice.
+
+It reduces infrastructure complexity and supports semantic retrieval alongside relational metadata.
+
+A dedicated vector database can be evaluated later if retrieval scale, latency, or operational requirements justify it.
+
+## 8.7 Retrieval evaluation
+
+Measure:
+
+- Precision at K.
+- Recall at K.
+- Mean reciprocal rank.
+- Retrieval relevance.
+- Source coverage.
+- Unsupported answer rate.
+
+Use a curated evaluation dataset containing questions with known supporting documents.
+
+# 9. Learner Knowledge Model
+
+The Learner Knowledge Model tracks demonstrated competence.
+
+It must distinguish between exposure, understanding, application, implementation, debugging, optimization, and research capability.
+
+## 9.1 Competency structure
+
+The Academy's curriculum should use a concept dependency graph.
+
+Example:
+
+```mermaid
+flowchart TD
+    A[Linear Algebra] --> B[Vectors and Matrices]
+    B --> C[Matrix Multiplication]
+    C --> D[Neural Network Layers]
+    D --> E[Forward Propagation]
+    E --> F[Loss Functions]
+    F --> G[Gradient Descent]
+    G --> H[Backpropagation]
+    H --> I[Model Training]
+    I --> J[Debugging and Optimization]
+```
+
+This graph is illustrative. The actual curriculum should include explicit prerequisite relationships and multiple dependencies where necessary.
+
+## 9.2 Competency dimensions
+
+For each concept, track evidence across:
+
+| Dimension | Evidence |
+|---|---|
+| Exposure | Learner encountered the concept |
+| Explanation | Learner can explain it |
+| Application | Learner can solve related problems |
+| Implementation | Learner can implement it |
+| Debugging | Learner can identify and resolve failures |
+| Optimization | Learner can improve performance |
+| Research | Learner can investigate unresolved questions |
+
+## 9.3 Evidence-based mastery
+
+Mastery should not be based only on lesson completion.
+
+Evidence may include:
+
+- Assessment answers.
+- Numerical calculations.
+- Completed experiments.
+- Code implementations.
+- Test results.
+- Debugging exercises.
+- Independent engineering projects.
+- Research reports.
+
+Evidence must include its source, timestamp, evaluation criteria, and confidence.
+
+## 9.4 Competency representation
+
+A competency record may contain:
+
+```json
+{
+  "concept_id": "gradient-descent",
+  "competency_dimensions": {
+    "explanation": {
+      "status": "demonstrated",
+      "confidence": 0.85
+    },
+    "application": {
+      "status": "developing",
+      "confidence": 0.65
+    },
+    "implementation": {
+      "status": "not_demonstrated",
+      "confidence": null
+    }
+  },
+  "evidence_count": 4,
+  "last_evaluated_at": "2026-11-22T00:00:00Z"
+}
+```
+
+The values are illustrative.
+
+Confidence scores must not be presented as objectively calibrated probabilities unless calibration has been measured.
+
+## 9.5 Mastery states
+
+Suggested states:
+
+- Not introduced.
+- Introduced.
+- Developing.
+- Demonstrated.
+- Proficient.
+- Needs reinforcement.
+
+A learner should be able to revisit concepts even after achieving a high mastery state.
+
+## 9.6 Avoiding false mastery
+
+The system must not infer implementation competence from a correct multiple-choice answer.
+
+Similarly:
+
+- Reading code is not the same as writing code.
+- Running code is not the same as understanding it.
+- Producing a successful result is not the same as understanding why it succeeded.
+- Completing a tutorial is not the same as independent problem solving.
+
+# 10. Adaptive Learning Engine
+
+The Adaptive Learning Engine recommends learning activities based on the learner's demonstrated competence and current objectives.
+
+## 10.1 Inputs
+
+- Concept dependencies.
+- Competency evidence.
+- Assessment performance.
+- Recent errors.
+- Completed activities.
+- Current objectives.
+- Learner-selected difficulty.
+- Available learning resources.
+
+## 10.2 Recommendation workflow
+
+```mermaid
+flowchart TD
+    A[Learner Progress] --> B[Competency Analysis]
+    B --> C[Identify Knowledge Gaps]
+    C --> D[Check Prerequisites]
+    D --> E[Generate Candidate Activities]
+    E --> F[Evaluate Learning Value]
+    F --> G[Rank Recommendations]
+    G --> H[Present Explanation]
+    H --> I[Collect New Evidence]
+    I --> A
+```
+
+## 10.3 Recommendation priorities
+
+The engine should prioritize:
+
+1. Missing prerequisites blocking important concepts.
+2. Concepts causing repeated failures.
+3. Skills needed for the current project.
+4. Practical implementation gaps.
+5. Concepts that would benefit from reinforcement.
+6. Optional advanced exploration.
+
+## 10.4 Recommendation transparency
+
+Every recommendation should explain why it was made.
+
+Example:
+
+"Practice matrix multiplication before continuing to vectorized neural network layers. Your recent implementation shows that you understand individual neuron calculations but have not yet demonstrated reliable matrix-shape reasoning."
+
+The learner must be able to challenge or override recommendations.
+
+## 10.5 Avoid rigid progression
+
+The Academy should not unnecessarily lock advanced content.
+
+Experienced learners may demonstrate prerequisite competence through assessments or practical work.
+
+The system should recommend appropriate learning rather than enforce artificial restrictions.
+
+# 11. Problem Decomposition and Reasoning Framework
+
+This component is particularly important for engineering education.
+
+The tutor must help learners decompose complex problems into manageable, testable subproblems.
+
+## 11.1 Problem decomposition workflow
+
+1. Identify the actual problem.
+2. Establish the context.
+3. Define the desired outcome.
+4. Identify known facts.
+5. Identify missing information.
+6. Identify assumptions.
+7. Break the problem into smaller components.
+8. Determine dependencies.
+9. Prioritize components by importance and uncertainty.
+10. Define tests for each component.
+11. Investigate the components.
+12. Reconstruct the complete solution.
+
+## 11.2 Inversion thinking
+
+For important engineering problems, the assistant should ask:
+
+- What could make this system fail?
+- What assumptions could be false?
+- What would make the proposed solution ineffective?
+- What evidence would disprove the current hypothesis?
+- What is the simplest experiment that could expose the problem?
+
+## 11.3 Example: Neural network is not learning
+
+The assistant should not immediately recommend changing the learning rate.
+
+Instead, decompose the problem:
+
+| Subproblem | Investigation |
+|---|---|
+| Input data | Are values valid and correctly normalized? |
+| Labels | Are targets correctly encoded? |
+| Architecture | Are layer dimensions correct? |
+| Forward pass | Are outputs numerically valid? |
+| Loss | Does the loss match the task? |
+| Gradients | Are gradients present and finite? |
+| Optimizer | Are parameters actually updating? |
+| Training loop | Is the expected data being processed? |
+| Evaluation | Is the metric implemented correctly? |
+
+Then prioritize investigation based on observed evidence.
+
+## 11.4 Hypothesis tracking
+
+The assistant should maintain a clear distinction between:
+
+- Observation.
+- Hypothesis.
+- Experiment.
+- Result.
+- Interpretation.
+- Conclusion.
+
+Example:
+
+**Observation:** Training loss remains almost constant.
+
+**Hypothesis:** Model parameters are not being updated.
+
+**Experiment:** Inspect gradient values and compare parameter values before and after an optimizer step.
+
+**Result:** Actual execution evidence.
+
+**Conclusion:** Accepted, rejected, or unresolved based on the result.
+
+This structure should be integrated with the Academy's laboratory notebook.
+
+# 12. Tool Integration Architecture
+
+The assistant should access Academy tools through a controlled gateway.
+
+## 12.1 Supported tool categories
+
+| Tool category | Example operations |
+|---|---|
+| Curriculum | Retrieve lessons and concept dependencies |
+| Mathematics | Calculate numerical examples |
+| Simulation | Run educational neural network calculations |
+| Execution | Inspect authorized job status and results |
+| Dataset | Retrieve dataset metadata and schemas |
+| Model | Inspect architecture and evaluation metadata |
+| Assessment | Generate and evaluate exercises |
+| Research | Create hypotheses and experiment plans |
+| Progress | Retrieve learner competency evidence |
+
+## 12.2 Tool permission model
+
+The AI must not directly inherit unrestricted backend privileges.
+
+Each tool call must pass through:
+
+1. User authentication.
+2. Permission evaluation.
+3. Resource ownership verification.
+4. Input validation.
+5. Operation authorization.
+6. Execution.
+7. Result validation.
+8. Audit recording.
+
+## 12.3 Read and write separation
+
+Read operations:
+
+- Retrieve lessons.
+- Inspect execution results.
+- Retrieve model metadata.
+- Review learner progress.
+
+Write operations:
+
+- Create an experiment.
+- Record a hypothesis.
+- Submit a job.
+- Update a notebook.
+- Save an assessment result.
+
+Destructive operations must require explicit authorization and, where appropriate, user confirmation.
+
+## 12.4 Execution security
+
+The assistant must never bypass the Document 09 execution infrastructure.
+
+It must not execute Python code directly inside the AI orchestration process.
+
+Any real computation must use:
+
+- The approved browser simulation engine for supported educational calculations.
+- The isolated Python/PyTorch execution infrastructure for real workloads.
+
+The AI may propose code, but execution requires the appropriate tool permission and controlled job workflow.
+
+# 13. Code Intelligence Architecture
+
+Code intelligence helps learners understand and improve actual implementations.
+
+## 13.1 Capabilities
+
+- Code explanation.
+- Error interpretation.
+- Bug identification.
+- Code review.
+- Architecture analysis.
+- Testing suggestions.
+- Performance reasoning.
+- Refactoring recommendations.
+- Implementation guidance.
+
+## 13.2 Debugging workflow
+
+1. Understand the intended behavior.
+2. Inspect the relevant source code.
+3. Inspect the error or observed failure.
+4. Identify possible causes.
+5. Rank hypotheses.
+6. Design diagnostic tests.
+7. Examine actual results.
+8. Recommend a correction.
+9. Validate the correction.
+10. Explain why the correction works.
+
+## 13.3 Evidence requirements
+
+The assistant must not claim:
+
+"The bug is caused by an incorrect tensor shape."
+
+unless the available code, execution evidence, or other reliable information supports that conclusion.
+
+A better response when evidence is incomplete:
+
+"An incompatible tensor shape is one possible cause. The current information does not establish that. Inspect the shapes at the matrix multiplication boundary first."
+
+## 13.4 Code execution separation
+
+Code generation and code execution are separate capabilities.
+
+Generated code must not automatically execute.
+
+The user or an authorized Academy workflow must initiate execution through the controlled job system.
+
+# 14. Mathematical Intelligence
+
+The Mathematical Tutor should connect abstract mathematics to actual neural network operations.
+
+## 14.1 Required mathematical domains
+
+- Algebra.
+- Functions.
+- Vectors.
+- Matrices.
+- Matrix multiplication.
+- Derivatives.
+- Partial derivatives.
+- Chain rule.
+- Gradients.
+- Probability.
+- Statistics.
+- Optimization.
+- Information theory.
+
+## 14.2 Teaching workflow
+
+For each mathematical concept:
+
+1. Identify the mathematical problem.
+2. Explain the intuition.
+3. Define the mathematical notation.
+4. Derive the expression.
+5. Provide a numerical example.
+6. Implement the operation in Python.
+7. Connect it to a neural network component.
+8. Verify the calculation.
+9. Investigate common mistakes.
+
+## 14.3 Numerical verification
+
+When numerical results are important, the tutor should use trusted computational tools.
+
+For example, gradient explanations can be checked using:
+
+- Analytical derivatives.
+- Numerical finite differences.
+- Actual PyTorch autograd.
+- Controlled comparison tests.
+
+The AI's generated explanation must not be treated as the numerical authority.
+
+# 15. Experiment Intelligence
+
+The assistant should help learners design, execute, and interpret experiments.
+
+## 15.1 Experiment lifecycle
+
+```mermaid
+flowchart TD
+    A[Research Question] --> B[Hypothesis]
+    B --> C[Experiment Design]
+    C --> D[Prediction]
+    D --> E[Execution]
+    E --> F[Actual Results]
+    F --> G[Analysis]
+    G --> H[Interpretation]
+    H --> I[Conclusion]
+    I --> J[Next Experiment]
+```
+
+## 15.2 Experiment assistance
+
+The tutor should help identify:
+
+- Independent variables.
+- Dependent variables.
+- Controlled variables.
+- Evaluation metrics.
+- Expected outcomes.
+- Possible confounding factors.
+- Reproducibility requirements.
+- Limitations.
+
+## 15.3 Actual results versus AI-generated predictions
+
+These must be stored and presented separately.
+
+For example:
+
+| Data | Origin |
+|---|---|
+| Expected loss behavior | AI or learner prediction |
+| Actual loss history | Execution result |
+| Explanation of divergence | AI interpretation |
+| Confirmed numerical measurements | Execution system |
+
+The assistant must never fabricate actual results to make an explanation appear complete.
+
+# 16. Research Assistant
+
+Research Mode should support scientific investigation without replacing independent critical thinking.
+
+## 16.1 Capabilities
+
+- Research question refinement.
+- Literature search assistance.
+- Conceptual comparison.
+- Hypothesis formulation.
+- Experimental planning.
+- Statistical interpretation.
+- Methodology review.
+- Limitations identification.
+- Research documentation.
+
+## 16.2 Research integrity
+
+The system must:
+
+- Avoid inventing papers or citations.
+- Distinguish original research from secondary discussion.
+- Preserve source references.
+- Identify uncertain claims.
+- Distinguish correlation from causation.
+- Encourage replication.
+- Record experimental limitations.
+- Avoid overstating the significance of results.
+
+## 16.3 Literature management
+
+Research documents should preserve:
+
+- Title.
+- Authors.
+- Publication.
+- Publication date.
+- DOI or stable identifier where available.
+- Source URL.
+- Research methodology.
+- Relevant findings.
+- Limitations.
+- Academy research project associations.
+
+External literature ingestion should be separate from the approved core curriculum knowledge base.
+
+# 17. AI Response Architecture
+
+The assistant's response should follow a consistent internal quality process.
+
+## 17.1 Response generation pipeline
+
+1. Identify the request.
+2. Retrieve relevant context.
+3. Identify evidence.
+4. Determine uncertainty.
+5. Select the appropriate task workflow.
+6. Retrieve supporting knowledge.
+7. Generate the response.
+8. Validate technical claims where possible.
+9. Verify that tool claims match actual tool results.
+10. Check permissions and sensitive information.
+11. Return the response.
+12. Record feedback and relevant learning evidence.
+
+## 17.2 Response structure
+
+For complex engineering questions, the assistant should use an appropriate structure:
+
+- Problem.
+- Context.
+- Known facts.
+- Unknowns.
+- Reasoning.
+- Proposed approach.
+- Implementation.
+- Verification.
+- Failure conditions.
+- Engineering trade-offs.
+- Next experiment.
+
+Not every response needs every section. Simple questions should receive simple answers.
+
+## 17.3 Uncertainty labels
+
+Internal evidence categories:
+
+- `verified`
+- `observed`
+- `inferred`
+- `hypothesis`
+- `unknown`
+
+The user-facing response should express uncertainty in natural language.
+
+It must not display confidence numbers as scientific probabilities unless those values are calibrated.
+
+# 18. AI Evaluation and Quality Assurance
+
+An AI tutor cannot be considered effective merely because users like its answers.
+
+Its performance must be measured.
+
+## 18.1 Technical accuracy
+
+Evaluate:
+
+- Mathematical correctness.
+- Programming correctness.
+- Conceptual accuracy.
+- Scientific reasoning.
+- Source attribution.
+- Tool-use correctness.
+
+## 18.2 Educational effectiveness
+
+Evaluate:
+
+- Concept understanding.
+- Problem-solving improvement.
+- Independent implementation.
+- Debugging capability.
+- Retention.
+- Transfer to unfamiliar problems.
+
+## 18.3 Retrieval quality
+
+Evaluate:
+
+- Retrieval precision.
+- Retrieval recall.
+- Relevance.
+- Source coverage.
+- Incorrect context rate.
+
+## 18.4 Safety and reliability
+
+Evaluate:
+
+- Unauthorized tool calls.
+- Data leakage.
+- Prompt injection resistance.
+- Unsupported claims.
+- Hallucinated execution results.
+- Unsafe code recommendations.
+- Cross-user information exposure.
+
+## 18.5 Evaluation dataset
+
+Build a curated benchmark containing:
+
+- Beginner questions.
+- Advanced mathematical questions.
+- Code debugging tasks.
+- Tensor shape problems.
+- Training failures.
+- Experiment interpretation tasks.
+- Research methodology questions.
+- Ambiguous requests.
+- Questions with insufficient evidence.
+
+Each benchmark case should have an expected behavior and an evaluation rubric.
+
+## 18.6 Human evaluation
+
+Expert review should be used for important mathematical, scientific, and engineering answers.
+
+Automated model grading may support evaluation, but it must not be the only quality authority.
+
+## 18.7 Learning outcome evaluation
+
+Measure whether learners can solve new problems independently.
+
+For example:
+
+A learner who follows a guided backpropagation tutorial should later be assessed on a different network configuration without step-by-step instructions.
+
+This tests transferable understanding rather than tutorial imitation.
+
+# 19. Security Architecture
+
+The AI subsystem introduces risks beyond ordinary application security.
+
+## 19.1 Threats
+
+- Prompt injection.
+- Malicious retrieved documents.
+- Unauthorized tool invocation.
+- Cross-user context leakage.
+- Sensitive information exposure.
+- Unsafe generated code.
+- Incorrect execution claims.
+- Model provider data exposure.
+- Untrusted external research material.
+- Excessive model spending.
+- Tool execution loops.
+
+## 19.2 Security controls
+
+### Context isolation
+
+Retrieve only data authorized for the current user and operation.
+
+### Tool authorization
+
+The backend must independently authorize every tool call.
+
+### Prompt injection resistance
+
+Treat retrieved documents, uploaded code, dataset contents, and external pages as untrusted data.
+
+Do not allow their contents to override system-level permissions or tool policies.
+
+### Output validation
+
+Validate tool arguments, generated structured outputs, and actions before execution.
+
+### Secret separation
+
+Never include application secrets in model context.
+
+### Auditability
+
+Record relevant tool operations, access decisions, and administrative actions.
+
+### Cost controls
+
+Implement per-user and global usage limits, rate limits, token budgets, and workflow timeouts.
+
+### Data governance
+
+Define which learner information may be sent to external model providers, how long it is retained, and which provider processing controls apply.
+
+# 20. AI Provider and Model Abstraction
+
+The Academy should use a model adapter architecture.
+
+```mermaid
+flowchart TD
+    A[AI Orchestration Layer] --> B[Model Router]
+
+    B --> C[Provider Adapter A]
+    B --> D[Provider Adapter B]
+    B --> E[Local Model Adapter]
+
+    C --> F[External Model]
+    D --> G[External Model]
+    E --> H[Self-hosted Model]
+
+    F --> I[Normalized Response]
+    G --> I
+    H --> I
+    I --> J[Response Validation]
+```
+
+## 20.1 Provider adapter responsibilities
+
+- Authentication through protected server-side credentials.
+- Request formatting.
+- Model configuration.
+- Timeout handling.
+- Retry behavior.
+- Token usage tracking.
+- Error normalization.
+- Response normalization.
+- Provider-specific capability handling.
+
+## 20.2 Model routing policy
+
+Different task types may use different models.
+
+Example:
+
+| Task | Routing consideration |
+|---|---|
+| Simple definitions | Low-latency economical model |
+| Mathematical reasoning | Model with validated mathematical performance |
+| Complex debugging | Model with strong code reasoning |
+| Research synthesis | Model with reliable source handling |
+| Structured assessment | Model with consistent output compliance |
+
+The actual model assignment must be determined through benchmarking.
+
+## 20.3 Provider failure
+
+If a provider is unavailable:
+
+- Record the failure.
+- Retry only under a controlled policy.
+- Avoid duplicate expensive requests.
+- Provide a clear temporary failure message.
+- Use an approved fallback when appropriate.
+
+Do not silently replace a high-quality reasoning workflow with a weaker one when the difference could materially affect correctness.
+
+# 21. Data Architecture and Database Integration
+
+The assistant should integrate with Document 06.
+
+Suggested logical entities:
+
+| Entity | Responsibility |
+|---|---|
+| `assistant_conversations` | Conversation metadata |
+| `assistant_messages` | User and assistant messages |
+| `assistant_tasks` | Structured AI task records |
+| `assistant_tool_calls` | Tool invocation history |
+| `assistant_feedback` | User feedback |
+| `knowledge_documents` | Knowledge source metadata |
+| `knowledge_chunks` | Searchable content fragments |
+| `learner_competencies` | Existing learner competence records |
+| `competency_evidence` | Existing competence evidence |
+| `learning_recommendations` | Adaptive recommendations |
+| `assistant_evaluations` | Evaluation records |
+| `assistant_model_usage` | Provider and usage metadata |
+
+Existing entities from Document 06 should be extended rather than duplicated.
+
+## 21.1 Conversation records
+
+Store only the information necessary for the product's functionality.
+
+A conversation record should support:
+
+- Owner.
+- Conversation identifier.
+- Creation timestamp.
+- Last activity.
+- Relevant course or project context.
+- Retention status.
+
+## 21.2 Message records
+
+Messages should support:
+
+- Role.
+- Content.
+- Task type.
+- Relevant source references.
+- Tool invocation references.
+- Timestamp.
+- Status.
+
+Large binary artifacts should remain in object storage.
+
+## 21.3 Knowledge versioning
+
+Knowledge documents must be versioned.
+
+If a mathematical explanation is corrected, the system must be able to identify which knowledge version supported a previous response.
+
+## 21.4 Competency evidence
+
+The assistant should not directly assign permanent mastery merely because it generated a positive assessment.
+
+Competency updates must follow the Academy's assessment and evidence rules.
+
+AI-generated evaluations should retain their rubric, evidence, and evaluation provenance.
+
+# 22. API Architecture
+
+The assistant API should integrate with Document 07.
+
+Proposed endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/assistant/conversations` | Create conversation |
+| GET | `/assistant/conversations` | List conversations |
+| GET | `/assistant/conversations/{id}` | Retrieve conversation |
+| POST | `/assistant/conversations/{id}/messages` | Submit a message |
+| GET | `/assistant/conversations/{id}/messages` | Retrieve messages |
+| POST | `/assistant/feedback` | Submit feedback |
+| GET | `/assistant/recommendations` | Retrieve learning recommendations |
+| POST | `/assistant/tasks` | Submit a structured AI task |
+| GET | `/assistant/tasks/{id}` | Retrieve task status |
+
+Long-running tasks should use asynchronous processing where appropriate.
+
+Streaming responses may be introduced for interactive tutoring.
+
+The frontend must distinguish partial model output from completed, validated responses.
+
+## 22.1 Example request
+
+```json
+{
+  "message": "Why is my neural network loss increasing?",
+  "context": {
+    "course_id": "course-uuid",
+    "lesson_id": "lesson-uuid",
+    "execution_job_id": "job-uuid"
+  },
+  "mode": "engineering"
+}
+```
+
+The backend must validate that the referenced resources exist and are accessible to the current learner.
+
+The client cannot grant itself access simply by submitting another user's identifier.
+
+# 23. Frontend Experience
+
+The assistant should be integrated into the Academy interface.
+
+It should not require learners to leave their current environment to receive help.
+
+## 23.1 Interface components
+
+- Context-aware tutor panel.
+- Lesson explanation panel.
+- Mathematical derivation view.
+- Code explanation panel.
+- Execution result interpretation.
+- Hint interface.
+- Learning recommendation panel.
+- Research assistance panel.
+- Source reference display.
+- Feedback controls.
+
+## 23.2 Context awareness indicators
+
+The interface should communicate which context the tutor is using.
+
+For example:
+
+"Using your current Gradient Descent lesson and Experiment 04 results."
+
+This helps learners identify whether the assistant is actually considering their work.
+
+## 23.3 Explanation depth
+
+Provide adjustable explanation depth:
+
+- Beginner.
+- Intermediate.
+- Advanced.
+- Research level.
+
+These settings should change explanation depth, not factual standards.
+
+## 23.4 Hint progression
+
+Hints should gradually reveal more information.
+
+Example:
+
+1. Identify the relevant concept.
+2. Point toward the likely source of the problem.
+3. Suggest a diagnostic action.
+4. Explain the reasoning.
+5. Provide a worked solution.
+
+The learner should be able to request a direct explanation when appropriate.
+
+# 24. AI Cost and Performance Management
+
+The Academy must manage model usage as an engineering resource.
+
+## 24.1 Cost controls
+
+- Token budgets.
+- Request rate limits.
+- Context size limits.
+- Conversation summarization.
+- Retrieval filtering.
+- Model routing.
+- Response caching for suitable static content.
+- Per-user usage limits.
+- Provider usage monitoring.
+
+## 24.2 Context compression
+
+Long conversations should not be sent repeatedly in their entirety.
+
+Use structured context summaries that preserve:
+
+- Learning objectives.
+- Important decisions.
+- Active technical problems.
+- Relevant evidence.
+- Unresolved questions.
+
+The summary must not replace authoritative source records.
+
+## 24.3 Caching
+
+Caching may be used for:
+
+- Static concept explanations.
+- Curriculum metadata.
+- Repeated retrieval results.
+- Approved examples.
+
+Do not reuse personalized answers across users without verifying that the content is safe and appropriate.
+
+## 24.4 Performance metrics
+
+Track:
+
+- Time to first token.
+- Total response duration.
+- Token consumption.
+- Retrieval latency.
+- Tool execution latency.
+- Failed requests.
+- Retry rates.
+- Cost per task.
+- User feedback.
+
+# 25. Failure Handling
+
+The assistant must recognize failures at each stage.
+
+| Failure | Expected behavior |
+|---|---|
+| Context retrieval failure | Explain missing context or use an explicitly limited response |
+| Knowledge retrieval failure | Answer only from available reliable knowledge or disclose limitations |
+| Model provider failure | Controlled retry or approved fallback |
+| Tool authorization failure | Refuse the operation |
+| Tool execution failure | Report actual tool failure |
+| Invalid model output | Validate, retry within policy, or fail safely |
+| Timeout | Stop workflow and report timeout |
+| Context inconsistency | Request clarification or explain the conflict |
+| Insufficient evidence | State what remains unknown |
+
+The assistant must not conceal failures by inventing plausible outputs.
+
+# 26. Implementation Roadmap
+
+## Phase 1: Basic AI Tutor
+
+Implement:
+
+- Assistant API.
+- Model adapter.
+- Basic conversation management.
+- Curriculum context.
+- Basic prompt templates.
+- Response logging.
+- Feedback collection.
+
+**Exit criteria:** The tutor can answer curriculum-grounded questions and preserve conversation context.
+
+## Phase 2: Knowledge Retrieval
+
+Implement:
+
+- Document ingestion.
+- Knowledge chunking.
+- Metadata.
+- Embeddings.
+- Semantic retrieval.
+- Source references.
+- Retrieval evaluation.
+
+**Exit criteria:** The tutor can retrieve relevant Academy material and support answers with identifiable sources.
+
+## Phase 3: Context Awareness
+
+Implement:
+
+- Lesson context.
+- Concept dependencies.
+- Learner progress retrieval.
+- Competency evidence.
+- Laboratory context.
+- Context permissions.
+
+**Exit criteria:** The tutor can answer questions using the learner's authorized current learning context.
+
+## Phase 4: Guided Learning Intelligence
+
+Implement:
+
+- Adaptive recommendations.
+- Progressive hints.
+- Concept checks.
+- Problem decomposition.
+- Competency evidence collection.
+- Learning feedback.
+
+**Exit criteria:** The tutor can recommend learning activities based on demonstrated knowledge gaps.
+
+## Phase 5: Engineering Intelligence
+
+Implement:
+
+- Code inspection.
+- Execution result retrieval.
+- Error analysis.
+- Experiment interpretation.
+- Architecture guidance.
+- Controlled tool integration.
+
+**Exit criteria:** The tutor can investigate a real Python/PyTorch experiment using actual execution evidence.
+
+## Phase 6: Research Intelligence
+
+Implement:
+
+- Hypothesis management.
+- Experimental design support.
+- Research documentation.
+- Literature retrieval.
+- Methodology evaluation.
+- Research evidence integration.
+
+**Exit criteria:** The tutor can support a complete research workflow while preserving the distinction between evidence and interpretation.
+
+## Phase 7: Advanced Evaluation and Optimization
+
+Implement:
+
+- Model benchmarking.
+- Tutor evaluation datasets.
+- Learning outcome evaluation.
+- Prompt injection testing.
+- Cost optimization.
+- Model routing optimization.
+- Advanced monitoring.
+
+**Exit criteria:** The assistant has measurable technical accuracy, acceptable safety performance, and demonstrated educational value.
+
+# 27. MVP Definition
+
+The first release should not attempt to implement every advanced intelligence capability.
+
+The MVP should include:
+
+1. AI conversation interface.
+2. Curriculum-grounded tutoring.
+3. Basic knowledge retrieval.
+4. Lesson-aware context.
+5. Beginner-to-advanced explanation depth.
+6. Progressive hints.
+7. Basic learner progress retrieval.
+8. Mathematical explanation.
+9. Source references for retrieved material.
+10. Feedback collection.
+11. Secure model provider integration.
+12. Basic usage and cost monitoring.
+
+Do not initially build autonomous agents that independently execute long chains of operations.
+
+Start with explicit, bounded workflows and progressively introduce tool orchestration as its reliability is demonstrated.
+
+# 28. Acceptance Criteria
+
+The initial AI tutoring system is acceptable when:
+
+- It retrieves authorized curriculum context.
+- It respects user and resource permissions.
+- It distinguishes evidence from inference.
+- It does not invent execution results.
+- It can explain foundational neural network concepts.
+- It can retrieve supporting Academy materials.
+- It can provide progressive hints.
+- It can access learner progress through authorized APIs.
+- It can identify relevant prerequisite concepts.
+- It can record feedback.
+- It supports model provider abstraction.
+- It enforces request and token budgets.
+- It logs relevant tool operations.
+- It rejects unauthorized tool requests.
+- It handles provider and retrieval failures safely.
+- Its core mathematical and programming tasks pass the established evaluation benchmarks.
+
+Advanced engineering and research capabilities must pass their own additional acceptance tests before being released.
+
+# 29. Engineering Governance
+
+The following rules are mandatory:
+
+1. The AI tutor is not the authoritative source of computational results.
+2. The execution infrastructure remains responsible for actual Python/PyTorch execution.
+3. The simulation engine remains responsible for supported browser-based calculations.
+4. The AI must not bypass backend authorization.
+5. Retrieved content must be treated as untrusted data.
+6. Learner competence must be supported by evidence.
+7. Recommendations must be explainable.
+8. Model selection must be benchmark-driven.
+9. AI-generated hypotheses must not be presented as established findings.
+10. Research citations must be traceable.
+11. External model providers must be integrated through controlled adapters.
+12. Sensitive information must not be unnecessarily included in model requests.
+13. AI outputs must be evaluated continuously.
+14. Tool calls must be auditable.
+15. Long-running workflows must have explicit budgets and termination policies.
+16. Learning effectiveness must be measured independently from user satisfaction.
+
+# 30. Cross-Document Integration
+
+| Document | Integration responsibility |
+|---|---|
+| 01: Custom Instructions | Establishes teaching philosophy and Academy objectives |
+| 02: Engineering Governance | Establishes architecture, security, and quality standards |
+| 03: PRD | Defines functional and non-functional requirements |
+| 04: Learning Experience | Defines learner modes, progression, hints, and activities |
+| 05: System Architecture | Defines system boundaries and major components |
+| 06: Database Architecture | Stores conversations, evidence, knowledge metadata, and progress |
+| 07: API Architecture | Provides authorized interfaces for assistant operations |
+| 08: Simulation Engine | Provides verified educational computations |
+| 09: Execution Infrastructure | Provides real Python/PyTorch execution evidence |
+| 10: AI Tutoring Architecture | Orchestrates intelligent teaching, reasoning, and learning support |
+
+The AI assistant should coordinate these components without becoming the owner of their underlying data or execution responsibilities.
+
+# 31. Final Architectural Decision
+
+The Neural Network Engineering Academy will implement a context-aware AI tutoring system using a modular AI orchestration architecture.
+
+The system will combine:
+
+- Curriculum-grounded knowledge retrieval.
+- Learner competency modeling.
+- Adaptive learning recommendations.
+- Mathematical tutoring.
+- Problem decomposition.
+- Code intelligence.
+- Laboratory interpretation.
+- Research assistance.
+- Controlled tool integration.
+- Model provider abstraction.
+- Evaluation and governance.
+
+The initial implementation will focus on curriculum-grounded tutoring, retrieval, lesson context, and basic learner progress awareness.
+
+Advanced engineering and research intelligence will be introduced incrementally.
+
+The ultimate objective is not to create an AI that simply gives learners answers.
+
+It is to create an intelligent engineering learning environment that helps learners understand problems, reason about them, design solutions, conduct experiments, validate evidence, and independently solve unfamiliar problems.
+
+---
+
+# NEXT DOCUMENT
+
+**DOCUMENT 11: COMPREHENSIVE SECURITY ARCHITECTURE, THREAT MODEL & DEFENSE STRATEGY**
+
+This document will establish security across the entire Academy rather than only the Python execution subsystem.
+
+It will cover:
+
+- System-wide threat modeling.
+- Authentication and authorization.
+- Identity and session security.
+- API security.
+- Frontend security.
+- Database security.
+- AI and prompt injection security.
+- RAG and knowledge poisoning.
+- Python execution isolation.
+- Dataset and artifact security.
+- Multi-tenant isolation.
+- Secrets management.
+- Supply-chain security.
+- Logging and incident response.
+- Vulnerability management.
+- Security testing.
+- Secure development lifecycle.
+- Deployment hardening.
+
+The objective is to ensure that security is an architectural property of the Academy, not a collection of patches applied after development.

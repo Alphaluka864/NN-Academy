@@ -1,0 +1,1384 @@
+# NEURAL NETWORK ENGINEERING ACADEMY
+# DOCUMENT 19: DEVELOPMENT ENVIRONMENT SETUP, LOCAL INFRASTRUCTURE & FIRST DEPLOYMENT RUNBOOK
+
+**Document Type:** Engineering Implementation Runbook  
+**Version:** 1.0  
+**Status:** Proposed  
+**Priority:** Critical  
+**Applies To:** Development, Testing, Staging and Initial Production Deployment
+
+---
+
+# 1. PURPOSE
+
+This document defines how developers establish a working development environment for the Neural Network Engineering Academy.
+
+It converts the architecture and repository specifications into practical installation, configuration, startup, verification, and troubleshooting procedures.
+
+The goal is to ensure that a developer can:
+
+1. Prepare a Linux development machine.
+2. Clone and configure the repository.
+3. Install frontend and backend dependencies.
+4. Start PostgreSQL and Redis.
+5. Configure object storage.
+6. Start the FastAPI backend.
+7. Start the React frontend.
+8. Start the Python execution worker.
+9. Execute a real Python/PyTorch job.
+10. Run automated tests.
+11. Prepare a staging deployment.
+12. Diagnose common infrastructure failures.
+
+This document does not assume that all planned functionality has already been implemented.
+
+Commands must be validated against the actual repository and pinned dependency versions.
+
+# 2. TARGET DEVELOPMENT ARCHITECTURE
+
+## 2.1 Development architecture
+
+The initial development environment uses a single-machine deployment with logically separated services.
+
+```text
+                 DEVELOPER MACHINE
+                        |
+             Linux Development OS
+                        |
+                Docker Compose
+                        |
+       +----------------+----------------+
+       |                |                |
+       v                v                v
+   PostgreSQL         Redis         Object Storage
+       |                |                |
+       +----------------+----------------+
+                        |
+                 Application Network
+                        |
+              +---------+---------+
+              |                   |
+              v                   v
+         FastAPI API          Worker Service
+              |                   |
+              |                   v
+              |             Isolated Job
+              |               Container
+              |
+              v
+         React Frontend
+              |
+              v
+        Developer Browser
+```
+
+The browser simulation engine runs inside the frontend environment.
+
+The actual Python/PyTorch execution environment runs through isolated backend-managed workers.
+
+## 2.2 Service responsibilities
+
+| Service | Responsibility |
+|---|---|
+| Frontend | User interface |
+| FastAPI | API and application logic |
+| PostgreSQL | Persistent application metadata |
+| Redis | Queue coordination and temporary state |
+| Object storage | Datasets, model weights and artifacts |
+| Worker | Python/PyTorch execution |
+| Docker | Service and execution isolation |
+
+# 3. DEVELOPMENT MACHINE REQUIREMENTS
+
+## 3.1 Operating system
+
+Recommended:
+
+- Linux.
+- Ubuntu LTS or Debian-based distribution.
+- Kali Linux may be used for development, subject to compatibility testing.
+
+The development environment must support:
+
+- Python.
+- Node.js.
+- Git.
+- Docker Engine.
+- Docker Compose.
+- PostgreSQL client utilities.
+- Redis client utilities.
+
+## 3.2 Hardware recommendations
+
+| Resource | Recommended development specification |
+|---|---|
+| CPU | 4 or more cores |
+| RAM | 16 GB minimum recommended |
+| Storage | 50 GB available |
+| GPU | Optional for initial development |
+| Network | Reliable internet connection |
+
+A GPU is not required for the initial simulation engine or CPU-based PyTorch workloads.
+
+# 4. INSTALLATION PREREQUISITES
+
+Verify existing installations before installing anything.
+
+```bash
+python3 --version
+node --version
+npm --version
+git --version
+docker --version
+docker compose version
+```
+
+## 4.1 Python
+
+Use a supported Python version compatible with the selected PyTorch release and backend dependencies.
+
+The project must pin its Python version in the repository configuration.
+
+Create a virtual environment:
+
+```bash
+python3 -m venv .venv
+```
+
+Activate it:
+
+```bash
+source .venv/bin/activate
+```
+
+Upgrade the packaging tools:
+
+```bash
+python -m pip install --upgrade pip setuptools wheel
+```
+
+Verify:
+
+```bash
+python --version
+which python
+```
+
+The Python executable should resolve to the project's virtual environment.
+
+## 4.2 Node.js
+
+Use an active LTS Node.js release supported by the selected frontend framework.
+
+Verify:
+
+```bash
+node --version
+npm --version
+```
+
+Use the package manager and lockfile selected by the frontend project.
+
+Do not mix npm, pnpm, and Yarn lockfiles without an explicit migration decision.
+
+## 4.3 Git
+
+Configure Git:
+
+```bash
+git config --global user.name "Developer"
+git config --global user.email "developer@example.com"
+```
+
+Use your actual development identity in a real environment.
+
+Verify:
+
+```bash
+git config --global --list
+```
+
+## 4.4 Docker
+
+Install Docker Engine and the Docker Compose plugin according to the official instructions for the selected Linux distribution.
+
+Verify:
+
+```bash
+docker run hello-world
+```
+
+Verify Compose:
+
+```bash
+docker compose version
+```
+
+Avoid running application containers in privileged mode.
+
+# 5. REPOSITORY INITIALIZATION
+
+## 5.1 Create the project repository
+
+If the repository does not exist:
+
+```bash
+mkdir neural-network-engineering-academy
+cd neural-network-engineering-academy
+
+git init
+```
+
+Create the initial structure:
+
+```bash
+mkdir -p apps/web
+mkdir -p apps/api
+mkdir -p apps/worker
+
+mkdir -p packages/simulation-engine
+mkdir -p packages/api-client
+
+mkdir -p contracts
+mkdir -p infrastructure/compose
+mkdir -p infrastructure/docker
+mkdir -p infrastructure/scripts
+
+mkdir -p docs/architecture
+mkdir -p docs/decisions
+mkdir -p docs/development
+mkdir -p docs/security
+mkdir -p docs/operations
+
+mkdir -p scripts/development
+mkdir -p scripts/testing
+```
+
+Do not create empty implementation modules merely to make the directory structure look complete.
+
+## 5.2 Initialize the frontend
+
+Initialize the selected React framework inside:
+
+```text
+apps/web/
+```
+
+The final framework choice must be recorded in an ADR.
+
+Install the project's dependencies using its chosen package manager.
+
+Verify that the frontend starts successfully.
+
+## 5.3 Initialize the backend
+
+Inside `apps/api/`, establish:
+
+```text
+apps/api/
+├── app/
+│   ├── main.py
+│   ├── core/
+│   ├── api/
+│   ├── domains/
+│   └── infrastructure/
+├── migrations/
+├── tests/
+├── pyproject.toml
+└── alembic.ini
+```
+
+The initial backend must expose a health endpoint before domain features are introduced.
+
+# 6. ENVIRONMENT CONFIGURATION
+
+## 6.1 Environment file
+
+Create:
+
+```text
+.env
+```
+
+Maintain a separate:
+
+```text
+.env.example
+```
+
+The example file must contain placeholders, never real credentials.
+
+Example:
+
+```dotenv
+APP_ENV=development
+
+DATABASE_URL=postgresql+psycopg://academy:change_me@localhost:5432/academy
+
+REDIS_URL=redis://localhost:6379/0
+
+OBJECT_STORE_DIR=./storage/objects
+
+EXECUTION_WORKER_CONCURRENCY=2
+
+EXECUTION_JOB_TIMEOUT_SECONDS=300
+```
+
+These are illustrative configuration values. The actual configuration names, types, defaults, and validation rules must match the implemented application.
+
+## 6.2 Environment configuration rules
+
+1. Never commit `.env`.
+2. Never hardcode secrets.
+3. Validate required variables at startup.
+4. Distinguish development, staging and production.
+5. Do not silently replace missing production credentials with insecure defaults.
+6. Redact credentials from logs.
+7. Rotate credentials after suspected exposure.
+
+Example `.gitignore` entries:
+
+```gitignore
+.env
+.env.*
+!.env.example
+
+.venv/
+__pycache__/
+*.pyc
+
+node_modules/
+.next/
+dist/
+
+storage/
+checkpoints/
+artifacts/
+
+.pytest_cache/
+.coverage
+```
+
+Review the ignore rules before committing because some projects intentionally version non-secret configuration files.
+
+# 7. POSTGRESQL CONFIGURATION
+
+## 7.1 Development database
+
+Use PostgreSQL as the authoritative application metadata database.
+
+A local development service can be defined through Docker Compose.
+
+Example:
+
+```yaml
+services:
+  postgres:
+    image: postgres:17
+    container_name: academy-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: academy
+      POSTGRES_USER: academy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academy -d academy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+```
+
+The password must be supplied through a development environment variable.
+
+Do not use this example password or a fixed production password.
+
+## 7.2 Database verification
+
+Start PostgreSQL:
+
+```bash
+docker compose up -d postgres
+```
+
+Check container status:
+
+```bash
+docker compose ps
+```
+
+Test database readiness:
+
+```bash
+docker compose exec postgres pg_isready -U academy -d academy
+```
+
+Connect using `psql`:
+
+```bash
+psql "postgresql://academy:YOUR_PASSWORD@localhost:5432/academy"
+```
+
+Verify:
+
+```sql
+SELECT version();
+```
+
+Then:
+
+```sql
+SELECT current_database();
+```
+
+## 7.3 Database migrations
+
+Use Alembic for schema changes.
+
+Generate a migration:
+
+```bash
+alembic revision --autogenerate -m "initial schema"
+```
+
+Inspect the generated migration before applying it.
+
+Apply:
+
+```bash
+alembic upgrade head
+```
+
+Verify the migration version:
+
+```bash
+alembic current
+```
+
+Never assume autogenerated migrations are correct without reviewing them.
+
+# 8. REDIS CONFIGURATION
+
+## 8.1 Development Redis
+
+A local Redis instance can run through Docker Compose.
+
+```yaml
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: academy-redis
+    restart: unless-stopped
+
+    command: redis-server --appendonly yes
+
+    ports:
+      - "127.0.0.1:6379:6379"
+
+    volumes:
+      - redis_data:/data
+```
+
+Add the volume to the Compose configuration:
+
+```yaml
+volumes:
+  redis_data:
+```
+
+Start Redis:
+
+```bash
+docker compose up -d redis
+```
+
+Test:
+
+```bash
+docker compose exec redis redis-cli PING
+```
+
+Expected:
+
+```text
+PONG
+```
+
+## 8.2 Hosted Redis configuration
+
+If using a hosted Redis provider, obtain the connection URL from the provider's dashboard.
+
+The URL commonly follows:
+
+```text
+rediss://username:password@hostname:port
+```
+
+or:
+
+```text
+redis://username:password@hostname:port
+```
+
+Use the exact scheme and credentials supplied by the provider.
+
+Configure:
+
+```dotenv
+REDIS_URL=YOUR_PROVIDER_CONNECTION_URL
+```
+
+Important:
+
+- `redis://` does not imply TLS.
+- `rediss://` indicates TLS.
+- Some providers require TLS.
+- Some providers restrict connections by IP or network.
+- Hosted connection URLs must remain secret.
+
+A successful `redis-cli PING` from a developer machine does not guarantee that a cloud deployment can connect to the same instance.
+
+The application runtime must have network access to the Redis endpoint.
+
+## 8.3 Redis verification
+
+Check:
+
+```redis
+PING
+```
+
+Test:
+
+```redis
+SET academy:health "connected"
+GET academy:health
+DEL academy:health
+```
+
+The test key should be deleted after verification.
+
+# 9. OBJECT STORAGE CONFIGURATION
+
+## 9.1 Storage responsibilities
+
+Object storage holds large files that should not be stored directly in PostgreSQL.
+
+Examples:
+
+- Uploaded datasets.
+- Model weights.
+- Training checkpoints.
+- Experiment artifacts.
+- Exported notebooks.
+- Research outputs.
+
+## 9.2 Development storage
+
+For an initial local development environment:
+
+```text
+storage/
+├── objects/
+├── datasets/
+├── checkpoints/
+└── temporary/
+```
+
+The local filesystem implementation must be abstracted behind a storage interface.
+
+This prevents business logic from depending directly on a local directory.
+
+## 9.3 Production storage
+
+Production should use private S3-compatible object storage.
+
+The application should support:
+
+- Upload authorization.
+- Download authorization.
+- Object ownership.
+- Version metadata.
+- Checksums.
+- File size restrictions.
+- Content-type validation.
+- Retention policies.
+- Deletion policies.
+
+Use short-lived presigned URLs when appropriate.
+
+Never expose private storage credentials to the browser.
+
+## 9.4 Storage verification
+
+Test:
+
+1. Create a test object.
+2. Calculate its checksum.
+3. Store it.
+4. Retrieve it.
+5. Verify the checksum.
+6. Delete it.
+7. Verify that deletion succeeded.
+
+# 10. DOCKER COMPOSE DEVELOPMENT INFRASTRUCTURE
+
+## 10.1 Initial Compose architecture
+
+The initial Compose environment should progressively support:
+
+- PostgreSQL.
+- Redis.
+- FastAPI.
+- Frontend.
+- Worker.
+
+Example infrastructure-only starting point:
+
+```yaml
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: academy
+      POSTGRES_USER: academy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academy -d academy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
+```
+
+This is not yet the complete production deployment configuration.
+
+Add application containers after their Dockerfiles and health checks exist.
+
+## 10.2 Start infrastructure
+
+```bash
+docker compose up -d
+```
+
+Check:
+
+```bash
+docker compose ps
+```
+
+View logs:
+
+```bash
+docker compose logs -f
+```
+
+Stop:
+
+```bash
+docker compose down
+```
+
+Do not use `docker compose down -v` casually. It removes persistent development volumes and can destroy database data.
+
+# 11. FASTAPI BACKEND STARTUP
+
+## 11.1 Initial health endpoint
+
+Create a minimal FastAPI application.
+
+Example:
+
+```python
+from fastapi import FastAPI
+
+app = FastAPI(
+    title="Neural Network Engineering Academy API",
+    version="1.0.0",
+)
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "healthy",
+        "service": "academy-api",
+    }
+```
+
+Run:
+
+```bash
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Verify:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "healthy",
+  "service": "academy-api"
+}
+```
+
+Open API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## 11.2 Dependency health
+
+The initial health endpoint should eventually be complemented by dependency checks.
+
+Distinguish:
+
+- Liveness: Is the process running?
+- Readiness: Can the service accept work?
+- Dependency health: Are required external services reachable?
+
+Do not make a temporary Redis outage automatically terminate an otherwise healthy API process.
+
+Use dependency-specific readiness policies.
+
+# 12. FRONTEND STARTUP
+
+## 12.1 Frontend responsibilities
+
+The frontend should:
+
+- Render the Academy interface.
+- Communicate with FastAPI.
+- Display learning content.
+- Present simulation results.
+- Submit authorized execution requests.
+- Display experiment results and artifacts.
+
+## 12.2 API base URL
+
+Use an environment variable for the backend API address.
+
+Example:
+
+```dotenv
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
+
+The exact prefix depends on the selected frontend framework.
+
+Never place private credentials in frontend environment variables exposed to the browser.
+
+## 12.3 Connectivity verification
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+Open the development URL printed by the framework.
+
+Verify that:
+
+1. The application renders.
+2. No fatal browser console errors occur.
+3. API requests reach FastAPI.
+4. API responses are handled correctly.
+5. Failed API requests produce understandable errors.
+
+Configure CORS explicitly on the backend for the actual frontend origin.
+
+Do not use unrestricted wildcard origins with credentialed browser requests.
+
+# 13. PYTHON EXECUTION WORKER
+
+## 13.1 Worker architecture
+
+The worker is responsible for executing real Python/PyTorch jobs.
+
+The worker must not directly execute arbitrary user code inside the privileged API process.
+
+Use a controlled job submission and isolation architecture.
+
+## 13.2 Initial worker implementation
+
+The first milestone should demonstrate:
+
+1. A job is submitted through FastAPI.
+2. A job record is created.
+3. A worker receives the job.
+4. An isolated execution environment starts.
+5. A small Python program executes.
+6. The worker captures output.
+7. The job status is updated.
+8. Temporary resources are cleaned up.
+
+## 13.3 PyTorch verification
+
+Inside the intended execution image:
+
+```python
+import torch
+
+print("PyTorch version:", torch.__version__)
+
+x = torch.tensor([1.0, 2.0, 3.0])
+
+print("Tensor:", x)
+print("Mean:", x.mean().item())
+```
+
+Verify:
+
+- Python runtime works.
+- PyTorch imports.
+- CPU tensor operations work.
+- Execution logs are captured.
+- The worker reports completion.
+
+GPU execution is not required for the initial release.
+
+## 13.4 Isolation acceptance
+
+Before exposing arbitrary user code execution:
+
+- Non-root execution must be verified.
+- Resource limits must be tested.
+- Network restrictions must be tested.
+- Filesystem restrictions must be tested.
+- Container privilege restrictions must be tested.
+- Timeout handling must be tested.
+- Cancellation must be tested.
+- Cross-user isolation must be tested.
+- Cleanup after failures must be verified.
+
+A successful Python script execution does not prove the worker is secure.
+
+# 14. SIMULATION ENGINE VERIFICATION
+
+The browser simulation engine should be implemented and tested independently of the frontend presentation layer.
+
+Initial verification should cover:
+
+1. Tensor creation.
+2. Matrix multiplication.
+3. Addition.
+4. Activation functions.
+5. Forward propagation.
+6. Loss calculation.
+7. Gradient calculation.
+8. Numerical gradient checking.
+
+Example sigmoid verification:
+
+```typescript
+function sigmoid(x: number): number {
+  return 1 / (1 + Math.exp(-x));
+}
+
+console.log(sigmoid(0));
+```
+
+Expected:
+
+```text
+0.5
+```
+
+This is a mathematical smoke test, not a complete numerical verification strategy.
+
+The simulation engine must have automated tests against known numerical reference values.
+
+# 15. INITIAL INTEGRATION TEST
+
+The first end-to-end integration test must demonstrate the following:
+
+```text
+Browser
+   |
+   v
+Frontend
+   |
+   v
+FastAPI
+   |
+   +------> PostgreSQL
+   |
+   +------> Redis
+   |
+   v
+Execution Queue
+   |
+   v
+Worker
+   |
+   v
+Isolated Python Environment
+   |
+   v
+Execution Result
+   |
+   v
+PostgreSQL + Object Storage
+   |
+   v
+Frontend Result Display
+```
+
+Test scenario:
+
+1. Developer opens the application.
+2. User submits a basic computation job.
+3. Backend validates the request.
+4. Backend creates an execution job.
+5. Job enters the queue.
+6. Worker receives it.
+7. Worker executes the Python computation.
+8. Worker records output and status.
+9. Backend makes the result available.
+10. Frontend displays the result.
+
+The test must verify both successful execution and controlled failure.
+
+# 16. AUTOMATED TESTING
+
+## 16.1 Backend tests
+
+Run:
+
+```bash
+pytest
+```
+
+Required initial tests:
+
+- Health endpoint.
+- Database connectivity.
+- Redis connectivity.
+- Configuration validation.
+- API input validation.
+- Error handling.
+
+## 16.2 Frontend tests
+
+Run the scripts defined in the frontend package configuration.
+
+Typical commands:
+
+```bash
+npm run lint
+npm run test
+npm run build
+```
+
+## 16.3 Simulation tests
+
+Run the simulation package's test command.
+
+Test:
+
+- Expected numerical values.
+- Tensor shapes.
+- Invalid dimensions.
+- Boundary values.
+- Numerical stability.
+- Gradient correctness.
+
+## 16.4 Worker tests
+
+Test:
+
+- Job creation.
+- Job dispatch.
+- Job execution.
+- Job completion.
+- Job failure.
+- Timeout.
+- Cancellation.
+- Resource exhaustion.
+- Worker crash recovery.
+- Cleanup.
+
+# 17. LOGGING AND MONITORING
+
+## 17.1 Development logging
+
+Every important service should produce structured logs.
+
+Include where appropriate:
+
+- Timestamp.
+- Service name.
+- Log level.
+- Request ID.
+- Job ID.
+- User or tenant reference.
+- Event type.
+- Execution duration.
+- Failure code.
+
+Never log:
+
+- Passwords.
+- Session tokens.
+- API keys.
+- Full Redis connection URLs.
+- Private storage credentials.
+
+## 17.2 Initial monitoring
+
+Monitor:
+
+- API availability.
+- API latency.
+- Database connectivity.
+- Redis connectivity.
+- Worker availability.
+- Queue depth.
+- Job execution time.
+- Job failure rate.
+- Memory usage.
+- CPU usage.
+- Storage consumption.
+
+Operational dashboards can be introduced after the initial system produces reliable metrics.
+
+# 18. STAGING DEPLOYMENT
+
+## 18.1 Purpose
+
+Staging must represent production architecture closely enough to validate release candidates.
+
+It should use:
+
+- Separate PostgreSQL database.
+- Separate Redis configuration or instance.
+- Separate object storage namespace or bucket.
+- Production-like API configuration.
+- Production-like frontend configuration.
+- Isolated execution workers.
+- Secure secrets management.
+
+Never use production user data for casual staging tests.
+
+## 18.2 Deployment process
+
+```text
+Code Commit
+    |
+    v
+Automated Tests
+    |
+    v
+Build Artifacts
+    |
+    v
+Container/Image Validation
+    |
+    v
+Database Migration Review
+    |
+    v
+Staging Deployment
+    |
+    v
+Smoke Tests
+    |
+    v
+Security and Integration Checks
+    |
+    v
+Release Approval
+```
+
+## 18.3 Production readiness
+
+Before production deployment:
+
+- Verify secrets management.
+- Verify TLS.
+- Verify access controls.
+- Verify database backup.
+- Verify object storage permissions.
+- Verify worker isolation.
+- Verify resource limits.
+- Verify logging and alerting.
+- Verify recovery procedures.
+- Verify rollback procedures.
+
+Production deployment must follow Document 16.
+
+# 19. TROUBLESHOOTING RUNBOOK
+
+## 19.1 PostgreSQL connection failure
+
+Symptoms:
+
+```text
+connection refused
+```
+
+Investigate:
+
+```bash
+docker compose ps
+docker compose logs postgres
+```
+
+Verify:
+
+- Container is running.
+- Correct hostname.
+- Correct port.
+- Correct username.
+- Correct password.
+- Database exists.
+- Application network is correct.
+
+Important: Inside a container, `localhost` refers to that container, not another Compose service.
+
+Use the Compose service hostname, such as `postgres`, for service-to-service communication.
+
+## 19.2 Redis connection failure
+
+Symptoms:
+
+```text
+ConnectionError
+TimeoutError
+AuthenticationError
+```
+
+Investigate:
+
+- Redis URL.
+- Username and password.
+- TLS requirement.
+- Hostname.
+- Port.
+- Network access.
+- Provider IP restrictions.
+
+Test the connection from the same runtime environment used by the application.
+
+A successful connection from the developer's terminal does not prove connectivity from a cloud worker.
+
+## 19.3 Frontend cannot reach backend
+
+Investigate:
+
+- API base URL.
+- Backend process.
+- CORS policy.
+- Browser network requests.
+- HTTP versus HTTPS mismatch.
+- Deployment routing.
+
+## 19.4 Worker job remains queued
+
+Investigate:
+
+- Worker availability.
+- Redis queue connectivity.
+- Job dispatch.
+- Worker subscription.
+- Queue configuration.
+- Worker logs.
+
+## 19.5 Worker job remains running
+
+Investigate:
+
+- Worker heartbeat.
+- Execution timeout.
+- Job lease.
+- Worker crash.
+- Cleanup process.
+- Job state reconciliation.
+
+## 19.6 PyTorch import failure
+
+Investigate:
+
+- Python version.
+- PyTorch compatibility.
+- Installed dependency versions.
+- Container image.
+- CPU/GPU package selection.
+- Architecture compatibility.
+
+Verify the installed environment rather than assuming that the developer's host Python environment is identical to the worker image.
+
+# 20. SECURITY REQUIREMENTS
+
+The development environment must follow Document 11.
+
+Minimum controls:
+
+1. No committed credentials.
+2. Restricted database exposure.
+3. Restricted Redis exposure.
+4. TLS for hosted services where required.
+5. Non-root application containers.
+6. No privileged execution containers.
+7. No Docker socket mounted into untrusted workers.
+8. Network restrictions for user code.
+9. Resource quotas.
+10. Short-lived credentials.
+11. Private object storage.
+12. Access-controlled artifacts.
+13. Dependency vulnerability scanning.
+14. Backup and recovery validation.
+
+The execution worker is a high-risk component and requires dedicated security testing.
+
+# 21. IMPLEMENTATION CHECKLIST
+
+## Milestone A: Machine preparation
+
+- [ ] Python installed.
+- [ ] Node.js installed.
+- [ ] Git installed.
+- [ ] Docker installed.
+- [ ] Docker Compose verified.
+- [ ] Development tools verified.
+
+## Milestone B: Repository
+
+- [ ] Git repository created.
+- [ ] Monorepo structure established.
+- [ ] README created.
+- [ ] `.gitignore` configured.
+- [ ] `.env.example` created.
+- [ ] Secrets excluded from Git.
+
+## Milestone C: Infrastructure
+
+- [ ] PostgreSQL running.
+- [ ] Database connection verified.
+- [ ] Redis running or hosted Redis configured.
+- [ ] Redis connection verified.
+- [ ] Object storage configured.
+- [ ] Docker Compose verified.
+
+## Milestone D: Application
+
+- [ ] FastAPI starts.
+- [ ] Health endpoint works.
+- [ ] Frontend starts.
+- [ ] Frontend communicates with API.
+- [ ] API connects to PostgreSQL.
+- [ ] API connects to Redis.
+- [ ] Database migrations work.
+
+## Milestone E: Execution
+
+- [ ] Worker starts.
+- [ ] Job submission works.
+- [ ] Job dispatch works.
+- [ ] Python computation executes.
+- [ ] PyTorch imports.
+- [ ] Logs are captured.
+- [ ] Job status updates.
+- [ ] Artifacts are stored.
+- [ ] Resource limits work.
+- [ ] Isolation tests pass.
+
+## Milestone F: Quality
+
+- [ ] Backend tests pass.
+- [ ] Frontend tests pass.
+- [ ] Simulation tests pass.
+- [ ] Worker tests pass.
+- [ ] Integration tests pass.
+- [ ] Security checks pass.
+- [ ] Documentation reflects actual implementation.
+
+# 22. FIRST DEVELOPMENT SESSION
+
+The first implementation session must be deliberately small.
+
+Do not attempt to build the entire Academy immediately.
+
+Execute this sequence:
+
+**Task 1:** Create the repository.
+
+**Task 2:** Initialize the frontend.
+
+**Task 3:** Initialize the FastAPI backend.
+
+**Task 4:** Create the initial Docker Compose infrastructure.
+
+**Task 5:** Start PostgreSQL.
+
+**Task 6:** Start or connect Redis.
+
+**Task 7:** Implement the backend health endpoint.
+
+**Task 8:** Connect the frontend to the backend.
+
+**Task 9:** Verify both services through actual requests.
+
+**Task 10:** Write automated tests for the initial integration.
+
+The first session is complete only when the frontend, backend, PostgreSQL, and Redis are running and their connections have been verified.
+
+# 23. FINAL ACCEPTANCE CRITERIA
+
+The development environment is accepted when a new developer can:
+
+1. Clone the repository.
+2. Install the documented prerequisites.
+3. Configure environment variables.
+4. Start infrastructure services.
+5. Apply database migrations.
+6. Start the backend.
+7. Start the frontend.
+8. Verify API connectivity.
+9. Verify PostgreSQL connectivity.
+10. Verify Redis connectivity.
+11. Run automated tests.
+12. Execute a controlled Python worker job once the worker milestone is implemented.
+
+The environment must be reproducible from documented instructions.
+
+# 24. FINAL ENGINEERING PRINCIPLE
+
+A development environment is not complete merely because services appear to start.
+
+It is complete when their responsibilities, connections, security boundaries, failure behavior, and recovery procedures have been tested.
+
+The Academy must be developed in an environment that makes incorrect assumptions visible, enables controlled experimentation, and produces evidence that the implemented system behaves as intended.
+
+**The objective is not simply to launch the application. The objective is to establish a reliable engineering environment in which the application can be built, tested, debugged, and evolved.**

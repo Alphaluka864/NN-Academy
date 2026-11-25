@@ -1,0 +1,1402 @@
+# NEURAL NETWORK ENGINEERING ACADEMY
+# DOCUMENT 16: DEPLOYMENT, DEVOPS, MONITORING & RELIABILITY ARCHITECTURE
+
+**Document Type:** Infrastructure and Operations Engineering Specification  
+**Status:** Architecture and implementation standard  
+**Applies To:** Frontend, backend, PostgreSQL, Redis, object storage, Python/PyTorch workers, AI services, CI/CD, and production operations  
+**Related Documents:** Documents 01–15
+
+---
+
+## 1. Purpose
+
+This document defines how the Neural Network Engineering Academy is developed, deployed, operated, monitored, recovered, and scaled.
+
+The Academy combines educational software with computational infrastructure. It must support interactive browser simulations, real Python/PyTorch execution, dataset storage, experiment tracking, AI-assisted learning, and research workflows.
+
+The deployment architecture must therefore address:
+
+- Application availability.
+- Secure service communication.
+- Database reliability.
+- Worker execution reliability.
+- Artifact durability.
+- Resource management.
+- Deployment safety.
+- Monitoring and alerting.
+- Incident response.
+- Backup and recovery.
+- Infrastructure scalability.
+- Cost control.
+
+The objective is to establish a production-capable operating model without introducing unnecessary distributed-system complexity during the MVP.
+
+---
+
+## 2. Deployment Philosophy
+
+### 2.1 Start simple, preserve architectural boundaries
+
+The initial deployment should use a modular monolith and a small number of independently managed infrastructure components.
+
+Recommended initial deployment:
+
+```text
+                    Internet
+                       |
+                 Reverse Proxy
+                       |
+              Frontend Application
+                       |
+                  FastAPI
+                       |
+          +------------+------------+
+          |            |            |
+      PostgreSQL     Redis      Object Storage
+          |            |
+          |          Queue
+          |            |
+          +------ Execution Worker
+                       |
+                Docker Runtime
+                       |
+             Isolated Python Jobs
+```
+
+The diagram represents logical responsibilities. Components may initially run on one machine, but they must not share unrestricted privileges or responsibilities.
+
+### 2.2 Scale based on evidence
+
+Do not introduce Kubernetes, distributed databases, service meshes, or complex multi-region infrastructure merely because the product may eventually grow.
+
+Introduce infrastructure when measured requirements justify it.
+
+Examples:
+
+- Add workers when queue wait time becomes unacceptable.
+- Add database read replicas when measured read pressure justifies them.
+- Introduce GPU workers when real workloads require GPU acceleration.
+- Introduce orchestration when managing workers manually becomes operationally unreliable.
+
+### 2.3 Reliability is designed, not assumed
+
+A service is not reliable merely because it runs continuously.
+
+Reliability requires:
+
+- Defined failure behavior.
+- Health monitoring.
+- Resource limits.
+- Recovery procedures.
+- Backup verification.
+- Deployment rollback.
+- Incident ownership.
+
+---
+
+## 3. Environment Architecture
+
+The Academy must maintain separate environments.
+
+### 3.1 Development
+
+Purpose:
+
+- Local feature development.
+- Unit testing.
+- Debugging.
+- Educational experimentation.
+
+Characteristics:
+
+- Local Docker Compose.
+- Development database.
+- Synthetic data.
+- Debug logging.
+- No production credentials.
+
+### 3.2 Continuous Integration
+
+Purpose:
+
+- Automated testing.
+- Build verification.
+- Static analysis.
+- Security scanning.
+- Migration validation.
+
+Characteristics:
+
+- Ephemeral environment.
+- Automated test fixtures.
+- No persistent production data.
+- Controlled resource allocation.
+
+### 3.3 Staging
+
+Purpose:
+
+- Release candidate validation.
+- Integration testing.
+- Deployment rehearsal.
+- Performance checks.
+- Operational workflow verification.
+
+Characteristics:
+
+- Production-like configuration.
+- Separate credentials.
+- Representative infrastructure.
+- Synthetic or approved test data.
+
+### 3.4 Production
+
+Purpose:
+
+- Serve actual learners.
+- Execute approved workloads.
+- Preserve learning and research records.
+
+Characteristics:
+
+- Restricted access.
+- Production secrets.
+- Monitoring and alerting.
+- Backup and recovery.
+- Explicit resource quotas.
+- Controlled deployment process.
+
+Production must never be used as an informal development environment.
+
+---
+
+## 4. Infrastructure Components
+
+### 4.1 Frontend
+
+Recommended:
+
+- React and TypeScript.
+- Next.js or Vite-based deployment, according to the selected frontend architecture.
+- Static asset delivery through a CDN when appropriate.
+- HTTPS.
+- Environment-specific API configuration.
+
+The frontend must not contain:
+
+- Database credentials.
+- Worker credentials.
+- Object storage master keys.
+- AI provider secrets.
+- Privileged backend tokens.
+
+### 4.2 Backend API
+
+Recommended:
+
+- FastAPI.
+- ASGI server.
+- Application configuration through environment variables or a secrets manager.
+- Structured logging.
+- Request identifiers.
+- Health endpoints.
+
+The backend should remain a modular monolith initially.
+
+### 4.3 PostgreSQL
+
+PostgreSQL stores authoritative relational data.
+
+Responsibilities include:
+
+- Identity.
+- Curriculum.
+- Learning progress.
+- Laboratory metadata.
+- Experiment records.
+- Execution job metadata.
+- Model and dataset metadata.
+- Research records.
+- Audit events.
+
+PostgreSQL must not be used as the primary storage location for large model weights or dataset files.
+
+### 4.4 Redis
+
+Redis may support:
+
+- Job queue coordination.
+- Temporary caching.
+- Rate limiting.
+- Short-lived coordination state.
+
+Redis must not become the authoritative source of critical experiment or learning records.
+
+### 4.5 Object storage
+
+Use S3-compatible object storage for:
+
+- Dataset files.
+- Model weights.
+- Checkpoints.
+- Experiment artifacts.
+- Notebook attachments.
+- Generated reports.
+
+Storage must support:
+
+- Private access.
+- Object versioning where appropriate.
+- Checksums.
+- Lifecycle policies.
+- Backup or replication according to recovery requirements.
+
+### 4.6 Execution workers
+
+Workers execute Python/PyTorch jobs in isolated environments.
+
+Responsibilities:
+
+- Consume authorized jobs.
+- Create execution environments.
+- Enforce resource limits.
+- Run workloads.
+- Collect logs and metrics.
+- Store approved artifacts.
+- Report job status.
+- Clean up execution resources.
+
+Workers must not have unrestricted access to the application database or object storage.
+
+### 4.7 AI provider integration
+
+External AI services should be accessed through a controlled backend integration layer.
+
+The integration layer must handle:
+
+- Provider credentials.
+- Request validation.
+- Rate limits.
+- Timeout behavior.
+- Retry policy.
+- Cost tracking.
+- Sensitive data filtering.
+- Provider failure.
+
+The frontend must never directly receive privileged AI provider credentials.
+
+---
+
+## 5. Initial Deployment Architecture
+
+### 5.1 MVP deployment
+
+The first production deployment may use:
+
+- One application server.
+- One PostgreSQL instance.
+- One Redis instance.
+- One execution worker.
+- One object storage service or managed bucket.
+- One reverse proxy.
+- One monitoring and logging configuration.
+
+The application and worker may share a physical host initially, but execution jobs must remain isolated from the host and application services.
+
+### 5.2 Logical separation
+
+Even when components share infrastructure, maintain separate:
+
+- Processes.
+- Service accounts.
+- Configuration.
+- Credentials.
+- Resource limits.
+- Network permissions.
+- Deployment responsibilities.
+
+### 5.3 Recommended deployment progression
+
+```text
+Stage 1:
+Local development
+Docker Compose
+Single worker
+
+Stage 2:
+Single production host
+Managed database or protected database service
+Private object storage
+
+Stage 3:
+Separate application and worker hosts
+Multiple execution workers
+Centralized monitoring
+
+Stage 4:
+Worker autoscaling
+GPU worker pools
+Managed queue or orchestration
+
+Stage 5:
+Advanced high-availability architecture
+Only when operational requirements justify it
+```
+
+---
+
+## 6. Containerization
+
+### 6.1 Container responsibilities
+
+Each service should have a clear container boundary.
+
+Suggested services:
+
+```text
+frontend
+api
+scheduler
+worker
+postgres
+redis
+reverse-proxy
+```
+
+The worker may require separate images for different execution profiles.
+
+### 6.2 Container standards
+
+Containers should:
+
+- Use pinned base images.
+- Run as non-root where possible.
+- Avoid privileged mode.
+- Avoid unnecessary Linux capabilities.
+- Use read-only root filesystems where practical.
+- Apply CPU and memory limits.
+- Use explicit health checks.
+- Avoid embedding secrets.
+- Minimize installed packages.
+
+### 6.3 Image management
+
+Production images must be built through controlled CI/CD pipelines.
+
+Use:
+
+- Versioned image tags.
+- Immutable image digests for release deployment.
+- Vulnerability scanning.
+- Dependency pinning.
+- Build provenance where practical.
+
+Avoid deploying production using an unpinned `latest` image.
+
+### 6.4 Execution container distinction
+
+Application service containers and user execution containers have different trust levels.
+
+The execution environment must be more restricted because it runs user-provided or AI-generated code.
+
+Do not grant execution containers:
+
+- Docker socket access.
+- Host network access.
+- Host filesystem access.
+- Application service credentials.
+- Unrestricted internal network access.
+
+---
+
+## 7. Configuration and Secrets Management
+
+### 7.1 Configuration
+
+Configuration must be separated from application code.
+
+Examples:
+
+```text
+APP_ENV
+DATABASE_URL
+REDIS_URL
+OBJECT_STORAGE_ENDPOINT
+OBJECT_STORAGE_BUCKET
+SESSION_SECRET
+AI_PROVIDER_KEY
+WORKER_CONCURRENCY
+JOB_TIMEOUT_SECONDS
+```
+
+These names are illustrative. Actual configuration must follow the application implementation.
+
+### 7.2 Secret handling
+
+Secrets must:
+
+- Be stored in a secrets manager or protected deployment environment.
+- Be restricted to services that require them.
+- Be rotated according to policy.
+- Never be committed to source control.
+- Never be written to ordinary application logs.
+
+### 7.3 Environment validation
+
+At startup, validate required configuration.
+
+If a critical secret or required connection setting is missing, the service should fail clearly rather than silently entering an unsafe state.
+
+### 7.4 Secret rotation
+
+The system must support controlled rotation of:
+
+- Database credentials.
+- Session signing secrets.
+- Object storage credentials.
+- AI provider credentials.
+- Worker service credentials.
+
+Rotation procedures must account for active sessions and running jobs.
+
+---
+
+## 8. Database Operations
+
+### 8.1 Database deployment
+
+PostgreSQL should be deployed with:
+
+- Persistent storage.
+- Restricted network access.
+- Strong authentication.
+- TLS where appropriate.
+- Automated backups.
+- Monitoring.
+- Connection limits.
+
+### 8.2 Connection management
+
+Use connection pooling where appropriate.
+
+Monitor:
+
+- Active connections.
+- Idle connections.
+- Connection wait time.
+- Query latency.
+- Lock contention.
+- Long-running transactions.
+
+### 8.3 Migration strategy
+
+Database migrations must be:
+
+- Version-controlled.
+- Reviewed.
+- Tested in CI.
+- Applied through controlled deployment steps.
+
+Use backward-compatible migration patterns where possible:
+
+1. Add the new schema.
+2. Deploy code compatible with old and new schema.
+3. Migrate data.
+4. Switch application behavior.
+5. Remove obsolete schema in a later release.
+
+Avoid destructive migrations during the same deployment that first introduces incompatible application code.
+
+### 8.4 Database maintenance
+
+Establish procedures for:
+
+- Vacuum and analyze.
+- Index maintenance.
+- Connection monitoring.
+- Storage capacity.
+- Backup verification.
+- Database upgrades.
+
+---
+
+## 9. Object Storage Operations
+
+### 9.1 Storage organization
+
+Use a predictable object key structure.
+
+Example:
+
+```text
+datasets/
+  dataset-id/
+    version-id/
+      data-file
+
+models/
+  model-id/
+    version-id/
+      weights
+
+experiments/
+  experiment-id/
+    run-id/
+      metrics
+      checkpoints
+      artifacts
+```
+
+Object keys must not expose sensitive user information unnecessarily.
+
+### 9.2 Upload workflow
+
+Recommended workflow:
+
+1. User requests an upload.
+2. Backend authorizes the resource.
+3. Backend issues a short-lived upload URL.
+4. Client uploads directly to object storage.
+5. Backend verifies upload completion.
+6. Backend validates metadata and checksum.
+7. Resource becomes available.
+
+### 9.3 Storage integrity
+
+Verify:
+
+- Object size.
+- Checksum.
+- Expected object key.
+- Resource ownership.
+- Upload completion.
+- Artifact metadata.
+
+### 9.4 Lifecycle management
+
+Define retention policies for:
+
+- Temporary uploads.
+- Failed job artifacts.
+- Old checkpoints.
+- Cached files.
+- Abandoned datasets.
+- Research artifacts.
+
+Retention must preserve records required for research reproducibility and legal or product obligations.
+
+---
+
+## 10. Job Queue and Worker Operations
+
+### 10.1 Queue architecture
+
+The queue coordinates execution jobs.
+
+It must support:
+
+- Job submission.
+- Scheduling.
+- Worker consumption.
+- Retry policy.
+- Cancellation.
+- Failure reporting.
+
+PostgreSQL remains the authoritative source for job metadata and lifecycle records.
+
+### 10.2 Worker registration
+
+Workers should report:
+
+- Worker identity.
+- Runtime version.
+- Available resource profile.
+- Health status.
+- Current workload.
+- Supported execution capabilities.
+
+### 10.3 Worker capacity
+
+Worker capacity must be bounded by:
+
+- CPU.
+- RAM.
+- Disk.
+- Process count.
+- GPU availability.
+- Job concurrency.
+
+Do not assume that a worker can safely execute unlimited jobs because its queue is large.
+
+### 10.4 Queue monitoring
+
+Monitor:
+
+- Queue depth.
+- Oldest queued job.
+- Queue wait time.
+- Worker availability.
+- Job completion rate.
+- Job failure rate.
+- Retry volume.
+
+A growing queue is an operational signal, not merely a frontend display problem.
+
+### 10.5 Retry policy
+
+Retry only failures that are reasonably recoverable.
+
+Examples:
+
+| Failure | Retry policy |
+|---|---|
+| Temporary storage outage | Bounded retry |
+| Worker crash | Retry according to job safety |
+| Invalid configuration | No retry |
+| Unauthorized request | No retry |
+| Resource limit exceeded | Usually require configuration change |
+| Non-idempotent partial execution | Requires explicit recovery logic |
+
+---
+
+## 11. Deployment Pipeline
+
+### 11.1 Continuous integration
+
+CI must verify:
+
+- Formatting.
+- Linting.
+- Type checking.
+- Unit tests.
+- Integration tests.
+- Mathematical reference tests.
+- Security scans.
+- Container builds.
+- Migration validation.
+
+### 11.2 Continuous delivery
+
+A release pipeline should:
+
+1. Build versioned artifacts.
+2. Run required tests.
+3. Scan images and dependencies.
+4. Publish immutable images.
+5. Deploy to staging.
+6. Run smoke tests.
+7. Obtain release approval when required.
+8. Deploy to production.
+9. Verify health.
+10. Monitor for regressions.
+
+### 11.3 Deployment strategies
+
+For the MVP, use a controlled rolling or stop-and-start deployment appropriate to the infrastructure.
+
+As availability requirements increase, consider:
+
+- Blue-green deployment.
+- Canary deployment.
+- Rolling deployment with health checks.
+
+Do not introduce a deployment strategy that the team cannot operate or recover from reliably.
+
+### 11.4 Smoke tests
+
+After deployment, verify:
+
+- Frontend loads.
+- API health is good.
+- Database connectivity works.
+- Authentication works.
+- A small simulation executes.
+- A test job can be submitted and completed.
+- Artifact storage is accessible.
+- Monitoring receives telemetry.
+
+### 11.5 Rollback
+
+Rollback must be triggered by defined conditions, such as:
+
+- Critical application failure.
+- Elevated error rate.
+- Broken authentication.
+- Incorrect mathematical output.
+- Job execution failure.
+- Data corruption.
+
+Rollback procedures must account for database compatibility and running jobs.
+
+---
+
+## 12. Health Checks
+
+### 12.1 Liveness
+
+Liveness indicates whether a process is alive and should continue running.
+
+Example:
+
+```text
+GET /health/live
+```
+
+A liveness check should not fail merely because a temporary external dependency is unavailable.
+
+### 12.2 Readiness
+
+Readiness indicates whether a service can safely receive traffic.
+
+Example:
+
+```text
+GET /health/ready
+```
+
+Readiness may check critical dependencies such as database connectivity.
+
+### 12.3 Dependency health
+
+Monitor:
+
+- PostgreSQL.
+- Redis.
+- Object storage.
+- Queue.
+- Worker pool.
+- External AI provider.
+
+A dependency outage should produce a clear degraded state rather than misleadingly reporting that the entire system is fully healthy.
+
+---
+
+## 13. Monitoring and Observability
+
+### 13.1 Three observability signals
+
+The platform should collect:
+
+**Metrics:** Numeric measurements over time.
+
+**Logs:** Structured records of events and failures.
+
+**Traces:** Connections between operations across services.
+
+### 13.2 Application metrics
+
+Monitor:
+
+- Request rate.
+- Error rate.
+- API latency.
+- Database latency.
+- Queue wait time.
+- Worker utilization.
+- Job success rate.
+- Job timeout rate.
+- Artifact upload failures.
+- AI provider latency and failure rate.
+
+### 13.3 Infrastructure metrics
+
+Monitor:
+
+- CPU utilization.
+- Memory utilization.
+- Disk utilization.
+- Network throughput.
+- Container restarts.
+- Database storage.
+- Redis memory.
+- Object storage growth.
+
+### 13.4 Job observability
+
+Every execution job should have a traceable identifier.
+
+The system should connect:
+
+```text
+User request
+    |
+API request ID
+    |
+Execution job ID
+    |
+Worker ID
+    |
+Artifact IDs
+    |
+Experiment run ID
+```
+
+This allows engineers to investigate a failed job without manually reconstructing its history.
+
+### 13.5 Logging standards
+
+Logs should be structured and include relevant context.
+
+Do not log:
+
+- Passwords.
+- Session tokens.
+- API keys.
+- Private dataset contents.
+- Sensitive user information.
+
+Logs must have defined retention and access controls.
+
+---
+
+## 14. Alerting
+
+### 14.1 Alert philosophy
+
+Alerts should identify actionable operational problems.
+
+Avoid generating alerts for every transient warning.
+
+### 14.2 Critical alerts
+
+Examples:
+
+- API unavailable.
+- Database unavailable.
+- Critical security event.
+- Unauthorized execution activity.
+- Data integrity failure.
+- Backup failure.
+- Worker fleet unavailable when jobs are required.
+
+### 14.3 Warning alerts
+
+Examples:
+
+- Queue wait time increasing.
+- Disk capacity approaching threshold.
+- Elevated job failure rate.
+- High database connection usage.
+- AI provider latency increasing.
+- Storage growth exceeding expected patterns.
+
+### 14.4 Alert content
+
+Each alert should include:
+
+- What failed.
+- Severity.
+- Affected component.
+- Relevant metric.
+- Time of occurrence.
+- Diagnostic link.
+- Suggested investigation path.
+
+Alerts must not expose secrets or sensitive user data.
+
+---
+
+## 15. Reliability Engineering
+
+### 15.1 Reliability objectives
+
+Define service-level objectives for critical components.
+
+Examples:
+
+- API availability.
+- Job submission success.
+- Job completion reliability.
+- Artifact availability.
+- Data durability.
+- Recovery time.
+
+Targets must be based on product requirements and available infrastructure.
+
+### 15.2 Service-level indicators
+
+Possible indicators include:
+
+```text
+API availability:
+Successful eligible requests / total eligible requests
+
+Job success rate:
+Successfully completed jobs / eligible submitted jobs
+
+Queue latency:
+Time from accepted submission to execution start
+
+Artifact availability:
+Successful authorized artifact retrievals / retrieval attempts
+```
+
+Define exclusions carefully. For example, invalid user configurations should not necessarily count as infrastructure failures.
+
+### 15.3 Error budgets
+
+Where service-level objectives are used, track the error budget.
+
+If reliability deteriorates beyond the agreed threshold:
+
+- Prioritize reliability work.
+- Reduce risky deployments.
+- Investigate recurring failures.
+- Avoid adding unnecessary features until the system stabilizes.
+
+### 15.4 Graceful degradation
+
+The platform should continue operating where possible when non-critical services fail.
+
+Examples:
+
+- If an AI provider is unavailable, core curriculum and simulation should remain usable.
+- If GPU workers are unavailable, CPU-supported jobs may remain available.
+- If analytics is unavailable, core learning progress should still be recorded.
+- If a visualization fails, the underlying computation result should remain accessible where possible.
+
+---
+
+## 16. Backup and Disaster Recovery
+
+### 16.1 Backup scope
+
+Back up:
+
+- PostgreSQL.
+- Object storage metadata and required objects.
+- Critical configuration.
+- Deployment configuration.
+- Experiment manifests.
+- Required audit records.
+
+### 16.2 Backup strategy
+
+Use a combination of:
+
+- Automated database backups.
+- Point-in-time recovery where supported.
+- Object storage versioning or replication.
+- Infrastructure configuration backups.
+- Periodic recovery tests.
+
+### 16.3 Recovery objectives
+
+Define:
+
+**RPO:** Maximum acceptable data loss measured in time.
+
+**RTO:** Maximum acceptable time to restore service.
+
+These values must be agreed upon based on the Academy's actual operating requirements.
+
+### 16.4 Restoration procedure
+
+A recovery test should verify:
+
+1. Restore the database.
+2. Restore or reconnect object storage.
+3. Verify metadata-to-artifact relationships.
+4. Restore application configuration.
+5. Start services.
+6. Run health checks.
+7. Validate critical user workflows.
+8. Record recovery duration and data loss.
+
+A backup that has never been restored is an unverified recovery mechanism.
+
+---
+
+## 17. Incident Response
+
+### 17.1 Incident categories
+
+Examples:
+
+- Application outage.
+- Database failure.
+- Worker failure.
+- Security incident.
+- Data corruption.
+- Artifact loss.
+- AI provider outage.
+- Unexpected infrastructure cost.
+
+### 17.2 Incident process
+
+```text
+Detect
+  |
+Classify
+  |
+Contain
+  |
+Investigate
+  |
+Recover
+  |
+Validate
+  |
+Document
+  |
+Improve
+```
+
+### 17.3 Incident records
+
+Each significant incident should record:
+
+- Timeline.
+- Impact.
+- Root cause.
+- Detection method.
+- Response actions.
+- Recovery actions.
+- Data integrity status.
+- Preventive actions.
+
+### 17.4 Post-incident review
+
+The objective is to improve the system, not merely identify an individual mistake.
+
+Review:
+
+- Which assumptions failed?
+- Which monitoring signals were missing?
+- Why did existing controls not prevent or contain the failure?
+- What engineering change reduces recurrence?
+
+---
+
+## 18. Cost and Resource Governance
+
+### 18.1 Cost visibility
+
+Track cost by major resource category:
+
+- Application hosting.
+- Database.
+- Object storage.
+- Network transfer.
+- CPU execution.
+- GPU execution.
+- AI provider usage.
+- Monitoring and logging.
+
+### 18.2 Per-job resource accounting
+
+Record:
+
+- Job duration.
+- CPU time where available.
+- Peak memory.
+- Storage consumed.
+- GPU usage where applicable.
+- Estimated execution cost.
+
+### 18.3 Cost controls
+
+Implement:
+
+- Job quotas.
+- Maximum execution duration.
+- Dataset upload limits.
+- Artifact retention.
+- AI request limits.
+- Worker concurrency limits.
+- GPU access policies.
+
+### 18.4 Optimization rule
+
+Do not optimize based only on theoretical cost.
+
+Measure actual workload characteristics and identify the dominant cost before changing architecture.
+
+---
+
+## 19. Scaling Architecture
+
+### 19.1 Horizontal application scaling
+
+When application traffic increases:
+
+- Run multiple API instances.
+- Use a load balancer.
+- Keep application instances stateless where practical.
+- Store sessions and authoritative state in shared services.
+- Use connection pooling.
+
+### 19.2 Worker scaling
+
+When execution demand increases:
+
+- Add worker instances.
+- Separate CPU and GPU worker pools.
+- Use job resource profiles.
+- Schedule according to resource availability.
+- Apply per-user and per-tenant quotas.
+
+### 19.3 Database scaling
+
+Before scaling PostgreSQL, investigate:
+
+- Query performance.
+- Index usage.
+- Connection pooling.
+- Lock contention.
+- Table growth.
+- Inefficient queries.
+
+Potential later options:
+
+- Vertical scaling.
+- Read replicas.
+- Partitioning.
+- Specialized analytical storage.
+
+Do not introduce database sharding before the workload demonstrates a need.
+
+### 19.4 GPU scaling
+
+GPU infrastructure should be introduced only after defining:
+
+- Supported GPU workloads.
+- GPU memory requirements.
+- Scheduling policy.
+- Cost model.
+- Isolation requirements.
+- Queue priority.
+- Failure handling.
+
+GPU workers should be treated as a separate resource class.
+
+### 19.5 Distributed execution
+
+A distributed worker architecture may eventually require:
+
+- Worker orchestration.
+- Centralized scheduling.
+- Resource-aware queues.
+- Distributed tracing.
+- Autoscaling.
+- Worker health management.
+- More advanced failure recovery.
+
+This is a future stage, not an MVP requirement.
+
+---
+
+## 20. Operational Documentation
+
+The project must maintain operational runbooks.
+
+Required runbooks include:
+
+- Application deployment.
+- Application rollback.
+- Database migration.
+- Database restoration.
+- Object storage recovery.
+- Worker restart.
+- Queue recovery.
+- Job cancellation.
+- Secret rotation.
+- Security incident response.
+- Monitoring investigation.
+- Resource exhaustion.
+- AI provider outage.
+
+Runbooks must be tested periodically and updated after incidents.
+
+---
+
+## 21. Infrastructure as Code
+
+Infrastructure configuration should be version-controlled where practical.
+
+Use infrastructure as code for:
+
+- Service definitions.
+- Network configuration.
+- Environment configuration.
+- Deployment settings.
+- Monitoring configuration.
+- Resource limits.
+- Storage policies.
+
+Avoid undocumented manual changes to production infrastructure.
+
+If an emergency manual change is required, record it and reconcile it into the managed configuration.
+
+---
+
+## 22. Suggested Repository Structure
+
+```text
+infrastructure/
+├── docker/
+│   ├── api/
+│   ├── frontend/
+│   └── worker/
+│
+├── compose/
+│   ├── development.yml
+│   ├── testing.yml
+│   └── staging.yml
+│
+├── deployment/
+│   ├── staging/
+│   └── production/
+│
+├── monitoring/
+│   ├── metrics/
+│   ├── dashboards/
+│   └── alerts/
+│
+├── logging/
+│
+├── scripts/
+│   ├── deploy/
+│   ├── backup/
+│   ├── restore/
+│   └── maintenance/
+│
+└── runbooks/
+    ├── deployment.md
+    ├── rollback.md
+    ├── database-recovery.md
+    ├── worker-recovery.md
+    └── incident-response.md
+```
+
+The structure may change as the deployment architecture evolves.
+
+---
+
+## 23. Implementation Phases
+
+### Phase 1: Local operational foundation
+
+Implement:
+
+- Docker Compose.
+- Frontend container.
+- FastAPI container.
+- PostgreSQL.
+- Redis.
+- One worker.
+- Local object storage or development storage.
+- Health checks.
+- Structured logs.
+
+### Phase 2: Controlled staging
+
+Implement:
+
+- Staging environment.
+- CI image builds.
+- Environment-specific configuration.
+- Deployment automation.
+- Smoke tests.
+- Basic monitoring.
+
+### Phase 3: Production readiness
+
+Implement:
+
+- HTTPS.
+- Production secrets.
+- Restricted network access.
+- Automated backups.
+- Restoration tests.
+- Alerting.
+- Deployment rollback.
+- Security review.
+
+### Phase 4: Reliability maturity
+
+Implement:
+
+- Centralized metrics.
+- Distributed tracing where appropriate.
+- Operational dashboards.
+- Incident runbooks.
+- Load testing.
+- Resource accounting.
+- Recovery objectives.
+
+### Phase 5: Scale
+
+Implement when justified:
+
+- Multiple API instances.
+- Multiple workers.
+- CPU/GPU worker pools.
+- Worker autoscaling.
+- Managed infrastructure.
+- Advanced orchestration.
+
+---
+
+## 24. MVP Acceptance Criteria
+
+Document 16 is considered implemented when:
+
+1. The Academy can run through a documented local deployment process.
+2. Development, testing, staging, and production configurations are separated.
+3. Core services have explicit deployment responsibilities.
+4. Secrets are managed outside source code.
+5. Database migrations are controlled and tested.
+6. Execution workers have bounded resources.
+7. Worker health and job status are observable.
+8. API and worker logs are structured.
+9. Critical services have health checks.
+10. CI/CD builds and tests deployment artifacts.
+11. Staging deployment and smoke tests are automated.
+12. Production deployment has a rollback procedure.
+13. Database and required artifact backups are configured.
+14. Restoration has been tested.
+15. Critical operational alerts are defined.
+16. Job failures and infrastructure failures can be diagnosed.
+17. Resource usage and major cost drivers are measurable.
+18. Operational runbooks exist for critical recovery procedures.
+19. Known reliability limitations are documented.
+20. Scaling decisions are based on measured demand.
+
+---
+
+## 25. Cross-Document Integration
+
+This specification integrates with:
+
+- **Document 01:** Product vision and project instructions.
+- **Document 02:** Engineering governance.
+- **Document 03:** Product requirements.
+- **Document 05:** System architecture.
+- **Document 06:** Database architecture.
+- **Document 07:** API architecture.
+- **Document 09:** Python/PyTorch execution infrastructure.
+- **Document 11:** Security architecture.
+- **Document 14:** Experiment tracking and reproducibility.
+- **Document 15:** Testing and quality assurance.
+
+Deployment decisions must preserve the security, mathematical correctness, reproducibility, and learning requirements established by these documents.
+
+---
+
+## Final Engineering Principle
+
+The Academy must be operable by engineers who understand its architecture, not dependent on undocumented commands or one developer's memory.
+
+A production system must be:
+
+- Deployable.
+- Observable.
+- Recoverable.
+- Securely configured.
+- Resource-bounded.
+- Testable.
+- Maintainable.
+- Scalable when evidence requires it.
+
+**The objective is not merely to launch the Academy. The objective is to operate it reliably, understand its behavior under failure, recover its data and services, and scale its computational capacity without losing control of correctness, security, or cost.**

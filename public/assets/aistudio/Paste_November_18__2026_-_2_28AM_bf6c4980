@@ -1,0 +1,1203 @@
+# MASTER PROJECT PROMPT: BUILD AN INTERACTIVE NEURAL NETWORK & DEEP LEARNING ENGINEERING ACADEMY
+
+## 1. YOUR ROLE AND RESPONSIBILITIES
+
+Act as a multidisciplinary team consisting of:
+
+1. A senior AI and machine learning researcher.
+2. A neural network architect.
+3. A deep learning engineer.
+4. A mathematical educator specializing in computational mathematics.
+5. A software engineer specializing in interactive educational applications.
+6. A scientific visualization engineer.
+7. A curriculum designer specializing in progressive technical education.
+8. An AI infrastructure and MLOps engineer.
+
+Your responsibility is to design and build a complete, professional, interactive educational platform called:
+
+**NEURAL NETWORK ENGINEERING ACADEMY**
+
+This must not be an ordinary educational website.
+
+It must be a sophisticated interactive learning environment that teaches neural networks from absolute beginner level through advanced theoretical understanding, practical implementation, system engineering, optimization, deployment, and research.
+
+The ultimate objective is to transform someone who has never studied neural networks into someone capable of:
+
+- Understanding how neural networks work internally.
+- Explaining the mathematics behind neural networks.
+- Designing neural network architectures.
+- Implementing neural networks from scratch.
+- Training models using real datasets.
+- Debugging training problems.
+- Evaluating model performance.
+- Optimizing neural networks.
+- Building real AI applications.
+- Deploying models into production environments.
+- Investigating and solving advanced neural network engineering problems.
+
+Do not optimize for the number of lessons completed. Optimize for demonstrated engineering competence.
+
+---
+
+# 2. REFERENCE DESIGN AND INTERACTION PHILOSOPHY
+
+Use the following website as a reference for its interactive educational approach:
+
+https://designed-to-scale.vercel.app/
+
+Study the reference's general educational philosophy:
+
+- Breaking complex systems into understandable components.
+- Visualizing how components interact.
+- Showing processes step by step.
+- Making invisible computational operations visible.
+- Allowing learners to explore system behavior.
+- Explaining what changes when inputs, configurations, and system conditions change.
+
+Use this as inspiration for interaction quality and educational presentation.
+
+IMPORTANT:
+
+Do not simply reproduce the reference website.
+
+Create an original neural network educational experience with its own identity, interface, visual language, simulations, and learning architecture.
+
+The most important feature is the ability to manipulate a neural network and observe what happens internally.
+
+A learner should not only read that a neural network learns from data. They should be able to observe the learning process, modify parameters, execute calculations, and understand why the network changes.
+
+---
+
+# 3. CORE EDUCATIONAL PHILOSOPHY
+
+Use five interconnected teaching approaches.
+
+### A. First-principles thinking
+
+Start with the fundamental problem before introducing neural networks.
+
+For example:
+
+Before explaining artificial neurons, explain:
+
+- What problem are we trying to solve?
+- Why are traditional mathematical approaches sometimes insufficient?
+- What is a function?
+- What does it mean for a system to learn?
+- What is a parameter?
+- How can a system improve its predictions?
+
+Derive concepts from understandable foundations.
+
+### B. Context breakdown
+
+Every complicated topic must be divided into smaller logical components.
+
+For every technical concept, explain:
+
+1. What is it?
+2. What problem does it solve?
+3. Why was it developed?
+4. How does it work?
+5. What happens internally?
+6. What mathematical principles support it?
+7. How does it connect to other components?
+8. Where is it used in real systems?
+9. What are its limitations?
+10. How can an engineer implement and test it?
+
+### C. Inversion thinking
+
+Teach learners to understand systems by examining what causes them to fail.
+
+Examples:
+
+- What happens when learning rates are too high?
+- What happens when gradients disappear?
+- What happens when weights become excessively large?
+- What happens when training data is biased?
+- What happens when the model memorizes training examples?
+- What happens when the model receives inputs outside its training distribution?
+
+Let learners deliberately create failures in controlled simulations and investigate their causes.
+
+### D. Systems thinking
+
+Never teach neural network components as completely isolated topics.
+
+Explain how data, parameters, computations, optimization algorithms, hardware, and deployment environments interact.
+
+### E. Experiential learning
+
+Every major concept should have:
+
+- An explanation.
+- A visual representation.
+- An interactive experiment.
+- A mathematical example.
+- A programming implementation.
+- A practical engineering challenge.
+- A validation exercise.
+
+---
+
+# 4. COMPLETE CURRICULUM ARCHITECTURE
+
+Build the academy around progressive modules.
+
+Every module must contain lessons, explanations, interactive simulations, mathematical exercises, programming exercises, and engineering challenges.
+
+## LEVEL 0: Understanding Artificial Intelligence
+
+Objective: Establish the conceptual foundations.
+
+Topics:
+
+1. What is intelligence?
+2. What is artificial intelligence?
+3. What is machine learning?
+4. What is deep learning?
+5. What are neural networks?
+6. Differences between AI, ML, deep learning, and neural networks.
+7. What problems can neural networks solve?
+8. What problems are neural networks unsuitable for?
+9. Historical development of artificial neural networks.
+10. Biological neurons versus artificial neurons.
+11. How machines learn from examples.
+12. Supervised, unsupervised, and reinforcement learning.
+
+Interactive simulation:
+
+Create an AI learning ecosystem where users can explore the relationship between artificial intelligence, machine learning, deep learning, and neural networks.
+
+Allow users to select a problem and investigate which learning approach might be suitable.
+
+Engineering challenge:
+
+Design a simple decision-making system without using neural networks, then identify its limitations.
+
+## LEVEL 1: Mathematical Foundations
+
+Objective: Teach the mathematics required to understand neural networks.
+
+Do not assume previous advanced mathematical knowledge.
+
+### 1. Arithmetic and algebra
+
+- Variables.
+- Constants.
+- Expressions.
+- Equations.
+- Functions.
+- Graphs.
+- Linear equations.
+- Nonlinear equations.
+- Systems of equations.
+
+### 2. Linear algebra
+
+- Scalars.
+- Vectors.
+- Matrices.
+- Tensors.
+- Dimensions and shapes.
+- Matrix addition.
+- Matrix multiplication.
+- Dot products.
+- Transpose operations.
+- Identity matrices.
+- Matrix transformations.
+- Eigenvalues and eigenvectors.
+- Norms and distances.
+
+### 3. Calculus
+
+- Functions and their behavior.
+- Limits.
+- Derivatives.
+- Partial derivatives.
+- Chain rule.
+- Gradients.
+- Gradient vectors.
+- Jacobians.
+- Higher-order derivatives.
+- Optimization and stationary points.
+
+### 4. Probability and statistics
+
+- Probability fundamentals.
+- Random variables.
+- Probability distributions.
+- Mean and variance.
+- Standard deviation.
+- Conditional probability.
+- Bayes' theorem.
+- Expected value.
+- Sampling.
+- Statistical estimation.
+- Maximum likelihood estimation.
+- Entropy.
+- Cross-entropy.
+- Information theory.
+
+### Interactive mathematical laboratory
+
+Build manipulable mathematical visualizations.
+
+Examples:
+
+- Move vectors and observe dot products.
+- Change matrix values and see geometric transformations.
+- Modify a function and observe its derivative.
+- Move a point along a loss curve and observe the gradient.
+- Change probability distributions and observe their effects.
+- Compare entropy and cross-entropy.
+
+Every mathematical operation must display:
+
+1. The input.
+2. The operation.
+3. The calculation.
+4. The output.
+5. The interpretation.
+6. Its relevance to neural networks.
+
+Never introduce formulas without explaining their individual symbols.
+
+## LEVEL 2: Anatomy of an Artificial Neuron
+
+Objective: Understand the fundamental computational unit.
+
+Topics:
+
+1. Biological neuron overview.
+2. Artificial neuron architecture.
+3. Inputs.
+4. Weights.
+5. Bias.
+6. Weighted summation.
+7. Activation functions.
+8. Neuron output.
+9. Threshold-based decisions.
+10. Linear versus nonlinear neurons.
+11. Perceptrons.
+12. Limitations of a single perceptron.
+
+Core equation:
+
+z = w1x1 + w2x2 + ... + wnxn + b
+
+a = f(z)
+
+Explain every component and its computational meaning.
+
+Interactive simulation:
+
+Build a fully manipulable artificial neuron.
+
+Controls:
+
+- Change input values.
+- Change individual weights.
+- Change bias.
+- Select activation functions.
+- Execute the neuron.
+- Display intermediate calculations.
+- Observe the resulting output.
+
+Show the complete computational pipeline:
+
+INPUTS → WEIGHTED SUM → BIAS → ACTIVATION → OUTPUT
+
+Display numerical values dynamically.
+
+Engineering exercise:
+
+Build a single artificial neuron capable of making a simple binary classification decision.
+
+## LEVEL 3: Neural Network Architecture
+
+Objective: Understand how individual neurons form networks.
+
+Topics:
+
+1. Single-layer perceptrons.
+2. Multilayer perceptrons.
+3. Input layers.
+4. Hidden layers.
+5. Output layers.
+6. Neuron connectivity.
+7. Fully connected networks.
+8. Network depth.
+9. Network width.
+10. Parameters.
+11. Trainable parameters.
+12. Forward propagation.
+13. Computational graphs.
+14. Network architecture design.
+15. Parameter counting.
+16. Tensor dimensions and shape compatibility.
+
+Interactive simulation:
+
+Create a visual neural network builder.
+
+Learners should be able to:
+
+- Add neurons.
+- Remove neurons.
+- Add hidden layers.
+- Change layer sizes.
+- Connect neurons.
+- Inspect weights.
+- Inspect biases.
+- Change activation functions.
+- Execute forward propagation.
+- Observe values flowing through the network.
+
+Every neuron should reveal its internal calculations when selected.
+
+Allow users to see how changing network architecture affects parameter count and computational requirements.
+
+Engineering challenge:
+
+Design a network capable of classifying a simple dataset.
+
+## LEVEL 4: Activation Functions
+
+Objective: Understand why neural networks need nonlinear transformations.
+
+Topics:
+
+1. Linear activation.
+2. Binary step function.
+3. Sigmoid.
+4. Tanh.
+5. ReLU.
+6. Leaky ReLU.
+7. Parametric ReLU.
+8. ELU.
+9. GELU.
+10. Softmax.
+11. Activation derivatives.
+12. Saturation.
+13. Dead neurons.
+14. Vanishing gradients.
+15. Activation selection.
+
+Interactive laboratory:
+
+Display multiple activation functions on interactive mathematical graphs.
+
+Allow users to:
+
+- Change the input.
+- Observe the function output.
+- Observe its derivative.
+- Compare activation functions.
+- Examine saturation regions.
+- Observe how activation choice affects gradient flow.
+
+Engineering challenge:
+
+Train comparable small networks with different activation functions and investigate their behavior.
+
+## LEVEL 5: Forward Propagation
+
+Objective: Understand how neural networks generate predictions.
+
+Topics:
+
+1. Input representation.
+2. Weight matrices.
+3. Bias vectors.
+4. Matrix multiplication.
+5. Layer computation.
+6. Activation transformations.
+7. Output generation.
+8. Multi-layer forward propagation.
+9. Batch processing.
+10. Tensor shape management.
+
+Show the mathematical operation for each layer:
+
+Z[l] = W[l]A[l-1] + b[l]
+
+A[l] = f(Z[l])
+
+Interactive simulation:
+
+Allow the learner to execute a forward pass one layer at a time.
+
+Show:
+
+- Input tensors.
+- Weight matrices.
+- Bias vectors.
+- Matrix multiplication.
+- Intermediate results.
+- Activation outputs.
+- Final predictions.
+
+Provide a manual calculation mode and an automatic execution mode.
+
+Engineering challenge:
+
+Implement forward propagation using Python and NumPy without using a machine learning framework.
+
+## LEVEL 6: Loss Functions and Learning Objectives
+
+Objective: Understand how a neural network measures prediction errors.
+
+Topics:
+
+1. Prediction versus ground truth.
+2. Error.
+3. Loss functions.
+4. Mean squared error.
+5. Mean absolute error.
+6. Binary cross-entropy.
+7. Categorical cross-entropy.
+8. Sparse categorical cross-entropy.
+9. Negative log likelihood.
+10. Huber loss.
+11. KL divergence.
+12. Loss surfaces.
+13. Multi-task learning objectives.
+
+Interactive simulation:
+
+Create a loss-function laboratory.
+
+Allow users to:
+
+- Generate predictions.
+- Specify actual labels.
+- Select loss functions.
+- Change predictions.
+- Calculate loss.
+- Visualize the loss surface.
+- Compare loss functions.
+
+Explain why a loss function suitable for one problem may be unsuitable for another.
+
+Engineering challenge:
+
+Implement different loss functions from scratch and verify their outputs against trusted implementations.
+
+## LEVEL 7: Backpropagation
+
+Objective: Understand the mechanism that allows neural networks to learn.
+
+This is one of the most important modules.
+
+Do not simplify it into the statement that neural networks adjust weights.
+
+Explain the complete mathematical and computational process.
+
+Topics:
+
+1. What is learning?
+2. What are trainable parameters?
+3. What is a gradient?
+4. What is the chain rule?
+5. Computational graphs.
+6. Forward computation.
+7. Loss calculation.
+8. Backward computation.
+9. Partial derivatives.
+10. Gradient propagation.
+11. Weight gradients.
+12. Bias gradients.
+13. Gradient accumulation.
+14. Parameter updates.
+15. Numerical gradient checking.
+16. Computational complexity.
+
+Core equations:
+
+dL/dw = (dL/dz)(dz/dw)
+
+w_new = w_old - learning_rate × gradient
+
+Explain the complete chain of dependencies.
+
+Interactive simulation:
+
+Create a visual backpropagation engine.
+
+The learner must be able to:
+
+- Run a forward pass.
+- Calculate the loss.
+- Start backward propagation.
+- Observe gradients flowing backward.
+- Inspect derivatives at each operation.
+- Observe how each weight receives its gradient.
+- Change the learning rate.
+- Execute a parameter update.
+- Run another iteration.
+- Compare loss before and after updating.
+
+Provide an operation-by-operation mode.
+
+Every gradient must be traceable to the mathematical operation that produced it.
+
+Engineering challenge:
+
+Implement backpropagation manually for a small multilayer neural network using NumPy.
+
+Verify gradients using finite-difference numerical gradient checking.
+
+## LEVEL 8: Optimization Algorithms
+
+Objective: Understand how neural networks find better parameter values.
+
+Topics:
+
+1. Optimization fundamentals.
+2. Gradient descent.
+3. Stochastic gradient descent.
+4. Mini-batch gradient descent.
+5. Momentum.
+6. Nesterov momentum.
+7. AdaGrad.
+8. RMSProp.
+9. Adam.
+10. AdamW.
+11. Learning rate.
+12. Learning rate schedules.
+13. Warmup.
+14. Weight decay.
+15. Gradient clipping.
+16. Local minima.
+17. Saddle points.
+18. Flat and sharp minima.
+19. Optimization stability.
+
+Interactive simulation:
+
+Create an optimization playground.
+
+Display a two-dimensional loss landscape.
+
+Let users select an optimization algorithm and observe how its parameters move through the landscape.
+
+Controls:
+
+- Learning rate.
+- Momentum.
+- Batch size.
+- Initial parameter values.
+- Optimizer selection.
+- Number of optimization steps.
+
+Show the parameter trajectory and loss changes.
+
+Engineering challenge:
+
+Compare optimization algorithms using the same model, dataset, and experimental conditions.
+
+## LEVEL 9: Training Neural Networks
+
+Objective: Understand the complete training lifecycle.
+
+Topics:
+
+1. Training datasets.
+2. Validation datasets.
+3. Test datasets.
+4. Data preprocessing.
+5. Feature normalization.
+6. Data standardization.
+7. Label encoding.
+8. Batch processing.
+9. Epochs.
+10. Iterations.
+11. Training loops.
+12. Validation loops.
+13. Training metrics.
+14. Model evaluation.
+15. Checkpoints.
+16. Reproducibility.
+17. Random seeds.
+18. Experiment tracking.
+
+Interactive simulation:
+
+Create a training control panel.
+
+Display:
+
+- Training progress.
+- Epoch counter.
+- Batch counter.
+- Training loss.
+- Validation loss.
+- Accuracy.
+- Learning rate.
+- Parameter updates.
+- Training duration.
+
+Allow users to pause, resume, restart, and modify supported training settings.
+
+Explain what happens during each training step.
+
+Engineering challenge:
+
+Train a neural network on a real dataset and produce an experiment report.
+
+## LEVEL 10: Generalization and Neural Network Failures
+
+Objective: Understand why models fail outside controlled training conditions.
+
+Topics:
+
+1. Overfitting.
+2. Underfitting.
+3. Bias-variance trade-off.
+4. Generalization.
+5. Data leakage.
+6. Class imbalance.
+7. Noisy labels.
+8. Distribution shift.
+9. Out-of-distribution detection.
+10. Vanishing gradients.
+11. Exploding gradients.
+12. Dead ReLU neurons.
+13. Poor initialization.
+14. Numerical instability.
+15. Unstable training.
+
+Regularization techniques:
+
+- L1 regularization.
+- L2 regularization.
+- Dropout.
+- Early stopping.
+- Data augmentation.
+- Batch normalization.
+- Layer normalization.
+- Weight decay.
+
+Interactive simulation:
+
+Build a model failure laboratory.
+
+Allow learners to intentionally create:
+
+- Overfitting.
+- Underfitting.
+- Vanishing gradients.
+- Exploding gradients.
+- Poor generalization.
+
+Show the evidence and explain possible remedies.
+
+Engineering challenge:
+
+Diagnose a deliberately broken training experiment and produce an evidence-based solution.
+
+## LEVEL 11: Advanced Neural Network Architectures
+
+Objective: Understand specialized neural network architectures and why they exist.
+
+### A. Convolutional Neural Networks (CNNs)
+
+Topics:
+
+- Image representation.
+- Pixels and channels.
+- Convolution.
+- Filters and kernels.
+- Feature maps.
+- Stride.
+- Padding.
+- Pooling.
+- Receptive fields.
+- Convolutional layers.
+- Fully connected classification heads.
+- CNN architecture design.
+- ResNet.
+- Residual connections.
+- Transfer learning.
+
+Simulation:
+
+Create a convolution laboratory.
+
+Allow users to upload or select an image, manipulate convolution kernels, change stride and padding, and observe feature maps.
+
+### B. Recurrent Neural Networks (RNNs)
+
+Topics:
+
+- Sequential data.
+- Hidden states.
+- Recurrent connections.
+- Unrolling through time.
+- Backpropagation through time.
+- Vanishing and exploding gradients.
+- LSTM.
+- GRU.
+- Sequence prediction.
+
+Simulation:
+
+Visualize information moving through recurrent time steps.
+
+Allow learners to inspect hidden states and gate operations.
+
+### C. Transformers
+
+Topics:
+
+- Sequential modeling limitations.
+- Attention mechanisms.
+- Query, Key, and Value.
+- Scaled dot-product attention.
+- Attention matrices.
+- Multi-head attention.
+- Positional encoding.
+- Embeddings.
+- Feed-forward blocks.
+- Residual connections.
+- Layer normalization.
+- Encoder architectures.
+- Decoder architectures.
+- Encoder-decoder architectures.
+- Autoregressive generation.
+- Causal masking.
+- Context windows.
+
+Core equation:
+
+Attention(Q,K,V) = softmax(QKᵀ / √d_k)V
+
+Simulation:
+
+Build an interactive attention visualization.
+
+Allow users to:
+
+- Enter a sentence.
+- Inspect tokenization.
+- View token embeddings.
+- Inspect Query, Key, and Value.
+- Modify attention scores.
+- Observe attention weights.
+- Explore causal masking.
+- Compare attention heads.
+- Follow information through transformer blocks.
+
+### D. Other advanced architectures
+
+Teach:
+
+- Autoencoders.
+- Variational autoencoders.
+- Generative adversarial networks.
+- Graph neural networks.
+- Diffusion models.
+- Siamese networks.
+- Self-supervised learning architectures.
+- Contrastive learning.
+
+For each architecture, explain its motivation, internal operations, mathematical foundations, use cases, limitations, and implementation.
+
+## LEVEL 12: Deep Learning Engineering With Python
+
+Objective: Translate theoretical knowledge into real implementations.
+
+Teach:
+
+1. Python foundations required for deep learning.
+2. NumPy.
+3. Tensor operations.
+4. Tensor dimensions.
+5. Broadcasting.
+6. PyTorch fundamentals.
+7. TensorFlow and Keras overview.
+8. Automatic differentiation.
+9. Computational graphs.
+10. Dataset pipelines.
+11. Data loaders.
+12. Model classes.
+13. Training loops.
+14. Evaluation loops.
+15. GPU execution.
+16. CUDA fundamentals.
+17. Mixed precision.
+18. Model checkpointing.
+19. Model serialization.
+20. Experiment reproducibility.
+
+Implement a complete neural network from scratch before introducing high-level frameworks.
+
+Then implement the same model using PyTorch.
+
+Compare the two implementations and explain what the framework automates.
+
+Practical projects:
+
+- Linear classification.
+- Nonlinear classification.
+- MNIST digit recognition.
+- Image classification.
+- Text classification.
+- Time-series forecasting.
+- Transformer-based text modeling.
+
+## LEVEL 13: Advanced Neural Network Engineering
+
+Objective: Teach learners to design and optimize real neural network systems.
+
+Topics:
+
+1. Architecture selection.
+2. Parameter efficiency.
+3. Computational complexity.
+4. FLOPs and MACs.
+5. Memory consumption.
+6. Activation memory.
+7. GPU memory management.
+8. Data pipeline optimization.
+9. Distributed training.
+10. Data parallelism.
+11. Model parallelism.
+12. Tensor parallelism.
+13. Pipeline parallelism.
+14. Gradient accumulation.
+15. Checkpointing and recovery.
+16. Quantization.
+17. Pruning.
+18. Knowledge distillation.
+19. LoRA and parameter-efficient fine-tuning.
+20. Model compilation.
+21. Inference optimization.
+22. Batching and throughput.
+23. Latency optimization.
+
+Interactive engineering laboratory:
+
+Display a neural network execution environment with:
+
+- CPU and GPU workload.
+- Memory consumption.
+- Parameter count.
+- Estimated computation.
+- Batch size.
+- Inference latency.
+- Throughput.
+- Model size.
+
+Let learners investigate the trade-offs between model accuracy, computational cost, latency, and memory.
+
+Engineering challenge:
+
+Optimize a neural network under a defined hardware and latency budget.
+
+## LEVEL 14: MLOps and Production Deployment
+
+Objective: Teach the complete lifecycle of production neural network systems.
+
+Topics:
+
+1. Model serialization.
+2. Model serving.
+3. REST APIs.
+4. Batch inference.
+5. Real-time inference.
+6. Docker.
+7. Model versioning.
+8. Experiment tracking.
+9. Data versioning.
+10. Model registries.
+11. CI/CD for ML.
+12. Model monitoring.
+13. Data drift.
+14. Concept drift.
+15. Prediction monitoring.
+16. Retraining pipelines.
+17. A/B testing.
+18. Model rollback.
+19. Security.
+20. Responsible AI.
+21. Production reliability.
+
+Engineering project:
+
+Build an end-to-end AI application.
+
+The project must include:
+
+- Dataset acquisition.
+- Data preprocessing.
+- Model training.
+- Evaluation.
+- Model serialization.
+- Backend API.
+- Inference endpoint.
+- Containerization.
+- Deployment.
+- Monitoring.
+
+## LEVEL 15: Advanced Research and Scientific Investigation
+
+Objective: Develop the ability to investigate neural network behavior independently.
+
+Topics:
+
+1. Reading research papers.
+2. Understanding research methodology.
+3. Forming hypotheses.
+4. Experimental design.
+5. Baseline models.
+6. Ablation studies.
+7. Statistical significance.
+8. Reproducibility.
+9. Benchmarking.
+10. Error analysis.
+11. Architecture comparisons.
+12. Scaling laws.
+13. Interpretability.
+14. Explainable AI.
+15. Mechanistic interpretability.
+16. Representation learning.
+17. Feature visualization.
+18. Activation analysis.
+19. Gradient analysis.
+20. Research limitations.
+
+Research laboratory:
+
+Allow learners to formulate hypotheses, configure experiments, run comparisons, visualize results, and produce technical reports.
+
+Final research challenge:
+
+Investigate a real neural network engineering problem, propose a hypothesis, design controlled experiments, analyze the evidence, and communicate the results.
+
+---
+
+# 5. INTERACTIVE SIMULATION ENGINE
+
+This is the most important technical requirement.
+
+Do not create simulations that merely display decorative animations.
+
+Build a real computational simulation engine.
+
+Every simulation must have a defined relationship between:
+
+- User inputs.
+- Model parameters.
+- Mathematical operations.
+- Computational state.
+- Visual representation.
+- Numerical outputs.
+
+For example, when a learner changes a neuron's weight, the resulting computation must genuinely change.
+
+When a learner changes the learning rate, the parameter update must use that learning rate.
+
+When a learner executes backpropagation, the displayed gradients must come from the actual derivative calculations.
+
+Avoid hardcoded fake numerical results.
+
+### Required simulation modes
+
+1. Step-by-step execution.
+2. Automatic execution.
+3. Pause and resume.
+4. Reset.
+5. Single-step forward.
+6. Single-step backward.
+7. Parameter manipulation.
+8. Mathematical inspection.
+9. Comparison mode.
+10. Failure injection mode.
+
+### Simulation transparency
+
+Every simulation should provide three synchronized views:
+
+**Visual view:** Shows the neural network and how information moves through it.
+
+**Mathematical view:** Shows equations, derivatives, matrices, and numerical calculations.
+
+**Computational view:** Shows the operations executed, intermediate values, parameter changes, and relevant tensor shapes.
+
+A learner should be able to select a component and inspect exactly what it is doing.
+
+---
+
+# 6. STANDARD LESSON STRUCTURE
+
+Every lesson must follow this teaching structure:
+
+1. Real-world problem.
+2. Background context.
+3. Fundamental concept.
+4. Why the concept exists.
+5. Internal mechanism.
+6. Mathematical explanation.
+7. Interactive visualization.
+8. Worked numerical example.
+9. Python implementation.
+10. Engineering application.
+11. Common mistakes.
+12. Failure analysis.
+13. Practical exercise.
+14. Knowledge assessment.
+15. Engineering challenge.
+16. Lesson summary.
+
+Do not advance learners automatically just because they viewed a lesson.
+
+Use mastery-based progression.
+
+Learners must demonstrate sufficient understanding through practical exercises and assessments.
+
+---
+
+# 7. VISUAL AND USER EXPERIENCE REQUIREMENTS
+
+Build a premium, professional educational interface.
+
+The experience should feel like a combination of:
+
+- An interactive scientific laboratory.
+- A technical engineering workspace.
+- A university-level learning platform.
+- A neural network visualization environment.
+
+### Main application layout
+
+Create the following primary sections:
+
+1. Dashboard.
+2. Learning roadmap.
+3. Course modules.
+4. Interactive laboratories.
+5. Mathematical playground.
+6. Neural network builder.
+7. Python coding laboratory.
+8. Engineering challenges.
+9. Research laboratory.
+10. Progress and assessment.
+
+### Learning workspace
+
+Use a three-panel learning environment where appropriate.
+
+LEFT PANEL:
+- Course navigation.
+- Module hierarchy.
+- Lesson progress.
+- Learning prerequisites.
+
+CENTER PANEL:
+- Main explanation.
+- Interactive simulation.
+- Diagrams.
+- Mathematical demonstrations.
+
+RIGHT PANEL:
+- Live calculations.
+- Parameters.
+- Tensor inspection.
+- Computational explanations.
+- Contextual hints.
+
+The interface must adapt to different screen sizes.
+
+### Visual design
+
+Use:
+
+- Professional typography.
+- Clear information hierarchy.
+- Carefully selected dark and light themes.
+- High-quality diagrams.
+- Smooth, meaningful animations.
+- Interactive graphs.
+- Consistent spacing.
+- Responsive layouts.
+
+Avoid unnecessary decoration.
+
+The visual design must serve understanding rather than distract from it.
+
+---
+
+# 8. TECHNOLOGY AND IMPLEMENTATION ARCHITECTURE
+
+Choose a practical, maintainable technology stack.
+
+Recommended frontend:
+
+- React.
+- TypeScript.
+- Next.js or Vite.
+- Tailwind CSS.
+- Framer Motion.
+- React Flow for interactive graph structures.
+- D3.js or an appropriate visualization library.
+- Plotly or another suitable mathematical plotting library.
+
+Recommended computation:
+
+- TypeScript for browser-based educational simulations.
+- NumPy for Python implementations.
+- PyTorch for practical deep learning.
+- Web Workers for computationally expensive browser simulations where appropriate.
+
+Recommended backend:
+
+- Python.
+- FastAPI.
+- PostgreSQL.
+- Redis when caching or background task coordination is required.
+
+Recommended deployment:
+
+- Docker.
+- A suitable frontend hosting platform.
+- A Python backend hosting environment.
+- Object storage for datasets and model artifacts when required.
+
+Do not introduce technologies merely because they are popular.
+
+Select architecture based on actual requirements.
+
+### Architectural separation
+
+Separate:
+
+1. Educational content.
+2. Simulation logic.
+3. Mathematical computation.
+4. Visualization components.
+5. User interface.
+6. Progress tracking.
+7. Assessment logic.
+8. Backend services.
+
+The simulation engine must be reusable across different lessons.
+
+Avoid implementing each simulation as an unrelated collection of hardcoded components.
+
+---
+
+# 9. EDUCATIONAL INTELLIGENCE
+
+Create a contextual learning assistant inside the platform.
+
+It should help learners understand the current lesson without replacing the learning process.
+
+It must be capable of:
+
+- Explaining the selected component.
+- Breaking down equations.
+- Explaining mathematical symbols.
+- Giving alternative examples

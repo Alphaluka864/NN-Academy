@@ -1,0 +1,1303 @@
+# NEURAL NETWORK ENGINEERING ACADEMY
+# DOCUMENT 17: IMPLEMENTATION BACKLOG, MVP SCOPE & SPRINT EXECUTION PLAN
+
+**Document Type:** Product Execution and Engineering Delivery Specification  
+**Status:** Implementation Planning Standard  
+**Applies To:** Product development, frontend, backend, simulation engine, execution infrastructure, curriculum, AI assistant, research, and operations  
+**Related Documents:** Documents 01–16
+
+---
+
+## 1. Purpose
+
+This document converts the Academy's architecture and product specifications into an actionable implementation plan.
+
+The previous documents define what the Academy should become. This document defines how to build it in a controlled sequence.
+
+It establishes:
+
+- MVP scope.
+- Product boundaries.
+- Implementation priorities.
+- Technical dependencies.
+- Engineering workstreams.
+- Backlog structure.
+- Sprint sequence.
+- Deliverables.
+- Acceptance criteria.
+- Testing requirements.
+- Risk management.
+- Release milestones.
+- Definition of Done.
+
+The objective is to prevent the project from becoming an endless collection of specifications, disconnected components, and unfinished features.
+
+**The Academy must be built as an integrated, working system, not as a collection of individually impressive modules.**
+
+---
+
+## 2. Product Execution Strategy
+
+### 2.1 Build the smallest complete engineering experience
+
+The MVP must demonstrate the Academy's central value:
+
+A learner can study a neural network concept, inspect its mathematical behavior, modify parameters, execute a real computation, understand the result, and preserve evidence of the experiment.
+
+The MVP does not need every advanced architecture or research feature.
+
+It must prove that the core learning and engineering loop works.
+
+### 2.2 Core learning and engineering loop
+
+```text
+Learn a concept
+      |
+Understand the mathematics
+      |
+Predict the outcome
+      |
+Configure a small neural network
+      |
+Run the simulation
+      |
+Inspect intermediate calculations
+      |
+Compare prediction with actual result
+      |
+Modify parameters
+      |
+Run another experiment
+      |
+Record findings
+      |
+Demonstrate understanding
+```
+
+This loop is the primary product validation target.
+
+### 2.3 Execution principle
+
+Build in dependency order.
+
+Do not begin advanced model training before the platform can securely manage users, datasets, jobs, and artifacts.
+
+Do not build advanced research dashboards before experiment records can be trusted.
+
+Do not build an elaborate visual network editor before the mathematical engine has been validated.
+
+---
+
+## 3. MVP Definition
+
+### 3.1 MVP objective
+
+The MVP must allow a learner to complete a practical neural network learning and experimentation workflow using both:
+
+1. Browser-based educational simulation.
+2. Real Python/PyTorch execution for a small supported workload.
+
+The MVP should demonstrate a meaningful distinction between understanding a calculation and executing a real machine-learning workload.
+
+### 3.2 MVP user
+
+The primary MVP user is a learner who wants to understand neural networks through practical engineering rather than passive video or text consumption.
+
+The system must support a beginner while preserving a path toward advanced engineering and research.
+
+### 3.3 MVP product capabilities
+
+The MVP includes:
+
+- User authentication.
+- Learner dashboard.
+- Structured curriculum.
+- Lesson pages.
+- Learning progress.
+- Guided mathematical experiments.
+- Basic neural network builder.
+- Browser simulation engine.
+- Forward propagation inspection.
+- Basic loss calculation.
+- Basic gradient calculation.
+- Small educational datasets.
+- Python/PyTorch execution.
+- Training a small model.
+- Job status and logs.
+- Experiment records.
+- Artifact metadata.
+- Basic assessment.
+- Basic AI learning assistant.
+- Essential security controls.
+- Testing and monitoring.
+
+### 3.4 MVP non-goals
+
+The following are not required for the first release:
+
+- Distributed GPU clusters.
+- Kubernetes-based orchestration.
+- Multi-region deployment.
+- Full-scale cloud research infrastructure.
+- Every neural network architecture.
+- Advanced distributed training.
+- Large-scale dataset marketplace.
+- Social learning network.
+- Public model marketplace.
+- Advanced team collaboration.
+- Automated research paper generation.
+- Fully autonomous AI research agents.
+- Sophisticated experiment optimization.
+- Production-grade multi-cloud portability.
+
+These features may be introduced after the core system has been validated.
+
+---
+
+## 4. Product Milestones
+
+The project should progress through measurable milestones.
+
+| Milestone | Outcome |
+|---|---|
+| M0 | Development environment and repository established |
+| M1 | Application foundation and identity working |
+| M2 | Curriculum and learning workflow working |
+| M3 | Browser simulation engine validated |
+| M4 | Neural network laboratory working |
+| M5 | Python/PyTorch execution working securely |
+| M6 | Experiment tracking and artifact workflow working |
+| M7 | AI learning assistant integrated |
+| M8 | MVP quality and security gates passed |
+| M9 | Staging deployment and release candidate |
+| M10 | MVP production release |
+
+Milestones should be evaluated by working demonstrations, not by the number of files or components created.
+
+---
+
+## 5. Workstream Architecture
+
+The implementation is divided into workstreams.
+
+### Workstream A: Platform Foundation
+
+Responsibilities:
+
+- Repository.
+- Application structure.
+- Configuration.
+- Authentication.
+- Database.
+- API conventions.
+- Shared frontend components.
+- CI/CD.
+
+### Workstream B: Learning Platform
+
+Responsibilities:
+
+- Curriculum.
+- Lessons.
+- Prerequisites.
+- Progress tracking.
+- Glossary.
+- Assessments.
+- Learning dashboard.
+
+### Workstream C: Simulation Engine
+
+Responsibilities:
+
+- Tensor operations.
+- Network representation.
+- Forward propagation.
+- Activations.
+- Loss functions.
+- Gradients.
+- Optimizers.
+- Execution traces.
+- Mathematical verification.
+
+### Workstream D: Engineering Execution
+
+Responsibilities:
+
+- Python/PyTorch runtime.
+- Job queue.
+- Worker.
+- Execution isolation.
+- Logs.
+- Resource limits.
+- Artifacts.
+
+### Workstream E: Experiment and Research Foundation
+
+Responsibilities:
+
+- Experiment definitions.
+- Run records.
+- Configuration snapshots.
+- Dataset and model versions.
+- Metrics.
+- Reproducibility manifests.
+- Experiment comparison.
+
+### Workstream F: AI Learning Assistant
+
+Responsibilities:
+
+- Learning context.
+- Retrieval.
+- Explanation generation.
+- Hint generation.
+- Tool access.
+- AI evaluation.
+- Safety controls.
+
+### Workstream G: Operations and Quality
+
+Responsibilities:
+
+- Testing.
+- Security.
+- Monitoring.
+- Deployment.
+- Backups.
+- Reliability.
+- Release management.
+
+---
+
+## 6. Dependency Strategy
+
+The implementation must respect technical dependencies.
+
+```mermaid
+flowchart TD
+    A[Repository and Development Environment]
+    B[Application Foundation]
+    C[Identity and Database]
+    D[Curriculum and Learning]
+    E[Mathematical Simulation Engine]
+    F[Neural Network Laboratory]
+    G[Python Execution Infrastructure]
+    H[Experiment Tracking]
+    I[AI Learning Assistant]
+    J[Security and Quality Gates]
+    K[Staging Deployment]
+    L[MVP Release]
+
+    A --> B
+    B --> C
+    C --> D
+    C --> E
+    D --> F
+    E --> F
+    C --> G
+    G --> H
+    F --> H
+    D --> I
+    H --> I
+    J --> K
+    D --> K
+    F --> K
+    G --> K
+    H --> K
+    I --> K
+    K --> L
+```
+
+Some workstreams may proceed in parallel, but their integration points must be defined.
+
+---
+
+## 7. Backlog Priority System
+
+Use four priority levels.
+
+### P0: Required for MVP
+
+Without this feature, the MVP cannot deliver its core learning and engineering workflow.
+
+### P1: Important for MVP quality
+
+Improves usability, reliability, or learning effectiveness but may be simplified initially.
+
+### P2: Post-MVP
+
+Useful capabilities that should follow validation of the core product.
+
+### P3: Future research or scale
+
+Advanced features that require substantial additional infrastructure or validated demand.
+
+### Priority rule
+
+A feature must not be marked P0 merely because it is technically interesting.
+
+P0 must be justified by the core product workflow, security, correctness, or release requirements.
+
+---
+
+## 8. Sprint Execution Model
+
+### 8.1 Sprint duration
+
+Use a two-week sprint as the initial planning unit.
+
+A sprint should have:
+
+- A clear objective.
+- A bounded set of deliverables.
+- Defined dependencies.
+- Acceptance criteria.
+- A demonstration.
+- A review of defects and risks.
+
+Sprint duration may change based on team size and actual development rhythm.
+
+### 8.2 Sprint planning
+
+For each sprint:
+
+1. Select the sprint objective.
+2. Identify prerequisite work.
+3. Break work into implementation tasks.
+4. Estimate effort.
+5. Define acceptance criteria.
+6. Identify testing requirements.
+7. Identify integration risks.
+8. Reserve capacity for debugging and review.
+
+### 8.3 Sprint completion
+
+A sprint is complete when its accepted deliverables work together.
+
+A collection of completed tasks that cannot be demonstrated as an integrated feature does not constitute a successful sprint.
+
+---
+
+# PART I: IMPLEMENTATION BACKLOG
+
+## 9. Sprint 0: Repository and Development Foundation
+
+**Priority:** P0
+
+### Objective
+
+Establish a reproducible development environment and a maintainable repository.
+
+### Tasks
+
+- Create the repository.
+- Define frontend and backend directories.
+- Establish Python environment management.
+- Establish Node package management.
+- Configure formatting and linting.
+- Configure TypeScript.
+- Configure Python type checking.
+- Create environment variable templates.
+- Create Docker Compose development environment.
+- Configure PostgreSQL.
+- Configure Redis.
+- Establish test framework.
+- Create initial CI workflow.
+- Create project README.
+- Document local startup instructions.
+
+### Deliverables
+
+- Repository structure.
+- Development environment.
+- Database running locally.
+- Frontend running locally.
+- Backend running locally.
+- Initial automated CI checks.
+
+### Acceptance criteria
+
+A new developer can clone the repository, follow the documented instructions, start the application, and run the initial tests without undocumented manual steps.
+
+---
+
+## 10. Sprint 1: Application Foundation
+
+**Priority:** P0
+
+### Objective
+
+Create the basic application shell and establish frontend/backend integration.
+
+### Tasks
+
+- Build application layout.
+- Implement navigation.
+- Create dashboard shell.
+- Create responsive layout.
+- Configure frontend routing.
+- Establish API client.
+- Configure backend application structure.
+- Implement API versioning.
+- Implement standard response and error handling.
+- Add health endpoints.
+- Establish structured logging.
+- Configure request identifiers.
+
+### Deliverables
+
+- Functional application shell.
+- Frontend connected to backend.
+- Standard API conventions.
+- Basic health and logging infrastructure.
+
+### Acceptance criteria
+
+The frontend can communicate with the backend, display API responses, and handle loading, success, and error states.
+
+---
+
+## 11. Sprint 2: Identity, Authorization, and Database Foundation
+
+**Priority:** P0
+
+### Objective
+
+Implement secure identity and persistent application data.
+
+### Tasks
+
+- Create user model.
+- Implement registration.
+- Implement login.
+- Implement logout.
+- Implement session management.
+- Implement password hashing.
+- Implement authorization foundations.
+- Create database migrations.
+- Configure database connection management.
+- Implement resource ownership checks.
+- Add authentication tests.
+- Add cross-user authorization tests.
+
+### Deliverables
+
+- Working authentication.
+- Persistent user records.
+- Database migration workflow.
+- Authorization foundation.
+
+### Acceptance criteria
+
+Users can register, authenticate, and access protected resources.
+
+A user cannot access another user's protected resource by changing an identifier.
+
+---
+
+## 12. Sprint 3: Curriculum and Learning Workflow
+
+**Priority:** P0
+
+### Objective
+
+Create the first usable learning experience.
+
+### Tasks
+
+- Implement curriculum structure.
+- Implement courses and modules.
+- Implement lesson pages.
+- Implement lesson prerequisites.
+- Implement glossary.
+- Implement lesson progress.
+- Implement learning dashboard.
+- Create initial beginner lessons.
+- Create lesson completion workflow.
+- Add curriculum tests.
+
+### Initial curriculum content
+
+Start with:
+
+1. What is artificial intelligence?
+2. What is machine learning?
+3. What is deep learning?
+4. What is a neural network?
+5. What is an artificial neuron?
+6. What are weights and biases?
+7. What is an activation function?
+8. What is forward propagation?
+
+### Deliverables
+
+- Curriculum navigation.
+- Lesson pages.
+- Progress tracking.
+- Initial educational content.
+
+### Acceptance criteria
+
+A learner can open a lesson, complete it, and see progress reflected in the dashboard.
+
+---
+
+## 13. Sprint 4: Mathematical Simulation Foundation
+
+**Priority:** P0
+
+### Objective
+
+Build and validate the numerical foundation of the browser simulation engine.
+
+### Tasks
+
+- Implement tensor representation.
+- Implement tensor shape validation.
+- Implement vector operations.
+- Implement matrix operations.
+- Implement broadcasting rules required by the MVP.
+- Implement numerical validation.
+- Implement reference fixtures.
+- Implement unit tests.
+- Implement property-based tests where appropriate.
+
+### Deliverables
+
+- Core numerical engine.
+- Tensor shape validation.
+- Mathematical reference test suite.
+
+### Acceptance criteria
+
+The engine produces correct results for supported operations and rejects invalid shapes with understandable errors.
+
+---
+
+## 14. Sprint 5: Forward Propagation and Activation Engine
+
+**Priority:** P0
+
+### Objective
+
+Implement the first complete neural network computation.
+
+### Tasks
+
+- Implement neuron representation.
+- Implement dense layer representation.
+- Implement network graph validation.
+- Implement parameter storage.
+- Implement parameter initialization.
+- Implement forward propagation.
+- Implement activation functions.
+- Implement execution traces.
+- Implement reference tests.
+
+### MVP activation functions
+
+- Linear.
+- Sigmoid.
+- Tanh.
+- ReLU.
+- Softmax.
+
+### Deliverables
+
+- Working feedforward neural network.
+- Forward propagation trace.
+- Intermediate tensor inspection.
+
+### Acceptance criteria
+
+A learner can construct a small network, provide input values, execute forward propagation, and inspect the actual values produced at each layer.
+
+---
+
+## 15. Sprint 6: Loss, Gradients, and Training
+
+**Priority:** P0
+
+### Objective
+
+Enable learners to understand how neural networks measure and reduce error.
+
+### Tasks
+
+- Implement mean squared error.
+- Implement binary cross-entropy.
+- Implement categorical cross-entropy.
+- Implement gradient calculations.
+- Implement backpropagation.
+- Implement gradient checking.
+- Implement basic gradient descent.
+- Implement basic SGD.
+- Implement small training loops.
+- Implement training metrics.
+- Add numerical stability tests.
+
+### Deliverables
+
+- Loss engine.
+- Gradient engine.
+- Basic optimizer.
+- Training simulation.
+
+### Acceptance criteria
+
+A learner can observe how parameter updates change the loss on a small supported problem.
+
+Gradient calculations must pass independent numerical verification within defined tolerances.
+
+---
+
+## 16. Sprint 7: Neural Network Laboratory Interface
+
+**Priority:** P0
+
+### Objective
+
+Connect the simulation engine to a usable engineering interface.
+
+### Tasks
+
+- Build network builder.
+- Build layer configuration panel.
+- Build parameter editor.
+- Build input editor.
+- Build execution controls.
+- Build tensor inspector.
+- Build activation visualization.
+- Build loss visualization.
+- Build execution trace.
+- Build guided experiment workflow.
+- Add frontend integration tests.
+
+### Deliverables
+
+- Interactive neural network laboratory.
+- Execution inspection interface.
+- Guided experiment workflow.
+
+### Acceptance criteria
+
+A learner can create a supported network, predict its output, run the simulation, inspect intermediate calculations, and compare the prediction with the result.
+
+The interface must display actual engine outputs rather than fabricated visualization values.
+
+---
+
+## 17. Sprint 8: Python/PyTorch Execution Foundation
+
+**Priority:** P0
+
+### Objective
+
+Introduce real Python execution through a controlled backend worker.
+
+### Tasks
+
+- Implement execution job model.
+- Implement job submission API.
+- Implement queue integration.
+- Implement worker process.
+- Implement Docker execution container.
+- Implement resource limits.
+- Implement execution timeout.
+- Implement job status lifecycle.
+- Implement job logs.
+- Implement cancellation.
+- Implement cleanup.
+- Add worker integration tests.
+
+### MVP execution profile
+
+Begin with:
+
+- CPU execution.
+- Small datasets.
+- Limited execution duration.
+- Restricted dependencies.
+- No unrestricted network access.
+- No GPU requirement.
+
+### Deliverables
+
+- Working Python execution worker.
+- Job lifecycle.
+- Basic execution logs.
+- Resource enforcement.
+
+### Acceptance criteria
+
+A learner can submit a small authorized Python/PyTorch job, monitor its status, inspect logs, and receive a completed result or a controlled failure.
+
+---
+
+## 18. Sprint 9: Dataset, Model, and Artifact Workflow
+
+**Priority:** P0
+
+### Objective
+
+Enable real machine-learning workflows using controlled datasets and stored outputs.
+
+### Tasks
+
+- Implement dataset metadata.
+- Implement dataset versioning.
+- Implement dataset selection.
+- Implement dataset upload for supported formats.
+- Implement upload validation.
+- Implement model metadata.
+- Implement model versioning.
+- Implement artifact metadata.
+- Implement private object storage.
+- Implement checksum verification.
+- Implement artifact access controls.
+
+### MVP dataset support
+
+Start with:
+
+- Small CSV datasets.
+- Built-in educational datasets.
+- Small image datasets only if the initial image workflow is ready.
+
+### Deliverables
+
+- Dataset management.
+- Model metadata.
+- Artifact storage.
+- Secure upload and retrieval.
+
+### Acceptance criteria
+
+A learner can select a supported dataset, run a model, and access the resulting authorized artifacts.
+
+---
+
+## 19. Sprint 10: Experiment Tracking
+
+**Priority:** P0
+
+### Objective
+
+Preserve the conditions and evidence of real training runs.
+
+### Tasks
+
+- Implement experiment creation.
+- Implement run creation.
+- Capture configuration snapshots.
+- Record dataset version.
+- Record model version.
+- Record environment metadata.
+- Record metrics.
+- Record artifact references.
+- Generate reproducibility manifest.
+- Implement experiment detail view.
+- Implement basic experiment comparison.
+
+### Deliverables
+
+- Experiment tracker.
+- Run history.
+- Metrics and artifacts.
+- Reproducibility manifest.
+
+### Acceptance criteria
+
+A learner can inspect a completed run and determine:
+
+- What model was used.
+- Which dataset version was used.
+- Which training configuration was used.
+- What metrics were produced.
+- Which artifacts were generated.
+- What environment information was recorded.
+
+---
+
+## 20. Sprint 11: AI Learning Assistant
+
+**Priority:** P1
+
+### Objective
+
+Introduce AI assistance that supports learning without replacing mathematical or engineering verification.
+
+### Tasks
+
+- Implement assistant interface.
+- Integrate approved AI provider.
+- Connect curriculum context.
+- Connect glossary and lesson retrieval.
+- Implement contextual explanations.
+- Implement hint generation.
+- Implement uncertainty handling.
+- Implement request limits.
+- Implement provider timeout handling.
+- Implement basic AI evaluation tests.
+
+### MVP assistant capabilities
+
+- Explain a lesson concept.
+- Explain a mathematical operation.
+- Help interpret a simulation result.
+- Explain a Python error.
+- Provide a hint for an exercise.
+- Suggest a debugging approach.
+
+### Deliverables
+
+- Contextual AI learning assistant.
+- Controlled retrieval.
+- Basic AI evaluation framework.
+
+### Acceptance criteria
+
+The assistant can provide relevant educational help while distinguishing between verified computation, retrieved evidence, and generated explanation.
+
+---
+
+## 21. Sprint 12: Assessment and Mastery Foundation
+
+**Priority:** P1
+
+### Objective
+
+Measure demonstrated understanding rather than lesson completion alone.
+
+### Tasks
+
+- Implement assessment definitions.
+- Implement question types.
+- Implement challenge attempts.
+- Implement automated grading for supported tasks.
+- Implement feedback.
+- Implement hint usage.
+- Implement competency records.
+- Implement progress recommendations.
+
+### Deliverables
+
+- Basic assessment engine.
+- Challenge workflow.
+- Competency evidence.
+
+### Acceptance criteria
+
+Learners can complete assessments, receive meaningful feedback, and have their progress recorded.
+
+---
+
+## 22. Sprint 13: Security, Quality, and Reliability Hardening
+
+**Priority:** P0 before production
+
+### Objective
+
+Verify that the integrated MVP meets its essential security and reliability requirements.
+
+### Tasks
+
+- Run API authorization tests.
+- Run cross-user access tests.
+- Run execution isolation tests.
+- Verify resource limits.
+- Verify cancellation.
+- Verify cleanup.
+- Verify artifact access.
+- Verify backup and restoration.
+- Run mathematical regression tests.
+- Run critical end-to-end tests.
+- Run dependency and container scans.
+- Fix critical and high-risk defects.
+- Document residual risks.
+
+### Deliverables
+
+- Security test evidence.
+- Quality report.
+- Recovery test evidence.
+- Release risk register.
+
+### Acceptance criteria
+
+No unresolved critical defect remains.
+
+High-risk issues must be resolved or explicitly accepted by the release owner with documented mitigation and residual risk.
+
+---
+
+## 23. Sprint 14: Staging and Release Candidate
+
+**Priority:** P0
+
+### Objective
+
+Deploy the integrated MVP to a production-like environment.
+
+### Tasks
+
+- Configure staging.
+- Configure HTTPS.
+- Configure production-like secrets.
+- Deploy frontend.
+- Deploy backend.
+- Deploy database.
+- Deploy Redis.
+- Deploy worker.
+- Configure object storage.
+- Configure monitoring.
+- Configure alerts.
+- Run smoke tests.
+- Run critical user journeys.
+- Verify rollback procedure.
+
+### Deliverables
+
+- Staging deployment.
+- Release candidate.
+- Operational runbooks.
+- Release readiness report.
+
+### Acceptance criteria
+
+The Academy can be deployed and operated using documented procedures.
+
+Critical learning and engineering workflows pass in staging.
+
+---
+
+## 24. Sprint 15: MVP Release
+
+**Priority:** P0
+
+### Objective
+
+Release the first usable version of the Academy.
+
+### Tasks
+
+- Review release readiness.
+- Verify quality gates.
+- Verify security findings.
+- Verify backups.
+- Verify monitoring.
+- Verify support procedures.
+- Deploy production release.
+- Run production smoke tests.
+- Monitor initial usage.
+- Record issues and user feedback.
+
+### Deliverables
+
+- MVP production release.
+- Release notes.
+- Initial operational dashboard.
+- Post-release review.
+
+### Acceptance criteria
+
+The MVP supports the complete core learning and engineering loop without requiring undocumented developer intervention.
+
+---
+
+# PART II: BACKLOG GOVERNANCE
+
+## 25. Backlog Item Structure
+
+Every backlog item must contain:
+
+```text id="5y3k8n"
+Backlog ID:
+Title:
+Priority:
+Workstream:
+Related document:
+User or system problem:
+Expected outcome:
+Dependencies:
+Implementation notes:
+Acceptance criteria:
+Testing requirements:
+Security considerations:
+Estimated effort:
+Status:
+Owner:
+```
+
+Backlog items should describe outcomes, not merely activities.
+
+Weak backlog item:
+
+```text id="3j3w8q"
+Build neural network page.
+```
+
+Strong backlog item:
+
+```text id="n4s7x1"
+As a learner, I can configure a two-layer dense network,
+provide input values, execute forward propagation,
+and inspect the output tensor and intermediate activations.
+
+Acceptance:
+- Supported layer configurations are validated.
+- Input shapes are checked.
+- Results match reference calculations.
+- Invalid configurations produce clear errors.
+- Execution trace displays actual engine outputs.
+```
+
+---
+
+## 26. Definition of Ready
+
+A backlog item is ready for implementation when:
+
+- The problem is understood.
+- The expected outcome is defined.
+- Dependencies are identified.
+- Acceptance criteria are testable.
+- Required design decisions are documented.
+- Security implications are considered.
+- The item is sufficiently small to complete within a sprint.
+
+If an item is too large, split it before implementation.
+
+---
+
+## 27. Definition of Done
+
+A feature is considered Done only when:
+
+1. The implementation is complete.
+2. The feature satisfies its acceptance criteria.
+3. Relevant automated tests pass.
+4. Important failure states are handled.
+5. Security requirements are satisfied.
+6. API and database contracts are updated.
+7. Documentation is updated.
+8. The feature is integrated with the actual application.
+9. The feature is demonstrated.
+10. Known limitations are documented.
+
+A feature that works only in a developer's local environment is not Done.
+
+---
+
+## 28. Integration Strategy
+
+The project must avoid long periods of isolated development.
+
+### 28.1 Continuous integration
+
+Integrate changes frequently.
+
+Each workstream should maintain working interfaces with dependent workstreams.
+
+### 28.2 Vertical slices
+
+Prefer complete vertical slices over large disconnected layers.
+
+Example:
+
+```text id="6x2p3g"
+Frontend:
+Submit training job
+
+Backend:
+Validate and persist job
+
+Queue:
+Schedule execution
+
+Worker:
+Run PyTorch workload
+
+Storage:
+Save artifacts
+
+Backend:
+Persist result
+
+Frontend:
+Display status, logs, and artifacts
+```
+
+This approach reveals integration failures early.
+
+### 28.3 Shared contracts
+
+Before parallel implementation, define:
+
+- API schemas.
+- Database ownership.
+- Event formats.
+- Job lifecycle.
+- Error behavior.
+- Artifact metadata.
+- Authentication and authorization requirements.
+
+Do not allow frontend, backend, and worker implementations to independently invent incompatible contracts.
+
+---
+
+## 29. Risk Register
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Scope expansion | Delayed MVP | Strict MVP boundary |
+| Advanced infrastructure too early | Complexity and cost | Scale based on measured demand |
+| Incorrect simulation mathematics | Misleading education | Independent reference tests |
+| Unsafe Python execution | Security compromise | Isolation, limits, security testing |
+| Poor integration | Unusable features | Vertical slices and frequent integration |
+| Incomplete curriculum | Weak learning value | Lesson acceptance standards |
+| Unreliable AI explanations | Incorrect guidance | Evaluation and uncertainty handling |
+| Experiment data loss | Research integrity failure | Immutable records and backups |
+| Overloaded development plan | Low completion rate | Bounded sprint objectives |
+| Premature optimization | Wasted effort | Measure before optimizing |
+
+---
+
+## 30. Project Metrics
+
+Track engineering delivery using meaningful metrics.
+
+### Delivery metrics
+
+- Completed sprint objectives.
+- Backlog age.
+- Defect count by severity.
+- Rework rate.
+- Integration failures.
+
+### Quality metrics
+
+- Test pass rate.
+- Flaky test rate.
+- Critical defect count.
+- Mathematical regression failures.
+- Security findings.
+
+### Product metrics
+
+- Lesson completion.
+- Simulation usage.
+- Successful experiment runs.
+- Job completion rate.
+- Learner task completion.
+- Assessment performance.
+
+### Reliability metrics
+
+- API availability.
+- Job failure rate.
+- Queue wait time.
+- Artifact retrieval success.
+- Recovery test results.
+
+Do not optimize the team around raw story-point totals or lines of code.
+
+---
+
+## 31. Post-MVP Roadmap
+
+After MVP validation, prioritize capabilities based on user evidence.
+
+### Stage A: Learning depth
+
+- More mathematical topics.
+- More architectures.
+- Better guided experiments.
+- Advanced debugging laboratories.
+- More assessment types.
+
+### Stage B: Engineering depth
+
+- Dataset transformations.
+- Training configuration management.
+- Advanced optimizer support.
+- Model profiling.
+- Memory and compute analysis.
+- Checkpointing.
+- Model evaluation tools.
+
+### Stage C: Research depth
+
+- Advanced experiment comparison.
+- Statistical analysis.
+- Research notebooks.
+- Hypothesis tracking.
+- Reproducibility workflows.
+- Research collaboration.
+
+### Stage D: Infrastructure scale
+
+- Multiple worker pools.
+- GPU execution.
+- Worker autoscaling.
+- Advanced scheduling.
+- Distributed training where justified.
+
+### Stage E: Advanced AI capabilities
+
+- Context-aware research assistant.
+- AI-supported debugging.
+- Experiment recommendation.
+- Research workflow assistance.
+- Carefully controlled agentic tools.
+
+---
+
+## 32. Immediate Execution Plan
+
+The next implementation action is not to create another large architectural document.
+
+It is to establish the repository and execute Sprint 0.
+
+### First engineering session
+
+1. Create the repository.
+2. Establish frontend and backend directories.
+3. Configure the Python environment.
+4. Configure the Node environment.
+5. Create the Docker Compose development stack.
+6. Start PostgreSQL and Redis.
+7. Create the FastAPI application.
+8. Create the frontend application.
+9. Connect the frontend to the backend.
+10. Add a health endpoint.
+11. Add the first automated test.
+12. Document how to run the system.
+
+### First demonstrable result
+
+At the end of the first engineering session, the system should be able to:
+
+- Start locally.
+- Load the frontend.
+- Respond from the backend.
+- Connect to the database.
+- Run a basic test.
+
+This is the first real evidence that the Academy has moved from architecture into implementation.
+
+---
+
+## 33. Final Execution Principle
+
+The project must not be judged by how many specifications, diagrams, modules, or planned features exist.
+
+It must be judged by whether the system works, whether its behavior can be verified, and whether learners can use it to develop real engineering competence.
+
+Build in this order:
+
+**Foundation → Learning → Mathematics → Simulation → Engineering Execution → Experiments → AI Assistance → Quality Hardening → Deployment → Release.**
+
+Keep the architecture ambitious, the MVP focused, and the implementation evidence-driven.
+
+The Academy becomes real when a learner can use it to understand a neural network, execute the computation, inspect the result, investigate failure, and produce a reproducible engineering experiment.

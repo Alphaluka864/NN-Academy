@@ -1,0 +1,1537 @@
+# NEURAL NETWORK ENGINEERING ACADEMY
+# DOCUMENT 14: EXPERIMENT TRACKING & REPRODUCIBILITY ARCHITECTURE
+
+**Document Type:** ML Experiment Management and Reproducibility Specification  
+**Document Number:** 14  
+**Status:** Proposed Technical Baseline  
+**Product:** Neural Network Engineering Academy  
+**Primary Stack:** FastAPI, PostgreSQL, Python, PyTorch, Object Storage  
+**Related Documents:** 01–13
+
+---
+
+# 1. DOCUMENT PURPOSE
+
+## 1.1 Purpose
+
+This document defines the architecture, data model, execution contracts, reproducibility controls, experiment lifecycle, comparison mechanisms, and implementation standards for experiment tracking within the Neural Network Engineering Academy.
+
+The system must enable learners, engineers, and researchers to:
+
+- Create structured experiments.
+- Record experiment configurations.
+- Track datasets and dataset versions.
+- Track model versions.
+- Record training and evaluation metrics.
+- Preserve execution environments.
+- Store checkpoints and artifacts.
+- Compare experiments.
+- Reproduce previous experiments where technically possible.
+- Investigate failed experiments.
+- Connect experimental results to research questions and conclusions.
+
+## 1.2 Core Problem
+
+Machine-learning experiments frequently become difficult to reproduce because important information is lost.
+
+A model may have been trained using:
+
+- A dataset that later changed.
+- A different preprocessing pipeline.
+- An undocumented learning rate.
+- A different random seed.
+- A different library version.
+- An unrecorded architecture.
+- A different train-validation split.
+- A different hardware configuration.
+- A modified training script.
+
+If these details are not preserved, the experiment becomes difficult to verify.
+
+The Academy must treat experiment metadata as part of the scientific and engineering result.
+
+## 1.3 Primary Objective
+
+The experiment tracking system must answer:
+
+1. What question was investigated?
+2. What configuration was used?
+3. Which data was used?
+4. Which model was used?
+5. Which code and dependencies were used?
+6. What execution environment was used?
+7. What happened during execution?
+8. What results were produced?
+9. Where are the resulting artifacts?
+10. Can the experiment be reproduced or meaningfully investigated?
+
+---
+
+# 2. ARCHITECTURAL PRINCIPLES
+
+## 2.1 Experiment as a First-Class Entity
+
+An experiment is not merely a training job.
+
+A training job is an execution instance.
+
+An experiment is the logical unit that organizes:
+
+- Research intent.
+- Configuration.
+- Dataset.
+- Model.
+- Execution attempts.
+- Results.
+- Artifacts.
+- Comparisons.
+- Conclusions.
+
+One experiment may have multiple execution attempts.
+
+For example, an experiment may fail because of a resource limit and later succeed after an infrastructure correction.
+
+The logical experiment should preserve the relationship between those attempts.
+
+## 2.2 Immutable Historical Records
+
+Once an execution begins, its effective configuration must be captured as an immutable snapshot.
+
+Changing a configuration for a future run must not silently modify the historical record of a completed run.
+
+## 2.3 Separation of Intent and Execution
+
+The system must distinguish:
+
+- Experiment definition.
+- Experiment run.
+- Execution job.
+- Model version.
+- Dataset version.
+- Evaluation result.
+
+These entities have different lifecycles.
+
+## 2.4 Reproducibility Is Not a Boolean
+
+An experiment should not simply be marked "reproducible" because a random seed was recorded.
+
+Reproducibility depends on:
+
+- Data availability.
+- Code availability.
+- Configuration completeness.
+- Dependency availability.
+- Runtime compatibility.
+- Hardware behavior.
+- Deterministic operations.
+- External services.
+- Execution constraints.
+
+The system must report reproducibility status with evidence and limitations.
+
+## 2.5 Evidence-Based Results
+
+Metrics and execution results must originate from actual computation.
+
+The frontend, AI assistant, and experiment management layer must not fabricate metrics or infer successful execution from incomplete information.
+
+---
+
+# 3. SYSTEM ARCHITECTURE
+
+## 3.1 Core Components
+
+The experiment tracking architecture consists of:
+
+1. Experiment Management API.
+2. Experiment Metadata Service.
+3. Execution Job Integration.
+4. Metric Logging Interface.
+5. Artifact Management Service.
+6. Dataset and Model Version Integration.
+7. Reproducibility Manifest Generator.
+8. Experiment Comparison Engine.
+9. Research Workspace Integration.
+10. Frontend Experiment Tracker.
+
+## 3.2 High-Level Architecture
+
+```mermaid id="j7a3pz"
+flowchart TB
+    USER[User]
+    UI[Experiment Tracker UI]
+
+    USER --> UI
+    UI --> API[FastAPI Experiment API]
+
+    API --> META[Experiment Metadata Service]
+    API --> JOBS[Execution Job Service]
+
+    META --> DB[(PostgreSQL)]
+    JOBS --> QUEUE[Execution Queue]
+
+    QUEUE --> WORKER[Isolated Python/PyTorch Worker]
+
+    WORKER --> LOGGER[Metric Logging Interface]
+    WORKER --> ARTIFACTS[Artifact Manager]
+
+    LOGGER --> DB
+    ARTIFACTS --> STORAGE[(Object Storage)]
+
+    META --> DATASETS[Dataset Version Service]
+    META --> MODELS[Model Version Service]
+
+    DATASETS --> DB
+    MODELS --> DB
+
+    META --> MANIFEST[Reproducibility Manifest]
+    MANIFEST --> STORAGE
+
+    API --> COMPARE[Experiment Comparison Engine]
+    COMPARE --> DB
+    COMPARE --> STORAGE
+```
+
+## 3.3 Architectural Boundaries
+
+### Experiment Management Service
+
+Responsible for:
+
+- Experiment definitions.
+- Experiment runs.
+- Configuration snapshots.
+- Metric metadata.
+- Comparison metadata.
+- Reproducibility records.
+
+### Execution Infrastructure
+
+Responsible for:
+
+- Job scheduling.
+- Worker execution.
+- Resource allocation.
+- Job logs.
+- Execution status.
+- Cancellation.
+- Runtime failure handling.
+
+### Artifact Management
+
+Responsible for:
+
+- Checkpoints.
+- Model weights.
+- Configuration files.
+- Evaluation outputs.
+- Plots.
+- Reports.
+- Reproducibility manifests.
+
+### Dataset Management
+
+Responsible for:
+
+- Dataset identity.
+- Dataset versions.
+- Data provenance.
+- Dataset integrity.
+- Access control.
+
+### Model Management
+
+Responsible for:
+
+- Model identity.
+- Model versions.
+- Architecture metadata.
+- Model artifacts.
+- Evaluation history.
+
+---
+
+# 4. EXPERIMENT DOMAIN MODEL
+
+## 4.1 Experiment
+
+An experiment represents a logical investigation.
+
+Required fields:
+
+- Experiment ID.
+- Name.
+- Description.
+- Owner.
+- Project reference.
+- Research question where applicable.
+- Experiment type.
+- Tags.
+- Creation timestamp.
+- Status.
+
+## 4.2 Experiment Run
+
+An experiment run represents one specific execution attempt.
+
+Required fields:
+
+- Run ID.
+- Experiment ID.
+- Execution job ID.
+- Run number.
+- Configuration snapshot.
+- Dataset version.
+- Model version.
+- Environment manifest.
+- Random seed configuration.
+- Start time.
+- End time.
+- Final status.
+
+## 4.3 Execution Job
+
+An execution job represents the infrastructure-level workload.
+
+It includes:
+
+- Queue state.
+- Worker state.
+- Resource allocation.
+- Logs.
+- Cancellation state.
+- Failure information.
+
+The execution job must remain linked to the experiment run.
+
+## 4.4 Experiment Configuration
+
+The configuration defines the intended computation.
+
+Examples:
+
+```yaml
+model:
+  architecture: mlp
+  input_features: 20
+  hidden_layers:
+    - 128
+    - 64
+  output_features: 3
+  activation: relu
+
+training:
+  optimizer: adam
+  learning_rate: 0.001
+  batch_size: 32
+  epochs: 50
+
+evaluation:
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1
+```
+
+The system must validate configuration structure before execution.
+
+## 4.5 Configuration Snapshot
+
+When a run is submitted, the effective configuration must be captured.
+
+The snapshot must include resolved defaults.
+
+A configuration that omits a parameter should not rely on an undocumented default that may change in a future software version.
+
+---
+
+# 5. EXPERIMENT LIFECYCLE
+
+## 5.1 Experiment Lifecycle
+
+```text
+Draft
+  |
+  v
+Configured
+  |
+  v
+Ready
+  |
+  v
+Running
+  |
+  +----> Completed
+  |
+  +----> Failed
+  |
+  +----> Cancelled
+  |
+  +----> Timed Out
+```
+
+Experiments may contain multiple runs.
+
+## 5.2 Run Lifecycle
+
+A run follows the execution lifecycle defined in Document 07.
+
+```text
+Created
+  |
+  v
+Queued
+  |
+  v
+Scheduled
+  |
+  v
+Starting
+  |
+  v
+Running
+  |
+  +----> Completed
+  +----> Failed
+  +----> Cancelled
+  +----> Timed Out
+  +----> Resource Exhausted
+```
+
+## 5.3 Retry Behavior
+
+A retry must create a new execution attempt or run record.
+
+Do not overwrite the previous failed attempt.
+
+The system must preserve:
+
+- Original failure.
+- Retry reason.
+- New configuration, if changed.
+- New execution environment.
+- Relationship to the original attempt.
+
+## 5.4 Partial Results
+
+If a run fails after producing useful intermediate results, preserve permitted partial artifacts.
+
+Examples:
+
+- Training logs.
+- Intermediate metrics.
+- Checkpoints.
+- Error traceback.
+- Resource usage.
+
+Partial results must be clearly marked as incomplete.
+
+---
+
+# 6. DATASET VERSIONING AND PROVENANCE
+
+## 6.1 Dataset Identity
+
+A dataset must have a stable identity independent of its current version.
+
+## 6.2 Dataset Version
+
+Each dataset version must identify a specific immutable data state.
+
+Required metadata:
+
+- Dataset ID.
+- Version ID.
+- Source.
+- Format.
+- Sample count.
+- Feature schema.
+- Target schema.
+- Creation timestamp.
+- Content checksum where feasible.
+- Storage reference.
+
+## 6.3 Data Provenance
+
+Record:
+
+- Original source.
+- Download or ingestion time.
+- Source license where applicable.
+- Transformation pipeline.
+- Preprocessing configuration.
+- Filtering operations.
+- Train-validation-test split method.
+
+## 6.4 Dataset Split Integrity
+
+The experiment must preserve the exact split information needed to understand its evaluation.
+
+Where practical, record:
+
+- Split seed.
+- Split method.
+- Split proportions.
+- Sample identifiers or split indices.
+- Stratification configuration.
+- Grouping constraints.
+- Temporal boundaries.
+
+For large datasets, preserve split manifests as artifacts rather than placing large arrays in PostgreSQL.
+
+## 6.5 Data Leakage Prevention
+
+The system should support warnings for common leakage risks:
+
+- Test data used during training.
+- Preprocessing fitted on the full dataset before splitting.
+- Duplicate or overlapping samples across splits.
+- Future information used in temporal prediction.
+- Target leakage through features.
+
+Automated warnings are not proof of leakage absence.
+
+---
+
+# 7. MODEL VERSIONING
+
+## 7.1 Model Identity
+
+A model represents a logical model family.
+
+## 7.2 Model Version
+
+A model version represents a specific architecture or parameter state.
+
+Record:
+
+- Model ID.
+- Version ID.
+- Architecture configuration.
+- Parameter count.
+- Input specification.
+- Output specification.
+- Source code reference.
+- Creation timestamp.
+
+## 7.3 Model Artifacts
+
+Store model artifacts in object storage.
+
+Examples:
+
+- State dictionaries.
+- Checkpoints.
+- Exported model files.
+- Architecture configuration.
+- Evaluation outputs.
+
+## 7.4 Model-to-Run Relationship
+
+Every experiment run must identify the model configuration or model version it used.
+
+If the model was created dynamically during the run, preserve its architecture and initialization configuration.
+
+---
+
+# 8. METRIC LOGGING ARCHITECTURE
+
+## 8.1 Metric Types
+
+Support:
+
+- Scalar metrics.
+- Time-series metrics.
+- Per-class metrics.
+- Confusion matrices.
+- Histograms.
+- Evaluation tables.
+- Custom structured metrics.
+
+## 8.2 Metric Record
+
+A metric record should contain:
+
+- Run ID.
+- Metric name.
+- Metric value.
+- Step.
+- Epoch where applicable.
+- Timestamp.
+- Metric split.
+- Metric metadata.
+
+Example:
+
+```json
+{
+  "run_id": "run-uuid",
+  "name": "train_loss",
+  "value": 0.243,
+  "step": 1200,
+  "epoch": 12,
+  "split": "train"
+}
+```
+
+## 8.3 Metric Semantics
+
+Metric names must have consistent definitions.
+
+For example:
+
+- `train_loss` must represent training loss.
+- `validation_loss` must represent validation loss.
+- `test_accuracy` must represent test accuracy.
+
+Do not compare metrics with different definitions as though they were equivalent.
+
+## 8.4 Metric Storage
+
+PostgreSQL should store experiment metadata and queryable metric records.
+
+Large or high-frequency metric streams may require a dedicated time-series strategy later.
+
+The initial implementation should avoid introducing a separate time-series database without measured need.
+
+## 8.5 Metric Logging Reliability
+
+The logging interface must handle:
+
+- Worker interruption.
+- Duplicate submissions.
+- Invalid metric values.
+- Non-finite values.
+- Out-of-order events.
+- High-frequency logging.
+
+Metrics should include an idempotency key or equivalent event identity where duplicate delivery is possible.
+
+## 8.6 Non-Finite Values
+
+NaN and infinite values must not silently become valid metrics.
+
+The system should record the event and mark the run as numerically unstable where appropriate.
+
+---
+
+# 9. ARTIFACT MANAGEMENT
+
+## 9.1 Artifact Types
+
+Support:
+
+- Model checkpoints.
+- Final model weights.
+- Training logs.
+- Evaluation reports.
+- Plots.
+- Dataset split manifests.
+- Configuration snapshots.
+- Environment manifests.
+- Source archives.
+- Research reports.
+
+## 9.2 Storage Architecture
+
+Use:
+
+- PostgreSQL for artifact metadata.
+- S3-compatible object storage for artifact bytes.
+
+Do not store large model weights or checkpoints directly in ordinary relational columns.
+
+## 9.3 Artifact Metadata
+
+Each artifact should include:
+
+- Artifact ID.
+- Run ID.
+- Artifact type.
+- Name.
+- Storage reference.
+- Size.
+- Content checksum.
+- Creation timestamp.
+- Access policy.
+- Retention policy.
+
+## 9.4 Artifact Integrity
+
+Use checksums to detect corruption or unintended changes.
+
+The system should verify checksums during relevant upload, retrieval, or integrity-validation workflows.
+
+## 9.5 Artifact Access
+
+Artifacts must remain private by default.
+
+Access must be checked against the experiment, project, and user permissions.
+
+Presigned URLs must be short-lived and scoped to the intended object and operation.
+
+---
+
+# 10. REPRODUCIBILITY MANIFEST
+
+## 10.1 Purpose
+
+Every completed or sufficiently informative run should produce a reproducibility manifest.
+
+The manifest records the information needed to understand and attempt to recreate the run.
+
+## 10.2 Required Manifest Sections
+
+### Experiment Identity
+
+- Experiment ID.
+- Run ID.
+- Experiment name.
+- Description.
+- Creation time.
+
+### Code Identity
+
+- Source repository.
+- Commit hash where available.
+- Code version.
+- Script or entrypoint.
+- Relevant source archive or immutable reference.
+
+### Data Identity
+
+- Dataset ID.
+- Dataset version.
+- Dataset checksum.
+- Split manifest.
+- Preprocessing configuration.
+
+### Model Identity
+
+- Architecture.
+- Model configuration.
+- Initialization method.
+- Parameter count.
+- Model version.
+
+### Training Configuration
+
+- Optimizer.
+- Learning rate.
+- Batch size.
+- Epoch count.
+- Loss function.
+- Regularization.
+- Scheduler.
+- Gradient clipping.
+- Mixed precision settings.
+
+### Randomness
+
+- Python random seed.
+- NumPy seed.
+- PyTorch seed.
+- CUDA seed configuration where applicable.
+- Data-loader seed configuration.
+- Deterministic operation settings.
+
+### Environment
+
+- Python version.
+- PyTorch version.
+- CUDA version where applicable.
+- Operating system.
+- Container image digest.
+- Dependency lockfile.
+- Hardware information where relevant.
+
+### Execution
+
+- Execution job ID.
+- Worker type.
+- Device.
+- Resource allocation.
+- Start and end times.
+- Final status.
+
+### Results
+
+- Final metrics.
+- Best checkpoint reference.
+- Final checkpoint reference.
+- Evaluation configuration.
+- Artifact references.
+
+## 10.3 Manifest Format
+
+Use a versioned JSON manifest.
+
+The manifest schema must be versioned independently from the application release.
+
+## 10.4 Manifest Immutability
+
+A manifest associated with a completed run must not be silently modified.
+
+If a correction is required, create a new manifest revision with an explicit correction record.
+
+---
+
+# 11. REPRODUCIBILITY LEVELS
+
+The system must distinguish different reproducibility expectations.
+
+## Level 0: Traceable
+
+The experiment has enough metadata to understand what was attempted.
+
+## Level 1: Configuration Reconstructable
+
+The configuration, data version, model definition, and environment are sufficiently recorded to reconstruct the intended experiment.
+
+## Level 2: Operationally Reproducible
+
+The experiment can be rerun using preserved code, data, dependencies, and configuration.
+
+## Level 3: Numerically Reproducible
+
+The rerun produces results within defined numerical tolerances.
+
+## Level 4: Deterministically Reproducible
+
+The rerun produces identical or strictly equivalent results under a defined deterministic environment.
+
+This level may not be achievable across different hardware, library versions, or nondeterministic operations.
+
+## 11.1 Reproducibility Assessment
+
+The system should calculate a reproducibility assessment from available evidence.
+
+It must not claim deterministic reproducibility merely because all metadata fields are populated.
+
+## 11.2 Reproducibility Report
+
+A report should identify:
+
+- Available inputs.
+- Missing inputs.
+- Environment differences.
+- Data integrity status.
+- Determinism limitations.
+- Expected reproduction procedure.
+
+---
+
+# 12. RANDOMNESS AND DETERMINISM
+
+## 12.1 Random Seed Management
+
+The system should support recording and configuring seeds for:
+
+- Python.
+- NumPy.
+- PyTorch.
+- CUDA.
+- Data loaders.
+- Dataset splitting.
+- Model initialization.
+
+## 12.2 Seed Limitations
+
+A seed does not guarantee identical results across all environments.
+
+Differences may arise from:
+
+- Hardware.
+- Parallel execution.
+- Nondeterministic kernels.
+- Library versions.
+- Floating-point reduction order.
+- Distributed communication.
+
+The UI should explain these limitations where relevant.
+
+## 12.3 Deterministic Execution
+
+Where supported, the execution environment may enable deterministic operations.
+
+The system must record:
+
+- Whether deterministic mode was requested.
+- Whether it was successfully enabled.
+- Any unsupported operation.
+- Any performance trade-off.
+
+Determinism should be a deliberate configuration choice, not an undocumented assumption.
+
+---
+
+# 13. EXPERIMENT COMPARISON ENGINE
+
+## 13.1 Purpose
+
+The comparison engine enables users to evaluate multiple experiments under consistent criteria.
+
+## 13.2 Comparison Dimensions
+
+Compare:
+
+- Configuration.
+- Dataset version.
+- Model architecture.
+- Training duration.
+- Metrics.
+- Resource consumption.
+- Parameter count.
+- Reproducibility status.
+
+## 13.3 Comparison Validation
+
+Before comparing metrics, the system should identify important differences.
+
+Examples:
+
+- Different datasets.
+- Different evaluation splits.
+- Different metric definitions.
+- Different preprocessing.
+- Different test sets.
+- Different evaluation conditions.
+
+The system must not imply that two results are directly comparable when their evaluation conditions differ materially.
+
+## 13.4 Visualization
+
+Support:
+
+- Metric tables.
+- Training curves.
+- Validation curves.
+- Configuration diffs.
+- Resource comparison.
+- Confusion matrices.
+- Error analysis.
+
+## 13.5 Baselines
+
+Experiments should support explicit baseline references.
+
+A baseline may be:
+
+- A simple statistical model.
+- A traditional machine-learning model.
+- A previous neural network.
+- A default configuration.
+- A published reference result.
+
+The baseline must be identified and its conditions recorded.
+
+---
+
+# 14. EXPERIMENT SEARCH AND ORGANIZATION
+
+## 14.1 Organization
+
+Users should be able to organize experiments using:
+
+- Projects.
+- Tags.
+- Names.
+- Descriptions.
+- Model references.
+- Dataset references.
+- Status.
+
+## 14.2 Search
+
+Support filtering by:
+
+- Experiment name.
+- Run status.
+- Date.
+- Dataset.
+- Model.
+- Metric.
+- Tags.
+- Project.
+
+## 14.3 Experiment History
+
+The system should preserve experiment history and allow users to inspect previous configurations.
+
+Historical records should not be overwritten by newer experiments.
+
+---
+
+# 15. RESEARCH WORKSPACE INTEGRATION
+
+## 15.1 Research Linkage
+
+Experiments should connect to:
+
+- Research questions.
+- Hypotheses.
+- Experiment plans.
+- Research projects.
+- Research notes.
+- Conclusions.
+
+## 15.2 Evidence References
+
+Research notes should reference specific experiment runs and artifacts.
+
+A conclusion should be traceable to the evidence that supports it.
+
+## 15.3 Negative Results
+
+The system must preserve failed hypotheses and negative results.
+
+A result that does not support the original hypothesis may still provide useful scientific evidence.
+
+## 15.4 Research Integrity
+
+The system should discourage:
+
+- Selective reporting.
+- Unrecorded configuration changes.
+- Cherry-picking runs.
+- Misrepresenting test results.
+- Treating correlation as causation.
+
+The interface should support transparent reporting of experimental conditions.
+
+---
+
+# 16. DATABASE ARCHITECTURE
+
+## 16.1 Core Tables
+
+The experiment tracking system should use the following logical tables:
+
+- experiments.
+- experiment_runs.
+- experiment_configurations.
+- experiment_metrics.
+- experiment_metric_events.
+- experiment_artifacts.
+- experiment_comparisons.
+- reproducibility_manifests.
+- reproducibility_assessments.
+- experiment_tags.
+- experiment_run_tags.
+
+## 16.2 Relationship Overview
+
+```mermaid id="m5j4vb"
+erDiagram
+    EXPERIMENTS ||--o{ EXPERIMENT_RUNS : contains
+    EXPERIMENT_RUNS ||--|| EXPERIMENT_CONFIGURATIONS : captures
+    EXPERIMENT_RUNS ||--o{ EXPERIMENT_METRICS : records
+    EXPERIMENT_RUNS ||--o{ EXPERIMENT_ARTIFACTS : produces
+    EXPERIMENT_RUNS ||--o{ REPRODUCIBILITY_MANIFESTS : preserves
+    EXPERIMENT_RUNS ||--o{ REPRODUCIBILITY_ASSESSMENTS : evaluated_by
+    EXPERIMENTS ||--o{ EXPERIMENT_COMPARISONS : participates
+```
+
+## 16.3 Data Integrity
+
+Use:
+
+- UUID primary keys.
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Appropriate indexes.
+- UTC timestamps.
+- Immutable historical snapshots.
+
+## 16.4 Database Responsibilities
+
+PostgreSQL stores:
+
+- Experiment metadata.
+- Run metadata.
+- Configuration references.
+- Metrics.
+- Artifact metadata.
+- Reproducibility metadata.
+
+Object storage holds large files.
+
+Redis may support queues and temporary coordination but must not become the authoritative experiment database.
+
+## 16.5 Database Alignment
+
+The schema must align with Document 06.
+
+Do not introduce duplicate experiment or artifact entities that conflict with the existing data model.
+
+Where the current schema requires changes, update it through versioned migrations and architecture review.
+
+---
+
+# 17. API ARCHITECTURE
+
+The API must align with Document 07.
+
+## 17.1 Experiment Endpoints
+
+```text
+POST   /api/v1/experiments
+GET    /api/v1/experiments
+GET    /api/v1/experiments/{experiment_id}
+PATCH  /api/v1/experiments/{experiment_id}
+DELETE /api/v1/experiments/{experiment_id}
+```
+
+## 17.2 Run Endpoints
+
+```text
+POST   /api/v1/experiments/{experiment_id}/runs
+GET    /api/v1/experiments/{experiment_id}/runs
+GET    /api/v1/runs/{run_id}
+POST   /api/v1/runs/{run_id}/cancel
+POST   /api/v1/runs/{run_id}/retry
+```
+
+## 17.3 Metrics Endpoints
+
+```text
+GET    /api/v1/runs/{run_id}/metrics
+GET    /api/v1/runs/{run_id}/metrics/{metric_name}
+```
+
+Metric ingestion from workers should use an authenticated internal interface.
+
+## 17.4 Artifact Endpoints
+
+```text
+GET    /api/v1/runs/{run_id}/artifacts
+POST   /api/v1/runs/{run_id}/artifacts
+GET    /api/v1/artifacts/{artifact_id}
+```
+
+Actual artifact transfer may use short-lived storage URLs.
+
+## 17.5 Comparison Endpoints
+
+```text
+POST   /api/v1/experiment-comparisons
+GET    /api/v1/experiment-comparisons/{comparison_id}
+```
+
+## 17.6 Reproducibility Endpoints
+
+```text
+GET    /api/v1/runs/{run_id}/reproducibility
+POST   /api/v1/runs/{run_id}/reproduction-attempts
+GET    /api/v1/reproduction-attempts/{attempt_id}
+```
+
+## 17.7 API Requirements
+
+All endpoints must enforce:
+
+- Authentication.
+- Resource-level authorization.
+- Input validation.
+- Rate limits where appropriate.
+- Idempotency for retryable operations.
+- Audit logging for sensitive actions.
+
+---
+
+# 18. FRONTEND EXPERIMENT TRACKER
+
+## 18.1 Experiment Overview
+
+Display:
+
+- Name.
+- Description.
+- Project.
+- Status.
+- Number of runs.
+- Best result.
+- Latest result.
+- Reproducibility assessment.
+
+## 18.2 Run Detail View
+
+Display:
+
+- Configuration.
+- Dataset.
+- Model.
+- Environment.
+- Metrics.
+- Logs.
+- Artifacts.
+- Reproducibility manifest.
+- Failure information.
+
+## 18.3 Comparison View
+
+Display selected runs side by side.
+
+The interface should highlight configuration and evaluation differences.
+
+## 18.4 Reproduction Interface
+
+Users should be able to:
+
+1. Open a completed run.
+2. Inspect its manifest.
+3. Identify missing dependencies or artifacts.
+4. Create a reproduction attempt.
+5. Compare the new result with the original.
+6. Record differences.
+
+The reproduction attempt must remain a separate run.
+
+---
+
+# 19. SECURITY AND ACCESS CONTROL
+
+## 19.1 Experiment Ownership
+
+Every experiment must have an owner or authorized project scope.
+
+## 19.2 Resource Authorization
+
+The backend must verify access to:
+
+- Experiments.
+- Runs.
+- Datasets.
+- Models.
+- Artifacts.
+- Research projects.
+
+Do not trust user-supplied ownership identifiers.
+
+## 19.3 Artifact Security
+
+Artifacts must be:
+
+- Private by default.
+- Access-controlled.
+- Integrity-checked.
+- Scanned where appropriate.
+- Protected against unauthorized modification.
+
+## 19.4 Sensitive Data
+
+Experiments may contain sensitive datasets, code, or research results.
+
+Apply the data classification and retention rules defined in Document 11.
+
+## 19.5 Worker Trust
+
+Workers must not be trusted to submit arbitrary metadata as authoritative.
+
+The backend should validate:
+
+- Run ownership.
+- Metric names and types.
+- Artifact permissions.
+- Allowed storage locations.
+- Job identity.
+
+---
+
+# 20. PERFORMANCE AND SCALABILITY
+
+## 20.1 Initial Scale
+
+The initial implementation should support:
+
+- Multiple users.
+- Multiple experiments per user.
+- Multiple runs per experiment.
+- Moderate metric logging frequency.
+- Large model artifacts in object storage.
+
+## 20.2 Metric Volume
+
+High-frequency metrics may create substantial database volume.
+
+The initial design should:
+
+- Avoid logging every internal tensor by default.
+- Use configurable logging frequency.
+- Store large diagnostic outputs as artifacts.
+- Index commonly queried metric fields.
+- Establish retention policies.
+
+## 20.3 Future Scaling
+
+Potential future extensions:
+
+- Dedicated time-series storage.
+- Distributed experiment workers.
+- Advanced experiment search.
+- Large-scale artifact indexing.
+- Remote GPU execution.
+- Multi-node training integration.
+
+Do not implement these until measured requirements justify them.
+
+---
+
+# 21. TESTING AND VALIDATION
+
+## 21.1 Unit Tests
+
+Test:
+
+- Configuration validation.
+- Metric validation.
+- Manifest generation.
+- Reproducibility assessment.
+- Comparison logic.
+- Artifact metadata validation.
+
+## 21.2 Integration Tests
+
+Test:
+
+- Experiment creation.
+- Run submission.
+- Worker metric logging.
+- Artifact registration.
+- Dataset linkage.
+- Model linkage.
+- Manifest creation.
+- Run completion.
+
+## 21.3 Reproducibility Tests
+
+Create controlled experiments with known configurations.
+
+Validate:
+
+- Same configuration produces expected behavior.
+- Dataset checksums remain stable.
+- Configuration snapshots remain immutable.
+- Reproduction attempts create separate records.
+- Numerical differences are measured correctly.
+
+## 21.4 Failure Tests
+
+Test:
+
+- Worker interruption.
+- Missing artifact.
+- Corrupted artifact.
+- Invalid metric.
+- Non-finite loss.
+- Dataset version unavailable.
+- Dependency mismatch.
+- Job timeout.
+- Partial checkpoint recovery.
+
+## 21.5 Acceptance Tests
+
+The system must demonstrate that:
+
+1. Every run has a unique identity.
+2. Every run captures its effective configuration.
+3. Dataset and model versions are recorded.
+4. Metrics are linked to the correct run.
+5. Artifacts are linked to the correct run.
+6. Failed runs preserve useful evidence.
+7. Reproduction attempts do not overwrite original runs.
+8. Comparisons identify important configuration differences.
+9. Reproducibility assessments explain limitations.
+10. Access control is enforced for all experiment resources.
+
+---
+
+# 22. IMPLEMENTATION ROADMAP
+
+## Phase 1: Core Experiment Records
+
+Implement:
+
+- Experiment entity.
+- Experiment run entity.
+- Configuration snapshots.
+- Run lifecycle integration.
+- Basic experiment API.
+
+## Phase 2: Metric Logging
+
+Implement:
+
+- Metric schema.
+- Worker logging interface.
+- Metric validation.
+- Training and validation curves.
+- Basic metric queries.
+
+## Phase 3: Artifact Management
+
+Implement:
+
+- Artifact metadata.
+- Object storage integration.
+- Checkpoint registration.
+- Artifact integrity checks.
+- Authorized artifact access.
+
+## Phase 4: Reproducibility Manifest
+
+Implement:
+
+- Manifest schema.
+- Environment capture.
+- Dataset and model references.
+- Seed capture.
+- Manifest generation.
+- Reproducibility assessment.
+
+## Phase 5: Experiment Comparison
+
+Implement:
+
+- Run selection.
+- Configuration diff.
+- Metric comparison.
+- Training curve comparison.
+- Baseline references.
+
+## Phase 6: Research Integration
+
+Implement:
+
+- Research question references.
+- Hypothesis linkage.
+- Research notebook references.
+- Evidence citations.
+- Reproduction workflows.
+
+## Phase 7: Operational Maturity
+
+Implement:
+
+- Retention policies.
+- Metric volume controls.
+- Advanced search.
+- Reproduction reporting.
+- Performance optimization.
+- Operational monitoring.
+
+---
+
+# 23. MVP SCOPE
+
+## 23.1 MVP Features
+
+The first experiment tracking release must include:
+
+- Experiment creation.
+- Experiment runs.
+- Configuration snapshots.
+- Dataset version references.
+- Model version references.
+- Training and validation metrics.
+- Execution job linkage.
+- Artifact metadata.
+- Basic reproducibility manifest.
+- Run detail view.
+- Basic experiment comparison.
+
+## 23.2 Post-MVP Features
+
+Later releases may include:
+
+- Advanced reproducibility assessment.
+- Distributed experiment tracking.
+- Dedicated time-series storage.
+- Advanced statistical comparison.
+- Automated experiment recommendations.
+- Large-scale artifact search.
+- Advanced research evidence management.
+
+## 23.3 MVP Exclusions
+
+Do not initially build:
+
+- A complete commercial experiment tracking clone.
+- Complex distributed metadata infrastructure.
+- Multiple redundant tracking databases.
+- Unnecessary real-time metric streaming.
+- Automatic claims of scientific reproducibility.
+
+---
+
+# 24. ACCEPTANCE CRITERIA
+
+The experiment tracking system is ready for release when:
+
+1. Experiments and runs are separate entities.
+2. Run configurations are immutable after execution begins.
+3. Dataset versions are traceable.
+4. Model versions are traceable.
+5. Metrics are recorded with consistent semantics.
+6. Artifacts are stored outside PostgreSQL.
+7. Artifact metadata includes integrity information.
+8. Every run can produce a reproducibility manifest.
+9. Reproducibility levels are represented accurately.
+10. Randomness and environment information are captured.
+11. Failed runs preserve diagnostic evidence.
+12. Experiment comparisons identify relevant differences.
+13. Research records can reference experiment evidence.
+14. Access control is enforced.
+15. Metric logging is validated and resilient.
+16. The frontend distinguishes original runs from reproduction attempts.
+17. The system avoids unsupported reproducibility claims.
+18. The implementation aligns with Documents 06, 07, 09, and 11.
+
+---
+
+# 25. FINAL ARCHITECTURAL DECISIONS
+
+The following decisions establish the baseline:
+
+1. Experiments are logical investigations.
+2. Runs are individual execution attempts.
+3. Execution jobs are infrastructure-level workloads.
+4. Configuration snapshots are immutable.
+5. Dataset and model versions are explicitly referenced.
+6. PostgreSQL stores experiment metadata and queryable metrics.
+7. Object storage stores large artifacts.
+8. Reproducibility manifests are versioned.
+9. Random seeds are recorded but do not guarantee deterministic outcomes.
+10. Reproduction attempts create new run records.
+11. Metric semantics must be consistent.
+12. Failed experiments preserve useful evidence.
+13. Comparisons must account for differences in data and evaluation conditions.
+14. Research conclusions must reference supporting evidence.
+15. Reproducibility is assessed through evidence and limitations.
+16. The initial system remains a modular part of the Academy backend.
+17. Dedicated infrastructure is introduced only when measured scale requires it.
+
+---
+
+# 26. CONCLUSION
+
+Experiment tracking is the Academy's evidence infrastructure.
+
+Without it, training becomes a sequence of disconnected executions.
+
+With it, training becomes a structured engineering and research process.
+
+The system must preserve not only the final metric, but also the conditions under which that metric was produced.
+
+A model result should be connected to its configuration, data, code, environment, execution history, and artifacts.
+
+The Academy should enable learners to investigate a result, reproduce it where possible, understand differences, and make conclusions based on evidence.
+
+The governing principle is:
+
+**A result without traceable experimental conditions is an observation. A result with preserved conditions, validated methodology, and reproducible evidence becomes a reliable engineering or research contribution.**
+
+**End of Document 14.**

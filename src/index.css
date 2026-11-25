@@ -1,0 +1,240 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Tactile Studio Paper Light Palette */
+    --paper: #f4ebe0;
+    --paper-2: #f7efe4;
+    --sheet: #f9f2e8;
+    --card: #f8f0e6;
+    --card-2: #f1e8db;
+    --line: #ddd3c5;
+    --line-soft: #e6ddd0;
+    --line-strong: #c6bbac;
+    --ink: #1d1b18;
+    --ink-2: #34302b;
+    --muted: #6f6961;
+    --muted-2: #8b847a;
+
+    /* Domain Semantic Accents */
+    --pop-bg: #cfe3b2;
+    --pop-bg-hover: #c0d99e;
+    --pop-highlight: rgba(255, 255, 255, 0.55);
+    --drop: #1d1b18;
+    --pop-shadow: 1.5px 2.5px 0 var(--drop);
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 0 rgba(80, 60, 35, 0.06), 0 10px 22px -16px rgba(80, 60, 35, 0.32);
+
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --emerald: #2f8a43;
+    --emerald-soft: #dff0de;
+    --amber: #b8602f;
+    --amber-soft: #fcdcbd;
+    --error: #c23934;
+    --error-soft: #fde8e7;
+    --info: #0369a1;
+    --info-soft: #e0f2fe;
+    --violet: #5a43a6;
+    --violet-soft: #e7ddf5;
+    --teal: #1d7066;
+    --teal-soft: #d7efe9;
+    --sand: #a4824e;
+    --sand-soft: #f6e6c9;
+  }
+
+  :root.dark,
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #211e1a;
+    --paper-2: #25211c;
+    --sheet: #28241f;
+    --card: #26231e;
+    --card-2: #1f1c18;
+    --line: #3a342c;
+    --line-soft: #2e2923;
+    --line-strong: #534b40;
+    --ink: #efe6d6;
+    --ink-2: #ddd3c2;
+    --muted: #a3998b;
+    --muted-2: #8d7f6c;
+
+    --pop-bg: #3f4c2b;
+    --pop-bg-hover: #4b5b34;
+    --pop-highlight: rgba(255, 240, 220, 0.08);
+    --drop: #050403;
+    --pop-shadow: 1.5px 2.5px 0 var(--drop);
+    --card-shadow: inset 0 1px 0 rgba(255, 240, 220, 0.04), 0 1px 0 rgba(0, 0, 0, 0.25), 0 10px 24px -16px rgba(0, 0, 0, 0.65);
+
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --emerald: #7fc278;
+    --emerald-soft: rgba(127, 194, 120, 0.16);
+    --amber: #e8834d;
+    --amber-soft: rgba(232, 131, 77, 0.16);
+    --error: #f87171;
+    --error-soft: rgba(248, 113, 113, 0.16);
+    --info: #38bdf8;
+    --info-soft: rgba(56, 189, 248, 0.16);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --teal: #5eead4;
+    --teal-soft: rgba(42, 157, 143, 0.16);
+    --sand: #d5b07a;
+    --sand-soft: rgba(213, 176, 122, 0.14);
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Studio Surfaces & Tactile Controls */
+.studio-canvas {
+  background: radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.25), transparent 60%), var(--paper);
+  position: relative;
+}
+
+:root.dark .studio-canvas {
+  background: radial-gradient(120% 80% at 50% 0%, rgba(255, 240, 220, 0.025), transparent 60%), var(--paper);
+}
+
+.studio-card {
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+}
+
+.studio-card-inset {
+  background-color: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.studio-topbar {
+  background-color: var(--paper-2);
+  border-bottom: 1px solid var(--line-strong);
+  box-shadow: 0 1px 0 var(--pop-highlight), 0 8px 18px -16px rgba(80, 60, 35, 0.4);
+}
+
+:root.dark .studio-topbar {
+  box-shadow: 0 1px 0 var(--pop-highlight), 0 8px 18px -16px rgba(0, 0, 0, 0.8);
+}
+
+.btn-pop {
+  background-color: var(--pop-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: inset 0 1px 0 var(--pop-highlight), var(--pop-shadow);
+  border-radius: 8px;
+  font-weight: 700;
+  transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.1s ease;
+}
+
+.btn-pop:hover {
+  background-color: var(--pop-bg-hover);
+}
+
+.btn-pop:active {
+  transform: translate(1px, 1.5px);
+  box-shadow: inset 0 1px 0 var(--pop-highlight), 0.5px 1px 0 var(--drop);
+}
+
+.btn-studio {
+  background-color: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-studio:hover {
+  background-color: var(--card-2);
+  border-color: var(--ink-2);
+}
+
+.brand-highlight {
+  background: linear-gradient(transparent 58%, rgba(178, 212, 145, 0.78) 58%);
+  padding: 0 2px;
+}
+
+:root.dark .brand-highlight {
+  background: linear-gradient(transparent 58%, rgba(104, 146, 64, 0.65) 58%);
+}
+
+/* Custom hairline scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(111, 105, 97, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(111, 105, 97, 0.48);
+}
+
+/* WCAG 2.2 AA Focus, Skip Link & Reduced Motion Support */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--pop-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

@@ -1,0 +1,1532 @@
+# DOCUMENT 06: DATABASE ARCHITECTURE & DATA MODEL SPECIFICATION
+## Neural Network Engineering Academy
+
+**Document Number:** 06  
+**Document Type:** Database Architecture and Technical Data Model  
+**Status:** Proposed Engineering Baseline  
+**Primary Database:** PostgreSQL  
+**ORM:** SQLAlchemy  
+**Migration Tool:** Alembic  
+**Artifact Storage:** S3-compatible object storage  
+**Architecture:** Modular Monolith with Domain-Owned Data  
+**Related Documents:** 01, 02, 03, 04 and 05
+
+---
+
+# 1. DOCUMENT PURPOSE
+
+This document defines the database architecture and data model for the Neural Network Engineering Academy.
+
+It establishes:
+
+- Database responsibilities.
+- Data ownership boundaries.
+- Entity relationships.
+- Relational schema.
+- Primary and foreign keys.
+- Constraints and indexes.
+- Data integrity rules.
+- Experiment and execution records.
+- Learning progress and competency records.
+- Dataset and model metadata.
+- Research records.
+- Artifact storage references.
+- Database migrations.
+- Backup and recovery.
+- Data retention and governance.
+
+The objective is to create a database capable of supporting the complete Academy without requiring major structural redesign as the platform evolves.
+
+The database must support four major domains:
+
+1. Learning.
+2. Simulation.
+3. Engineering.
+4. Research.
+
+These domains must share relevant information without becoming tightly coupled.
+
+# 2. DATABASE ARCHITECTURE DECISIONS
+
+## 2.1 Primary database
+
+Use PostgreSQL as the authoritative relational database.
+
+Reasons:
+
+- Relational integrity.
+- Transaction support.
+- Foreign key constraints.
+- Advanced indexing.
+- JSONB support for structured configurations.
+- Reliable concurrent access.
+- Mature migration tooling.
+- Strong Python integration.
+- Suitable support for complex relationships.
+
+PostgreSQL is the authoritative source for persistent application records.
+
+## 2.2 Object storage
+
+Use S3-compatible object storage for large binary files.
+
+Examples:
+
+- Dataset files.
+- Model weights.
+- Model checkpoints.
+- Training artifacts.
+- Exported notebooks.
+- Large experiment outputs.
+- Research attachments.
+- Generated visualizations.
+
+PostgreSQL stores metadata and references to these files, not the files themselves in ordinary application workflows.
+
+## 2.3 Redis
+
+Redis may support:
+
+- Job queue coordination.
+- Temporary execution state.
+- Caching.
+- Rate limiting.
+- Short-lived coordination data.
+
+Redis must not be the authoritative database for learning progress, experiment records, or model metadata.
+
+## 2.4 Data ownership principle
+
+Each application domain owns its records and controls how they are changed.
+
+| Domain | Data ownership |
+|---|---|
+| Identity | Users, roles, sessions and permissions |
+| Learning | Modules, lessons, concepts and progress |
+| Laboratory | Laboratory definitions and experiment activities |
+| Assessment | Challenges, attempts and assessment results |
+| Engineering | Datasets, models and execution metadata |
+| Research | Research projects, hypotheses and research relationships |
+| Storage | Artifact metadata and storage references |
+| Audit | Security and administrative events |
+
+The modular monolith may initially use one PostgreSQL database.
+
+Logical domain ownership must still be enforced in the application architecture.
+
+# 3. DATABASE DESIGN PRINCIPLES
+
+The following principles govern the schema.
+
+## 3.1 Referential integrity
+
+Every relationship between persistent records must be explicitly defined.
+
+Use:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Appropriate deletion policies.
+
+Do not depend exclusively on frontend validation for data integrity.
+
+## 3.2 Normalization
+
+Use relational normalization for core application data.
+
+Avoid storing the same authoritative information in multiple tables without a clear reason.
+
+For example, a user's email should not be independently editable in every experiment record.
+
+However, experiment snapshots may intentionally preserve historical information needed for reproducibility.
+
+## 3.3 JSONB usage
+
+JSONB is appropriate for flexible configurations such as:
+
+- Model architecture parameters.
+- Hyperparameter configurations.
+- Experiment settings.
+- Evaluation metric summaries.
+- Execution environment descriptions.
+
+JSONB must not replace relational modeling for important entities that require independent ownership, querying, relationships, or constraints.
+
+## 3.4 Immutable historical records
+
+Some records should preserve historical state.
+
+Examples:
+
+- Completed execution results.
+- Finalized experiment configurations.
+- Published curriculum versions.
+- Research conclusions.
+- Assessment attempt history.
+
+Use versioning or append-only records where historical integrity matters.
+
+Do not silently overwrite historical experiment information.
+
+## 3.5 Time and identifiers
+
+Use:
+
+- UUID primary keys for application entities.
+- `TIMESTAMPTZ` for timestamps.
+- UTC for persisted timestamps.
+- Explicit timezone conversion in the frontend.
+
+Use consistent naming conventions.
+
+Recommended:
+
+- Table names: plural `snake_case`.
+- Column names: `snake_case`.
+- Primary keys: `id`.
+- Foreign keys: `{entity}_id`.
+- Timestamps: `created_at`, `updated_at`.
+
+# 4. HIGH-LEVEL DATABASE DOMAIN MODEL
+
+The Academy database contains the following logical domains.
+
+```mermaid
+flowchart TD
+    ID["Identity Domain"]
+    LE["Learning Domain"]
+    LAB["Laboratory Domain"]
+    AS["Assessment Domain"]
+    ENG["Engineering Domain"]
+    RES["Research Domain"]
+    ART["Artifact Domain"]
+    AUD["Audit Domain"]
+
+    ID --> LE
+    ID --> LAB
+    ID --> AS
+    ID --> ENG
+    ID --> RES
+
+    LE --> LAB
+    LE --> AS
+    LAB --> ENG
+    ENG --> RES
+    ENG --> ART
+    RES --> ART
+    ID --> AUD
+    ENG --> AUD
+```
+
+This diagram describes domain relationships, not necessarily direct database foreign keys between every domain.
+
+# 5. IDENTITY AND ACCESS MANAGEMENT SCHEMA
+
+## 5.1 users
+
+Stores application user identities.
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | UUID | Primary key |
+| email | VARCHAR(255) | Unique, not null |
+| username | VARCHAR(100) | Unique, nullable |
+| password_hash | TEXT | Nullable for external identity providers |
+| display_name | VARCHAR(150) | Not null |
+| status | VARCHAR(30) | Not null |
+| email_verified_at | TIMESTAMPTZ | Nullable |
+| created_at | TIMESTAMPTZ | Not null |
+| updated_at | TIMESTAMPTZ | Not null |
+
+Possible statuses:
+
+- ACTIVE
+- PENDING_VERIFICATION
+- SUSPENDED
+- DISABLED
+
+Never store plaintext passwords.
+
+## 5.2 roles
+
+Stores application roles.
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | UUID | Primary key |
+| name | VARCHAR(50) | Unique, not null |
+| description | TEXT | Nullable |
+| created_at | TIMESTAMPTZ | Not null |
+
+Initial roles:
+
+- LEARNER
+- INSTRUCTOR
+- ADMINISTRATOR
+
+## 5.3 user_roles
+
+Associates users with roles.
+
+| Column | Type | Constraints |
+|---|---|---|
+| user_id | UUID | FK users.id |
+| role_id | UUID | FK roles.id |
+| assigned_at | TIMESTAMPTZ | Not null |
+
+Composite primary key:
+
+`(user_id, role_id)`
+
+## 5.4 user_sessions
+
+Stores session metadata when database-backed session management is used.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| user_id | UUID |
+| session_token_hash | TEXT |
+| expires_at | TIMESTAMPTZ |
+| revoked_at | TIMESTAMPTZ |
+| created_at | TIMESTAMPTZ |
+
+Store token hashes rather than raw session tokens.
+
+Do not use this table to duplicate every authentication provider's internal session data.
+
+# 6. LEARNING AND CURRICULUM SCHEMA
+
+The Learning Engine requires a structured representation of the curriculum.
+
+## 6.1 courses
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| title | VARCHAR(200) |
+| slug | VARCHAR(200) |
+| description | TEXT |
+| difficulty | VARCHAR(30) |
+| status | VARCHAR(30) |
+| version | INTEGER |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## 6.2 modules
+
+A course contains modules.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| course_id | UUID |
+| title | VARCHAR(200) |
+| description | TEXT |
+| sequence_number | INTEGER |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+
+Foreign key:
+
+`course_id → courses.id`
+
+Unique constraint:
+
+`(course_id, sequence_number)`
+
+## 6.3 lessons
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| module_id | UUID |
+| title | VARCHAR(200) |
+| slug | VARCHAR(200) |
+| content | JSONB |
+| learning_objectives | JSONB |
+| difficulty_level | SMALLINT |
+| sequence_number | INTEGER |
+| estimated_minutes | INTEGER |
+| version | INTEGER |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+The content field may hold structured lesson sections.
+
+However, lesson content must follow a validated content schema rather than accepting arbitrary unstructured JSON.
+
+## 6.4 concepts
+
+Stores reusable technical concepts.
+
+Examples:
+
+- Artificial neuron.
+- Weight.
+- Bias.
+- Gradient.
+- Activation function.
+- Tensor.
+- Backpropagation.
+- Optimizer.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| name | VARCHAR(200) |
+| slug | VARCHAR(200) |
+| simple_definition | TEXT |
+| technical_definition | TEXT |
+| practical_example | TEXT |
+| domain | VARCHAR(100) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## 6.5 lesson_concepts
+
+Many lessons may reference many concepts.
+
+| Column | Type |
+|---|---|
+| lesson_id | UUID |
+| concept_id | UUID |
+| importance | VARCHAR(30) |
+
+Composite primary key:
+
+`(lesson_id, concept_id)`
+
+## 6.6 concept_prerequisites
+
+Defines prerequisite relationships between concepts.
+
+| Column | Type |
+|---|---|
+| concept_id | UUID |
+| prerequisite_concept_id | UUID |
+
+Both columns reference `concepts.id`.
+
+Example:
+
+Calculus prerequisites may include derivatives and functions.
+
+A cycle-detection validation must prevent invalid prerequisite loops.
+
+## 6.7 glossary_terms
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| concept_id | UUID |
+| term | VARCHAR(200) |
+| pronunciation | VARCHAR(200) |
+| explanation | TEXT |
+| technical_notes | TEXT |
+| created_at | TIMESTAMPTZ |
+
+A concept may have multiple glossary terms or aliases where necessary.
+
+# 7. LEARNER PROGRESS AND COMPETENCY SCHEMA
+
+The Academy must distinguish exposure from demonstrated competence.
+
+## 7.1 learning_progress
+
+Tracks user progress through learning content.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| user_id | UUID |
+| lesson_id | UUID |
+| status | VARCHAR(30) |
+| started_at | TIMESTAMPTZ |
+| completed_at | TIMESTAMPTZ |
+| last_accessed_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+Unique constraint:
+
+`(user_id, lesson_id)`
+
+Possible statuses:
+
+- NOT_STARTED
+- IN_PROGRESS
+- COMPLETED
+- NEEDS_REVIEW
+
+Completion does not automatically establish mastery.
+
+## 7.2 learner_competencies
+
+Tracks demonstrated skills.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| user_id | UUID |
+| concept_id | UUID |
+| competency_level | VARCHAR(30) |
+| evidence_count | INTEGER |
+| last_demonstrated_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+Unique constraint:
+
+`(user_id, concept_id)`
+
+## 7.3 competency_evidence
+
+Stores individual evidence supporting a competency decision.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| user_id | UUID |
+| concept_id | UUID |
+| evidence_type | VARCHAR(50) |
+| source_id | UUID |
+| independent_performance | BOOLEAN |
+| score | NUMERIC(6,3) |
+| evidence_metadata | JSONB |
+| recorded_at | TIMESTAMPTZ |
+
+The source identifier must be interpreted according to the evidence type.
+
+Where strict relational integrity is required, use explicit source relationships or a normalized evidence-source association rather than relying only on a polymorphic identifier.
+
+## 7.4 learning_recommendations
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| user_id | UUID |
+| recommendation_type | VARCHAR(50) |
+| target_type | VARCHAR(50) |
+| target_id | UUID |
+| explanation | TEXT |
+| priority | SMALLINT |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+
+Recommendations must explain why they were generated.
+
+# 8. LABORATORY AND EXPERIMENT DEFINITION SCHEMA
+
+## 8.1 laboratories
+
+Defines reusable laboratories.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| lesson_id | UUID |
+| title | VARCHAR(200) |
+| description | TEXT |
+| learning_objectives | JSONB |
+| supported_modes | JSONB |
+| difficulty_level | SMALLINT |
+| execution_type | VARCHAR(50) |
+| version | INTEGER |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+
+Execution types:
+
+- BROWSER_SIMULATION
+- PYTHON_EXECUTION
+- PYTORCH_EXECUTION
+- RECORDED_DEMONSTRATION
+
+## 8.2 laboratory_sessions
+
+Tracks an individual learner's laboratory session.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| laboratory_id | UUID |
+| user_id | UUID |
+| learning_mode | VARCHAR(30) |
+| difficulty_level | SMALLINT |
+| session_state | JSONB |
+| status | VARCHAR(30) |
+| started_at | TIMESTAMPTZ |
+| ended_at | TIMESTAMPTZ |
+
+The session state should contain only appropriate resumable interaction data.
+
+Do not treat it as a replacement for experiment records.
+
+## 8.3 experiment_definitions
+
+Stores reusable experiment templates.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| laboratory_id | UUID |
+| title | VARCHAR(200) |
+| description | TEXT |
+| configuration_schema | JSONB |
+| default_configuration | JSONB |
+| expected_observations | JSONB |
+| validation_rules | JSONB |
+| version | INTEGER |
+| created_at | TIMESTAMPTZ |
+
+The configuration schema must be validated before execution.
+
+## 8.4 learner_experiments
+
+Stores individual experiment instances.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| user_id | UUID |
+| experiment_definition_id | UUID |
+| laboratory_session_id | UUID |
+| title | VARCHAR(200) |
+| objective | TEXT |
+| hypothesis | TEXT |
+| configuration_snapshot | JSONB |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+This table represents the learner's experiment record.
+
+## 8.5 experiment_predictions
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| experiment_id | UUID |
+| prediction | JSONB |
+| explanation | TEXT |
+| submitted_at | TIMESTAMPTZ |
+
+Predictions must remain distinguishable from actual execution results.
+
+## 8.6 experiment_results
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| experiment_id | UUID |
+| execution_job_id | UUID |
+| result_data | JSONB |
+| metrics | JSONB |
+| summary | TEXT |
+| created_at | TIMESTAMPTZ |
+
+Do not store extremely large tensors or datasets directly in result JSON.
+
+Store large outputs as artifacts and reference their metadata.
+
+# 9. ASSESSMENT AND HINT SYSTEM SCHEMA
+
+## 9.1 challenges
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| lesson_id | UUID |
+| laboratory_id | UUID |
+| title | VARCHAR(200) |
+| description | TEXT |
+| challenge_type | VARCHAR(50) |
+| difficulty_level | SMALLINT |
+| assessment_rules | JSONB |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+
+## 9.2 challenge_attempts
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| challenge_id | UUID |
+| user_id | UUID |
+| submitted_answer | JSONB |
+| score | NUMERIC(6,3) |
+| passed | BOOLEAN |
+| independent_performance | BOOLEAN |
+| feedback | JSONB |
+| submitted_at | TIMESTAMPTZ |
+
+Do not overwrite previous attempts.
+
+Every attempt should remain independently inspectable.
+
+## 9.3 hints
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| challenge_id | UUID |
+| hint_level | SMALLINT |
+| content | TEXT |
+| created_at | TIMESTAMPTZ |
+
+## 9.4 hint_usage
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| challenge_attempt_id | UUID |
+| hint_id | UUID |
+| viewed_at | TIMESTAMPTZ |
+
+This allows the platform to distinguish independent from assisted performance.
+
+# 10. DATASET MANAGEMENT SCHEMA
+
+Datasets are important engineering assets.
+
+A dataset must have metadata, ownership, versioning, and controlled storage references.
+
+## 10.1 datasets
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| owner_id | UUID |
+| name | VARCHAR(200) |
+| description | TEXT |
+| dataset_type | VARCHAR(50) |
+| visibility | VARCHAR(30) |
+| current_version_id | UUID |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## 10.2 dataset_versions
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| dataset_id | UUID |
+| version_number | INTEGER |
+| storage_object_id | UUID |
+| file_format | VARCHAR(50) |
+| size_bytes | BIGINT |
+| checksum_sha256 | VARCHAR(64) |
+| row_count | BIGINT |
+| feature_metadata | JSONB |
+| preprocessing_metadata | JSONB |
+| created_at | TIMESTAMPTZ |
+
+Unique constraint:
+
+`(dataset_id, version_number)`
+
+A dataset version must be immutable after publication.
+
+A new modification should create a new version.
+
+## 10.3 dataset_access
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| dataset_id | UUID |
+| user_id | UUID |
+| permission | VARCHAR(30) |
+| granted_by | UUID |
+| created_at | TIMESTAMPTZ |
+
+Permissions may include:
+
+- READ.
+- USE_IN_EXPERIMENT.
+- EDIT.
+- MANAGE.
+
+Actual access rules must be enforced by the backend.
+
+# 11. MODEL MANAGEMENT SCHEMA
+
+## 11.1 models
+
+Stores model metadata.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| owner_id | UUID |
+| name | VARCHAR(200) |
+| description | TEXT |
+| framework | VARCHAR(50) |
+| architecture_type | VARCHAR(100) |
+| visibility | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## 11.2 model_versions
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| model_id | UUID |
+| version_number | INTEGER |
+| architecture_config | JSONB |
+| parameter_count | BIGINT |
+| model_artifact_id | UUID |
+| training_experiment_id | UUID |
+| created_at | TIMESTAMPTZ |
+
+Unique constraint:
+
+`(model_id, version_number)`
+
+## 11.3 model_evaluations
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| model_version_id | UUID |
+| dataset_version_id | UUID |
+| evaluation_metrics | JSONB |
+| evaluation_config | JSONB |
+| execution_job_id | UUID |
+| created_at | TIMESTAMPTZ |
+
+Evaluation records must identify which model version and dataset version were used.
+
+# 12. EXECUTION JOB MANAGEMENT SCHEMA
+
+Execution jobs are essential to the hybrid architecture.
+
+## 12.1 execution_jobs
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| owner_id | UUID |
+| experiment_id | UUID |
+| execution_type | VARCHAR(50) |
+| status | VARCHAR(30) |
+| configuration | JSONB |
+| resource_policy | JSONB |
+| worker_reference | VARCHAR(200) |
+| queued_at | TIMESTAMPTZ |
+| started_at | TIMESTAMPTZ |
+| completed_at | TIMESTAMPTZ |
+| failure_category | VARCHAR(50) |
+| failure_summary | TEXT |
+| created_at | TIMESTAMPTZ |
+
+Possible execution statuses:
+
+- CREATED
+- QUEUED
+- PREPARING
+- RUNNING
+- COMPLETED
+- FAILED
+- CANCEL_REQUESTED
+- CANCELLED
+- TIMED_OUT
+
+## 12.2 execution_job_events
+
+Stores execution lifecycle transitions.
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| execution_job_id | UUID |
+| previous_status | VARCHAR(30) |
+| new_status | VARCHAR(30) |
+| event_type | VARCHAR(50) |
+| event_metadata | JSONB |
+| created_at | TIMESTAMPTZ |
+
+This provides a history of job state changes.
+
+## 12.3 execution_logs
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| execution_job_id | UUID |
+| log_level | VARCHAR(20) |
+| message | TEXT |
+| sequence_number | BIGINT |
+| created_at | TIMESTAMPTZ |
+
+For large execution logs, consider object storage rather than keeping every log line in PostgreSQL.
+
+Never store secrets or unrestricted environment variables in logs.
+
+# 13. ARTIFACT STORAGE METADATA
+
+## 13.1 storage_objects
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| owner_id | UUID |
+| object_key | TEXT |
+| storage_provider | VARCHAR(50) |
+| content_type | VARCHAR(150) |
+| size_bytes | BIGINT |
+| checksum_sha256 | VARCHAR(64) |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+
+The object key must be opaque and must not expose private user information.
+
+## 13.2 artifact_references
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| storage_object_id | UUID |
+| artifact_type | VARCHAR(50) |
+| source_entity_type | VARCHAR(50) |
+| source_entity_id | UUID |
+| created_at | TIMESTAMPTZ |
+
+Artifact references connect stored files to application entities.
+
+Where strong relational integrity is required, use explicit association tables for important artifact relationships instead of relying exclusively on polymorphic references.
+
+## 13.3 Artifact lifecycle
+
+Recommended states:
+
+- PENDING_UPLOAD
+- AVAILABLE
+- QUARANTINED
+- DELETING
+- DELETED
+- FAILED
+
+Only authorized, validated artifacts should become available for normal application access.
+
+# 14. RESEARCH MANAGEMENT SCHEMA
+
+## 14.1 research_projects
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| owner_id | UUID |
+| title | VARCHAR(250) |
+| abstract | TEXT |
+| research_area | VARCHAR(150) |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## 14.2 research_members
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| research_project_id | UUID |
+| user_id | UUID |
+| permission | VARCHAR(30) |
+| joined_at | TIMESTAMPTZ |
+
+## 14.3 research_questions
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| research_project_id | UUID |
+| question | TEXT |
+| rationale | TEXT |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+
+## 14.4 hypotheses
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| research_question_id | UUID |
+| statement | TEXT |
+| independent_variables | JSONB |
+| dependent_variables | JSONB |
+| controls | JSONB |
+| expected_outcome | TEXT |
+| status | VARCHAR(30) |
+| created_at | TIMESTAMPTZ |
+
+## 14.5 research_experiments
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| research_project_id | UUID |
+| hypothesis_id | UUID |
+| learner_experiment_id | UUID |
+| experiment_role | VARCHAR(50) |
+| created_at | TIMESTAMPTZ |
+
+This association connects general engineering experiments to research projects.
+
+A research experiment should preserve its relationship to the original hypothesis and project.
+
+# 15. LABORATORY NOTEBOOK SCHEMA
+
+## 15.1 laboratory_notebooks
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| owner_id | UUID |
+| title | VARCHAR(200) |
+| description | TEXT |
+| notebook_type | VARCHAR(50) |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+## 15.2 notebook_entries
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| notebook_id | UUID |
+| entry_type | VARCHAR(50) |
+| title | VARCHAR(200) |
+| content | JSONB |
+| sequence_number | INTEGER |
+| created_at | TIMESTAMPTZ |
+| updated_at | TIMESTAMPTZ |
+
+Possible entry types:
+
+- OBJECTIVE
+- HYPOTHESIS
+- CODE
+- CONFIGURATION
+- OBSERVATION
+- RESULT
+- ERROR
+- DIAGNOSIS
+- CONCLUSION
+- ATTACHMENT
+
+Finalized research records should preserve version history.
+
+# 16. AUDIT AND SYSTEM EVENT SCHEMA
+
+## 16.1 audit_events
+
+| Column | Type |
+|---|---|
+| id | UUID |
+| actor_user_id | UUID |
+| action | VARCHAR(100) |
+| target_type | VARCHAR(100) |
+| target_id | UUID |
+| outcome | VARCHAR(30) |
+| ip_address | INET |
+| user_agent | TEXT |
+| metadata | JSONB |
+| created_at | TIMESTAMPTZ |
+
+Use audit records for security-sensitive events such as:
+
+- Authentication failures.
+- Permission changes.
+- Dataset sharing.
+- Artifact access.
+- Administrative actions.
+- Execution cancellations.
+- Account suspension.
+
+Do not treat audit logs as ordinary editable application records.
+
+Apply suitable retention and access controls.
+
+# 17. ENTITY RELATIONSHIP OVERVIEW
+
+The following diagram shows the main database relationships.
+
+```mermaid
+erDiagram
+    USERS ||--o{ USER_ROLES : assigned
+    ROLES ||--o{ USER_ROLES : contains
+
+    COURSES ||--o{ MODULES : contains
+    MODULES ||--o{ LESSONS : contains
+    LESSONS ||--o{ LABORATORIES : references
+
+    LESSONS ||--o{ LESSON_CONCEPTS : includes
+    CONCEPTS ||--o{ LESSON_CONCEPTS : referenced
+    CONCEPTS ||--o{ CONCEPT_PREREQUISITES : requires
+
+    USERS ||--o{ LEARNING_PROGRESS : tracks
+    USERS ||--o{ LEARNER_COMPETENCIES : demonstrates
+    CONCEPTS ||--o{ LEARNER_COMPETENCIES : measures
+
+    LABORATORIES ||--o{ EXPERIMENT_DEFINITIONS : provides
+    LABORATORIES ||--o{ LABORATORY_SESSIONS : hosts
+    USERS ||--o{ LABORATORY_SESSIONS : opens
+
+    USERS ||--o{ LEARNER_EXPERIMENTS : creates
+    EXPERIMENT_DEFINITIONS ||--o{ LEARNER_EXPERIMENTS : instantiates
+    LEARNER_EXPERIMENTS ||--o{ EXPERIMENT_RESULTS : produces
+
+    USERS ||--o{ EXECUTION_JOBS : submits
+    LEARNER_EXPERIMENTS ||--o{ EXECUTION_JOBS : executes
+
+    USERS ||--o{ DATASETS : owns
+    DATASETS ||--o{ DATASET_VERSIONS : versions
+
+    USERS ||--o{ MODELS : owns
+    MODELS ||--o{ MODEL_VERSIONS : versions
+
+    USERS ||--o{ RESEARCH_PROJECTS : owns
+    RESEARCH_PROJECTS ||--o{ RESEARCH_QUESTIONS : contains
+    RESEARCH_QUESTIONS ||--o{ HYPOTHESES : investigates
+
+    USERS ||--o{ LABORATORY_NOTEBOOKS : owns
+    LABORATORY_NOTEBOOKS ||--o{ NOTEBOOK_ENTRIES : contains
+```
+
+This diagram is an overview. The complete implementation must include all association tables and enforce the appropriate foreign key relationships.
+
+# 18. DATABASE INDEXING STRATEGY
+
+Indexes must support actual application queries.
+
+Initial recommendations:
+
+| Table | Index | Purpose |
+|---|---|---|
+| users | Unique email | Identity lookup |
+| users | Unique username | Username lookup |
+| user_roles | user_id, role_id | Permission lookup |
+| modules | course_id, sequence_number | Curriculum ordering |
+| lessons | module_id, sequence_number | Lesson navigation |
+| learning_progress | user_id, lesson_id | Progress lookup |
+| learner_competencies | user_id, concept_id | Competency lookup |
+| laboratory_sessions | user_id, started_at | Session history |
+| learner_experiments | user_id, created_at | Experiment history |
+| execution_jobs | owner_id, created_at | User job history |
+| execution_jobs | status, queued_at | Queue monitoring |
+| execution_job_events | execution_job_id, created_at | Execution history |
+| datasets | owner_id, created_at | Dataset listing |
+| dataset_versions | dataset_id, version_number | Version lookup |
+| models | owner_id, created_at | Model listing |
+| research_projects | owner_id, created_at | Research listing |
+| audit_events | actor_user_id, created_at | Audit investigation |
+
+Add indexes for foreign keys where query patterns justify them.
+
+Do not create indexes on every column automatically.
+
+Indexes increase write costs and storage requirements.
+
+Use `EXPLAIN ANALYZE` against realistic queries to evaluate performance.
+
+For JSONB fields, create GIN or expression indexes only when actual query patterns justify them.
+
+# 19. DATA INTEGRITY AND CONSTRAINTS
+
+Important constraints must be enforced by PostgreSQL.
+
+Examples:
+
+- Email must be unique.
+- Username must be unique when present.
+- Sequence numbers must be valid.
+- Difficulty levels must fall within the supported range.
+- Scores must fall within the assessment's defined scale.
+- Resource limits must be positive.
+- Dataset versions must be unique within their dataset.
+- Model versions must be unique within their model.
+- Experiment ownership must be validated.
+- Required foreign keys must exist.
+- Execution states must belong to supported values.
+
+Use database constraints for invariants that must always hold.
+
+Application validation should provide helpful error messages, but must not replace database integrity.
+
+## 19.1 Deletion policies
+
+Define deletion behavior explicitly.
+
+Examples:
+
+- A user deletion may require account anonymization or a controlled cascade workflow.
+- A published lesson should not be deleted if historical learner progress depends on it.
+- A dataset version referenced by an experiment must not be silently removed.
+- An artifact referenced by a model version must not be deleted without a lifecycle check.
+- A research project deletion must respect ownership and collaboration policies.
+
+Use soft deletion selectively.
+
+Do not use soft deletion everywhere without a retention or recovery requirement.
+
+# 20. EXPERIMENT REPRODUCIBILITY DATA
+
+The database must preserve enough information to interpret and reproduce important computational experiments.
+
+An experiment should reference or capture:
+
+- Code snapshot or immutable source revision.
+- Dataset version.
+- Model version or architecture configuration.
+- Hyperparameters.
+- Random seed.
+- Framework version.
+- Relevant dependency versions.
+- Execution environment.
+- Hardware information when available.
+- Execution job.
+- Metrics.
+- Artifacts.
+
+The experiment record must distinguish:
+
+- Intended configuration.
+- Actual configuration used.
+- Execution result.
+- Later analysis or interpretation.
+
+Never modify the original configuration snapshot merely because a learner changes the next experiment.
+
+Create a new experiment or explicit version when the configuration changes.
+
+# 21. DATABASE TRANSACTION STRATEGY
+
+Use database transactions for operations that must remain consistent.
+
+Examples:
+
+- Creating an experiment and its initial metadata.
+- Recording a completed assessment attempt.
+- Updating competency evidence.
+- Publishing a dataset version.
+- Recording an execution result and terminal job state.
+- Creating research associations.
+
+## 21.1 Execution result transaction
+
+When a worker completes an experiment:
+
+1. Validate the worker's authorized job reference.
+2. Validate the result payload.
+3. Store artifact metadata.
+4. Insert experiment result metadata.
+5. Record the final execution state.
+6. Commit the transaction.
+7. Publish any necessary notification after successful persistence.
+
+Use an outbox pattern or equivalent reliable event publication mechanism when database state and message publication must remain consistent.
+
+Do not assume that a database commit and a Redis message publication are one atomic operation.
+
+# 22. MIGRATION AND SCHEMA VERSIONING
+
+Use Alembic for database migrations.
+
+Every schema change must have a migration.
+
+Migration rules:
+
+- Never manually modify production schema without a migration.
+- Review generated migrations.
+- Test migrations against realistic data.
+- Provide a rollback or forward-recovery strategy.
+- Avoid destructive changes without an explicit migration plan.
+- Separate large data migrations from ordinary schema migrations when appropriate.
+- Record migration history.
+- Test deployment ordering.
+
+## 22.1 Schema evolution
+
+For potentially breaking changes:
+
+1. Add the new schema structure.
+2. Deploy code that supports both forms where necessary.
+3. Backfill data.
+4. Validate the backfill.
+5. Switch application reads and writes.
+6. Remove obsolete structures in a later migration.
+
+This avoids unnecessary downtime and data loss.
+
+# 23. DATABASE SECURITY
+
+Requirements:
+
+- Use least-privilege database accounts.
+- Separate migration privileges from normal application privileges.
+- Do not expose PostgreSQL publicly.
+- Use encrypted connections where required by the deployment environment.
+- Protect credentials through secret management.
+- Validate all database inputs.
+- Use parameterized queries.
+- Restrict database administration access.
+- Audit privileged operations.
+- Encrypt backups.
+- Apply appropriate retention.
+- Protect sensitive personal information.
+- Avoid storing unnecessary personal data.
+
+Database ownership and application authorization must remain separate.
+
+A database connection that can read a record does not mean the requesting user is authorized to access it.
+
+# 24. BACKUP AND RECOVERY
+
+Define backup procedures before production deployment.
+
+Recommended capabilities:
+
+- Scheduled database backups.
+- Point-in-time recovery where supported.
+- Backup encryption.
+- Off-site or separate failure-domain storage.
+- Object storage versioning where appropriate.
+- Backup integrity verification.
+- Periodic restoration tests.
+- Documented recovery procedures.
+
+Define:
+
+- Recovery Point Objective (RPO).
+- Recovery Time Objective (RTO).
+
+These values must be selected according to actual business requirements and infrastructure capability, not invented as guarantees.
+
+A backup that has never been restored in a test is not a verified recovery strategy.
+
+# 25. DATA RETENTION AND GOVERNANCE
+
+Define retention rules for:
+
+- User records.
+- Learning progress.
+- Execution logs.
+- Failed execution artifacts.
+- Dataset uploads.
+- Model checkpoints.
+- Research notebooks.
+- Audit events.
+- Temporary files.
+
+Requirements:
+
+- Remove expired temporary artifacts.
+- Preserve records needed for reproducibility.
+- Support appropriate account deletion or anonymization.
+- Apply retention limits to expensive storage.
+- Restrict access to research and user data.
+- Maintain a clear data ownership policy.
+- Document the consequences of deleting source datasets or models.
+
+Do not delete an artifact automatically if doing so would silently invalidate a retained research record.
+
+# 26. DATABASE IMPLEMENTATION STRUCTURE
+
+Recommended backend organization:
+
+```text
+backend/
+├── app/
+│   ├── database/
+│   │   ├── connection.py
+│   │   ├── session.py
+│   │   ├── base.py
+│   │   └── migrations/
+│   ├── modules/
+│   │   ├── identity/
+│   │   │   ├── models.py
+│   │   │   ├── schemas.py
+│   │   │   ├── repositories.py
+│   │   │   └── services.py
+│   │   ├── learning/
+│   │   ├── laboratory/
+│   │   ├── assessment/
+│   │   ├── engineering/
+│   │   ├── research/
+│   │   ├── artifacts/
+│   │   └── audit/
+│   └── tests/
+│       ├── database/
+│       ├── repositories/
+│       ├── migrations/
+│       └── integration/
+```
+
+The exact file layout may evolve, but domain ownership must remain explicit.
+
+# 27. DATABASE TESTING STRATEGY
+
+The database must be tested independently and as part of application workflows.
+
+Required test categories:
+
+**Schema tests**
+
+- Tables exist.
+- Required columns exist.
+- Types are correct.
+- Constraints are enforced.
+- Foreign keys work.
+
+**Relationship tests**
+
+- Users relate correctly to experiments.
+- Lessons relate correctly to laboratories.
+- Experiments relate correctly to execution jobs.
+- Models relate correctly to versions.
+- Datasets relate correctly to versions.
+
+**Integrity tests**
+
+- Duplicate versions are rejected.
+- Invalid statuses are rejected.
+- Unauthorized relationships cannot be created.
+- Historical records are preserved.
+
+**Migration tests**
+
+- Fresh database initialization works.
+- Existing databases upgrade correctly.
+- Migrations do not silently destroy data.
+
+**Concurrency tests**
+
+- Concurrent progress updates do not corrupt records.
+- Duplicate execution result submissions are handled safely.
+- Version creation does not create duplicate version numbers.
+
+**Recovery tests**
+
+- Backups can be restored.
+- Restored records retain relationships.
+- Object storage references remain valid or are reconciled.
+
+# 28. DATABASE ACCEPTANCE CRITERIA
+
+The database architecture is accepted when:
+
+1. PostgreSQL is configured as the authoritative relational database.
+2. Domain ownership is documented.
+3. Core entities and relationships are implemented.
+4. Foreign keys and constraints enforce important invariants.
+5. Learner progress is distinct from demonstrated competency.
+6. Experiment predictions are distinct from actual results.
+7. Dataset versions are immutable.
+8. Model versions are traceable.
+9. Execution jobs have persistent lifecycle records.
+10. Research records preserve experiment relationships.
+11. Large artifacts are stored outside ordinary relational tables.
+12. Artifact access is ownership-controlled.
+13. Alembic migrations work from a clean installation.
+14. Historical experiment information is preserved.
+15. Database indexes support demonstrated query patterns.
+16. Backup and recovery procedures are tested.
+17. Security-sensitive database operations are controlled.
+18. Integration tests validate complete data workflows.
+
+# 29. IMPLEMENTATION PRIORITIES
+
+Do not create the entire schema in one enormous migration before validating the first application workflows.
+
+Implement in stages.
+
+## Stage 1: Core foundation
+
+- Users.
+- Roles.
+- User-role relationships.
+- Courses.
+- Modules.
+- Lessons.
+- Concepts.
+- Learning progress.
+
+## Stage 2: Laboratory foundation
+
+- Laboratories.
+- Laboratory sessions.
+- Experiment definitions.
+- Learner experiments.
+- Experiment predictions.
+- Experiment results.
+
+## Stage 3: Execution foundation
+
+- Execution jobs.
+- Execution job events.
+- Execution logs.
+- Storage objects.
+- Artifact references.
+
+## Stage 4: Engineering foundation
+
+- Datasets.
+- Dataset versions.
+- Dataset access.
+- Models.
+- Model versions.
+- Model evaluations.
+
+## Stage 5: Assessment and research
+
+- Challenges.
+- Challenge attempts.
+- Hints.
+- Competencies.
+- Competency evidence.
+- Research projects.
+- Research questions.
+- Hypotheses.
+- Research experiments.
+- Notebooks.
+
+## Stage 6: Operational maturity
+
+- Audit events.
+- Retention processes.
+- Backup verification.
+- Performance indexing.
+- Data governance.
+- Migration hardening.
+
+# 30. FINAL DATABASE DESIGN STANDARD
+
+The Academy database must preserve the relationships between learning, computation, engineering, and research.
+
+A learner should be able to:
+
+1. Open a lesson.
+2. Enter a laboratory.
+3. Configure an experiment.
+4. Record a prediction.
+5. Execute a simulation or real workload.
+6. Store the result.
+7. Inspect the execution.
+8. Create or evaluate a model.
+9. Associate the experiment with a research project.
+10. Preserve the result for later investigation.
+
+Every step must create or update the correct domain records.
+
+The database must not merely store what users have done. It must preserve enough context to understand what happened, why it happened, which resources were involved, and whether the result can be reproduced.
+
+**The database is the Academy's persistent engineering memory. Its design must protect the integrity of learning progress, computational results, and scientific evidence.**
+
+---
+
+**END OF DOCUMENT 06**
+
+**NEXT DOCUMENT: DOCUMENT 07: API ARCHITECTURE & INTEGRATION SPECIFICATION**

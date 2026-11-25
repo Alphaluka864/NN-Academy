@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0",
+  "service": "neural-network-engineering-academy",
+  "rules": [
+    {
+      "id": "ALT-CRIT-01",
+      "severity": "CRITICAL",
+      "component": "postgresql",
+      "condition": "Database readiness probe fails SELECT 1 or production lacks SQL credentials",
+      "threshold": "status == UNHEALTHY",
+      "runbook": "infrastructure/runbooks/database-recovery.md"
+    },
+    {
+      "id": "ALT-CRIT-02",
+      "severity": "CRITICAL",
+      "component": "object_storage",
+      "condition": "Object storage directory or bucket probe fails read/write verification",
+      "threshold": "status == UNHEALTHY",
+      "runbook": "infrastructure/runbooks/incident-response.md"
+    },
+    {
+      "id": "ALT-CRIT-03",
+      "severity": "CRITICAL",
+      "component": "execution_worker",
+      "condition": "Python worker binary unavailable",
+      "threshold": "status == UNHEALTHY",
+      "runbook": "infrastructure/runbooks/worker-recovery.md"
+    },
+    {
+      "id": "ALT-CRIT-04",
+      "severity": "CRITICAL",
+      "component": "api_gateway",
+      "condition": "Elevated 5xx server error rate exceeds error budget threshold",
+      "threshold": "http_5xx_ratio > 0.05 over >= 10 requests",
+      "runbook": "infrastructure/runbooks/rollback.md"
+    },
+    {
+      "id": "ALT-WARN-01",
+      "severity": "WARNING",
+      "component": "execution_queue",
+      "condition": "Execution queue depth accumulating beyond worker slot capacity",
+      "threshold": "queued_waiters >= 5",
+      "runbook": "infrastructure/runbooks/worker-recovery.md"
+    },
+    {
+      "id": "ALT-WARN-02",
+      "severity": "WARNING",
+      "component": "execution_worker",
+      "condition": "Elevated execution job failure or timeout rate",
+      "threshold": "failure_timeout_ratio >= 0.25 over >= 5 terminal jobs",
+      "runbook": "infrastructure/runbooks/worker-recovery.md"
+    },
+    {
+      "id": "ALT-WARN-03",
+      "severity": "WARNING",
+      "component": "ai_provider",
+      "condition": "External GEMINI_API_KEY unconfigured or placeholder (local RAG fallback active)",
+      "threshold": "ai_provider.status == DEGRADED",
+      "runbook": "infrastructure/runbooks/incident-response.md"
+    },
+    {
+      "id": "ALT-WARN-04",
+      "severity": "WARNING",
+      "component": "api_gateway",
+      "condition": "API p95 request latency above interactive responsiveness target",
+      "threshold": "http_latency_p95_ms > 1500",
+      "runbook": "infrastructure/runbooks/deployment.md"
+    }
+  ]
+}

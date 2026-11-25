@@ -1,0 +1,1346 @@
+# NEURAL NETWORK ENGINEERING ACADEMY
+# DOCUMENT 18: REPOSITORY STRUCTURE, CODING STANDARDS & DEVELOPMENT WORKFLOW SPECIFICATION
+
+**Document Type:** Technical Engineering Standard  
+**Project:** Neural Network Engineering Academy  
+**Version:** 1.0  
+**Status:** Proposed Engineering Standard  
+**Applies To:** Frontend, Backend, Simulation Engine, Execution Infrastructure, Testing, DevOps and Research Systems
+
+---
+
+# 1. DOCUMENT PURPOSE
+
+This document defines the repository architecture, source-code organization, coding standards, development workflow, and engineering collaboration rules for the Neural Network Engineering Academy.
+
+Its purpose is to transform the approved architecture and implementation backlog into a consistent, maintainable codebase.
+
+The repository must support:
+
+1. Progressive development from MVP to advanced capabilities.
+2. Separation of frontend, backend, computation, and execution responsibilities.
+3. Mathematical correctness and numerical verification.
+4. Secure Python/PyTorch execution.
+5. Automated testing and continuous integration.
+6. Experiment reproducibility.
+7. Maintainability as the application grows.
+8. Multiple developers or AI development agents working without creating architectural conflicts.
+
+This document is an implementation standard, not a requirement to introduce every planned technology immediately.
+
+**Engineering principle:** Build the smallest architecture that preserves the boundaries needed for future expansion.
+
+---
+
+# 2. REPOSITORY ARCHITECTURE DECISION
+
+## 2.1 Architecture choice
+
+The initial repository will use a structured monorepo.
+
+A monorepo stores multiple related application components in one version-controlled repository.
+
+The Academy will initially contain:
+
+- Frontend application.
+- Backend API.
+- Browser-based simulation engine.
+- Python execution worker.
+- Shared API contracts.
+- Documentation.
+- Infrastructure configuration.
+- Automated tests.
+
+The monorepo approach is appropriate because these components belong to one product and require coordinated changes.
+
+## 2.2 Why not multiple repositories initially?
+
+Separate repositories introduce additional coordination requirements:
+
+- Version compatibility.
+- Independent CI/CD pipelines.
+- Cross-repository changes.
+- API contract synchronization.
+- Dependency management.
+- Release coordination.
+
+These costs are not justified during early development.
+
+The architecture must nevertheless preserve logical boundaries so that components can be extracted into separate repositories or services when justified by operational evidence.
+
+## 2.3 Architectural boundaries
+
+| Component | Primary responsibility |
+|---|---|
+| Frontend | User interface and interaction |
+| Backend | Application logic, authentication, authorization and APIs |
+| Simulation engine | Educational numerical computation |
+| Execution worker | Actual Python/PyTorch execution |
+| PostgreSQL | Authoritative application metadata |
+| Redis | Queue coordination, caching and temporary state |
+| Object storage | Datasets, model weights and artifacts |
+| Infrastructure | Deployment, monitoring and operational configuration |
+
+Components must communicate through explicit interfaces.
+
+The frontend must not directly access PostgreSQL or Redis.
+
+The browser simulation engine must not be treated as a substitute for the real Python/PyTorch execution environment.
+
+---
+
+# 3. PROPOSED REPOSITORY STRUCTURE
+
+The following structure is the target architecture. Implement it progressively rather than creating empty directories for every future feature.
+
+```text
+neural-network-engineering-academy/
+│
+├── apps/
+│   │
+│   ├── web/
+│   │   ├── src/
+│   │   │   ├── app/
+│   │   │   ├── components/
+│   │   │   ├── features/
+│   │   │   │   ├── dashboard/
+│   │   │   │   ├── learning/
+│   │   │   │   ├── laboratories/
+│   │   │   │   ├── simulations/
+│   │   │   │   ├── datasets/
+│   │   │   │   ├── models/
+│   │   │   │   ├── experiments/
+│   │   │   │   └── research/
+│   │   │   ├── hooks/
+│   │   │   ├── services/
+│   │   │   ├── stores/
+│   │   │   ├── types/
+│   │   │   ├── utils/
+│   │   │   └── styles/
+│   │   ├── public/
+│   │   ├── tests/
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   │
+│   ├── api/
+│   │   ├── app/
+│   │   │   ├── main.py
+│   │   │   ├── core/
+│   │   │   ├── api/
+│   │   │   │   └── v1/
+│   │   │   ├── domains/
+│   │   │   │   ├── identity/
+│   │   │   │   ├── learning/
+│   │   │   │   ├── laboratory/
+│   │   │   │   ├── assessment/
+│   │   │   │   ├── datasets/
+│   │   │   │   ├── models/
+│   │   │   │   ├── execution/
+│   │   │   │   ├── experiments/
+│   │   │   │   └── research/
+│   │   │   ├── infrastructure/
+│   │   │   └── shared/
+│   │   ├── migrations/
+│   │   ├── tests/
+│   │   ├── pyproject.toml
+│   │   └── alembic.ini
+│   │
+│   └── worker/
+│       ├── app/
+│       │   ├── main.py
+│       │   ├── runtime/
+│       │   ├── execution/
+│       │   ├── resource_limits/
+│       │   ├── artifacts/
+│       │   ├── security/
+│       │   └── monitoring/
+│       ├── tests/
+│       └── pyproject.toml
+│
+├── packages/
+│   ├── simulation-engine/
+│   │   ├── src/
+│   │   │   ├── tensor/
+│   │   │   ├── activations/
+│   │   │   ├── network/
+│   │   │   ├── forward/
+│   │   │   ├── losses/
+│   │   │   ├── gradients/
+│   │   │   ├── backpropagation/
+│   │   │   ├── optimizers/
+│   │   │   ├── training/
+│   │   │   ├── tracing/
+│   │   │   └── validation/
+│   │   ├── tests/
+│   │   └── package.json
+│   │
+│   └── api-client/
+│       ├── src/
+│       └── package.json
+│
+├── contracts/
+│   ├── openapi/
+│   ├── schemas/
+│   └── events/
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── compose/
+│   ├── scripts/
+│   ├── monitoring/
+│   └── deployment/
+│
+├── content/
+│   ├── courses/
+│   ├── modules/
+│   ├── lessons/
+│   ├── exercises/
+│   └── assessments/
+│
+├── docs/
+│   ├── architecture/
+│   ├── decisions/
+│   ├── api/
+│   ├── development/
+│   ├── security/
+│   ├── operations/
+│   └── research/
+│
+├── scripts/
+│   ├── development/
+│   ├── database/
+│   ├── testing/
+│   └── maintenance/
+│
+├── .github/
+│   └── workflows/
+│
+├── .env.example
+├── .gitignore
+├── README.md
+├── Makefile
+└── docker-compose.yml
+```
+
+## 3.1 Directory ownership
+
+Each directory must have a clearly defined responsibility.
+
+Do not place unrelated application logic into a convenient existing directory.
+
+For example:
+
+- Authentication logic belongs to the identity domain.
+- Experiment metadata belongs to the experiments domain.
+- Tensor operations belong to the simulation engine.
+- Python execution belongs to the worker system.
+- HTTP request handling belongs to the API layer.
+
+## 3.2 Progressive directory creation
+
+The repository structure is a target, not a requirement to implement every component in Sprint 0.
+
+Initial implementation should create:
+
+```text
+apps/web/
+apps/api/
+apps/worker/
+packages/simulation-engine/
+contracts/
+infrastructure/
+docs/
+scripts/
+```
+
+Future modules should be created when their implementation begins.
+
+---
+
+# 4. FRONTEND ENGINEERING STANDARDS
+
+## 4.1 Technology
+
+The frontend uses:
+
+- React.
+- TypeScript.
+- Next.js or the approved React application framework.
+- Tailwind CSS.
+- React Flow for graph-based architecture interfaces.
+- D3 or Plotly for numerical visualization.
+- TanStack Query for server-state management.
+- Zustand or React state for appropriate client-side state.
+
+The final framework choice must be recorded in an Architecture Decision Record before the application foundation is established.
+
+## 4.2 Feature-based organization
+
+Frontend code should be organized around product capabilities rather than one enormous components directory.
+
+Example:
+
+```text
+features/
+└── laboratories/
+    ├── components/
+    │   ├── LaboratoryWorkspace.tsx
+    │   ├── ExperimentPanel.tsx
+    │   └── ResultPanel.tsx
+    ├── hooks/
+    │   └── useLaboratory.ts
+    ├── services/
+    │   └── laboratoryApi.ts
+    ├── types/
+    │   └── laboratory.ts
+    └── index.ts
+```
+
+This allows a feature to evolve without unnecessarily modifying unrelated features.
+
+## 4.3 TypeScript requirements
+
+Use strict TypeScript configuration.
+
+Avoid:
+
+```typescript
+const result: any = response;
+```
+
+Prefer:
+
+```typescript
+interface ExperimentResult {
+  experimentId: string;
+  loss: number;
+  accuracy: number;
+  completedAt: string;
+}
+
+const result: ExperimentResult = response;
+```
+
+Use runtime validation at external data boundaries where appropriate.
+
+TypeScript types alone do not validate untrusted network responses.
+
+## 4.4 Component responsibilities
+
+A component should have a clear responsibility.
+
+Avoid mixing:
+
+- API communication.
+- Complex numerical computation.
+- Authentication.
+- Visualization.
+- Business logic.
+- Presentation.
+
+For example, a training dashboard should display training metrics obtained from the backend or simulation engine. It should not invent training results internally.
+
+## 4.5 State management
+
+Separate state into:
+
+1. Server state: API data and persisted resources.
+2. Interface state: selected panels, tabs and temporary controls.
+3. Simulation state: network configuration and execution trace.
+4. User preferences: theme and workspace settings.
+
+Do not duplicate authoritative backend state unnecessarily in browser stores.
+
+---
+
+# 5. BACKEND ENGINEERING STANDARDS
+
+## 5.1 Technology
+
+The backend uses:
+
+- Python.
+- FastAPI.
+- Pydantic.
+- SQLAlchemy.
+- Alembic.
+- PostgreSQL.
+- Redis.
+- Appropriate testing libraries.
+
+Dependencies must be explicitly declared and version-managed.
+
+## 5.2 Domain-based organization
+
+Each business domain should contain its own related implementation.
+
+Example:
+
+```text
+domains/
+└── experiments/
+    ├── router.py
+    ├── schemas.py
+    ├── models.py
+    ├── service.py
+    ├── repository.py
+    ├── permissions.py
+    └── tests/
+```
+
+Responsibilities:
+
+| File | Responsibility |
+|---|---|
+| router.py | HTTP endpoint definitions |
+| schemas.py | Request and response validation |
+| models.py | Database models |
+| service.py | Application business logic |
+| repository.py | Persistence operations |
+| permissions.py | Domain-level authorization |
+
+Do not require every small domain to contain every file immediately. Introduce abstractions when they solve a real problem.
+
+## 5.3 Dependency direction
+
+Use the following conceptual dependency direction:
+
+```text
+HTTP Router
+    |
+    v
+Application Service
+    |
+    v
+Domain Logic
+    |
+    v
+Repository / Infrastructure Interfaces
+    |
+    v
+Database and External Services
+```
+
+Business rules must not depend directly on FastAPI request objects.
+
+This makes business logic easier to test and reuse.
+
+## 5.4 Validation
+
+Validate all external inputs.
+
+Examples:
+
+- Invalid tensor dimensions.
+- Unsupported activation functions.
+- Excessive training epochs.
+- Invalid dataset references.
+- Unauthorized experiment access.
+- Invalid execution resource requests.
+
+Validation must occur on the server even when equivalent frontend validation exists.
+
+## 5.5 Error handling
+
+Use structured application errors.
+
+Example:
+
+```json
+{
+  "error": {
+    "code": "INVALID_TENSOR_SHAPE",
+    "message": "The supplied tensor dimensions are incompatible.",
+    "details": {
+      "expected": [4, 3],
+      "received": [4, 5]
+    },
+    "request_id": "example-request-id"
+  }
+}
+```
+
+Never expose stack traces, passwords, secret values, internal infrastructure addresses, or sensitive execution details in public API responses.
+
+---
+
+# 6. SIMULATION ENGINE CODING STANDARDS
+
+The simulation engine is mathematically important enough to require additional engineering controls.
+
+## 6.1 Separation of computation and visualization
+
+Use this architecture:
+
+```text
+User Configuration
+       |
+       v
+Network Validation
+       |
+       v
+Numerical Computation
+       |
+       v
+Execution Trace
+       |
+       v
+Visualization Adapter
+       |
+       v
+Frontend Components
+```
+
+Visualization must consume actual computation results.
+
+A visual animation must not independently fabricate a result.
+
+## 6.2 Mathematical function design
+
+Prefer small, testable functions.
+
+Example:
+
+```typescript
+export function relu(x: number): number {
+  return Math.max(0, x);
+}
+```
+
+Its derivative:
+
+```typescript
+export function reluDerivative(x: number): number {
+  return x > 0 ? 1 : 0;
+}
+```
+
+The implementation must explicitly document its convention at the nondifferentiable point zero.
+
+## 6.3 Numerical safety
+
+The engine must account for:
+
+- NaN.
+- Positive and negative infinity.
+- Division by zero.
+- Overflow.
+- Underflow.
+- Invalid dimensions.
+- Unstable exponential calculations.
+- Invalid probability distributions.
+
+Numerically stable implementations should be preferred over mathematically equivalent but computationally fragile expressions.
+
+## 6.4 Testing requirements
+
+Each mathematical operation must have:
+
+1. Expected-value tests.
+2. Boundary-value tests.
+3. Invalid-input tests.
+4. Numerical stability tests where relevant.
+5. Gradient verification where applicable.
+
+Backpropagation must be validated using finite-difference gradient checking.
+
+Example:
+
+\[
+\frac{\partial L}{\partial w}
+\approx
+\frac{L(w+\epsilon)-L(w-\epsilon)}{2\epsilon}
+\]
+
+The analytical gradient should be compared against the numerical approximation using documented tolerances.
+
+---
+
+# 7. PYTHON EXECUTION WORKER STANDARDS
+
+The worker is a security-sensitive component.
+
+It executes user-submitted code and must never be treated as an ordinary trusted backend process.
+
+## 7.1 Responsibilities
+
+The worker is responsible for:
+
+- Receiving authorized jobs.
+- Obtaining job-specific execution configuration.
+- Preparing isolated execution environments.
+- Running Python/PyTorch workloads.
+- Enforcing resource limits.
+- Capturing logs and metrics.
+- Managing artifacts.
+- Reporting job status.
+- Cleaning up execution resources.
+
+## 7.2 Security boundaries
+
+User-submitted code must be treated as untrusted.
+
+Requirements:
+
+- Non-root execution.
+- No privileged containers.
+- No Docker socket access.
+- Restricted filesystem.
+- CPU and memory limits.
+- Execution timeouts.
+- Disk quotas.
+- Network disabled by default.
+- Per-job isolation.
+- Short-lived credentials.
+- Reliable cleanup after execution.
+
+Do not rely on Python language restrictions alone to isolate hostile code.
+
+## 7.3 Job lifecycle
+
+```text
+Submitted
+   |
+   v
+Queued
+   |
+   v
+Scheduled
+   |
+   v
+Starting
+   |
+   v
+Running
+   |
+   +------> Completed
+   |
+   +------> Failed
+   |
+   +------> Timed Out
+   |
+   +------> Cancelled
+   |
+   +------> Resource Exhausted
+```
+
+Every transition must be observable and recorded.
+
+## 7.4 Failure handling
+
+A worker crash must not silently leave a job marked as running forever.
+
+Implement:
+
+- Worker heartbeat.
+- Job lease or equivalent ownership mechanism.
+- Timeout detection.
+- Recovery logic.
+- Failure reason recording.
+- Resource cleanup.
+- Controlled retry policies.
+
+Do not automatically retry non-idempotent execution jobs without considering duplicate side effects.
+
+---
+
+# 8. DATABASE AND DATA ACCESS STANDARDS
+
+## 8.1 PostgreSQL
+
+PostgreSQL is the authoritative store for application metadata.
+
+Use:
+
+- SQLAlchemy models.
+- Alembic migrations.
+- Explicit constraints.
+- Appropriate indexes.
+- Transactions.
+- UTC timestamps.
+- UUID identifiers where established by the database specification.
+
+## 8.2 Migration rules
+
+Never manually change a production database schema without a migration.
+
+Every schema change must include:
+
+1. Migration file.
+2. Upgrade operation.
+3. Downgrade strategy where feasible.
+4. Migration tests.
+5. Compatibility assessment.
+
+Do not delete historical experiment records merely because a newer schema has been introduced.
+
+## 8.3 Redis
+
+Redis is used for:
+
+- Queue coordination.
+- Temporary state.
+- Caching.
+- Rate limiting.
+- Worker coordination.
+
+Redis must not silently become the authoritative store for user accounts, experiments, or persistent learning progress.
+
+## 8.4 Object storage
+
+Store large files outside ordinary relational database rows.
+
+Examples:
+
+- Dataset files.
+- Model weights.
+- Training checkpoints.
+- Experiment artifacts.
+- Exported notebooks.
+
+Database records should store metadata, ownership, versioning, checksums, and storage references.
+
+---
+
+# 9. API CONTRACT AND TYPE SYNCHRONIZATION
+
+Frontend and backend developers must share a consistent API contract.
+
+The backend's OpenAPI specification is the authoritative description of HTTP API schemas.
+
+## 9.1 Contract workflow
+
+```text
+FastAPI Endpoint
+       |
+       v
+OpenAPI Schema
+       |
+       v
+Generated / Validated TypeScript Client
+       |
+       v
+Frontend Integration
+```
+
+Avoid independently maintaining incompatible request and response types.
+
+## 9.2 Contract changes
+
+When an API contract changes:
+
+1. Update backend schemas.
+2. Update endpoint behavior.
+3. Generate or update the OpenAPI specification.
+4. Regenerate or validate frontend types.
+5. Run contract tests.
+6. Update documentation.
+7. Check existing consumers for compatibility.
+
+Breaking API changes require an explicit versioning decision.
+
+---
+
+# 10. CODING STYLE AND NAMING CONVENTIONS
+
+## 10.1 General conventions
+
+| Item | Convention |
+|---|---|
+| Python variables | snake_case |
+| Python functions | snake_case |
+| Python classes | PascalCase |
+| TypeScript variables | camelCase |
+| TypeScript functions | camelCase |
+| React components | PascalCase |
+| Database tables | snake_case |
+| Database columns | snake_case |
+| API paths | lowercase kebab-case where appropriate |
+| Environment variables | UPPER_SNAKE_CASE |
+| Constants | UPPER_SNAKE_CASE |
+
+## 10.2 Python quality tools
+
+Recommended tools:
+
+- Ruff for linting and formatting.
+- Pyright or mypy for static type checking.
+- Pytest for automated tests.
+- Coverage.py for test coverage.
+
+## 10.3 Frontend quality tools
+
+Recommended tools:
+
+- ESLint.
+- Prettier.
+- TypeScript strict checking.
+- Vitest.
+- React Testing Library.
+- Playwright.
+
+## 10.4 Code readability
+
+Prefer:
+
+- Descriptive names.
+- Small functions.
+- Explicit dependencies.
+- Clear error handling.
+- Documented assumptions.
+- Focused modules.
+
+Avoid:
+
+- Unnecessary abstractions.
+- Global mutable state.
+- Hidden side effects.
+- Excessive inheritance.
+- Giant components.
+- Giant service classes.
+- Duplicate business rules.
+
+Comments should explain non-obvious reasoning, constraints, and decisions rather than narrating obvious code.
+
+---
+
+# 11. TESTING REQUIREMENTS
+
+All implementation must follow Document 15: Testing & Quality Assurance Strategy.
+
+The minimum required testing levels are:
+
+| Level | Purpose |
+|---|---|
+| Unit | Test isolated logic |
+| Integration | Test component interactions |
+| Contract | Verify API compatibility |
+| End-to-end | Test complete user workflows |
+| Security | Validate security boundaries |
+| Numerical | Verify mathematical correctness |
+| Reliability | Validate recovery and failure handling |
+| Performance | Measure resource consumption and response time |
+
+A successful build does not prove that the application works correctly.
+
+A passing test suite does not prove that the application is secure.
+
+Testing must be supported by evidence appropriate to the risk.
+
+---
+
+# 12. GIT AND VERSION CONTROL STRATEGY
+
+## 12.1 Branching model
+
+Use a simple branching strategy:
+
+```text
+main
+  |
+  +---- feature/identity
+  |
+  +---- feature/simulation-engine
+  |
+  +---- feature/learning-dashboard
+  |
+  +---- fix/redis-connection
+```
+
+Recommended branches:
+
+- `main`: stable integration branch.
+- `feature/*`: new functionality.
+- `fix/*`: defect corrections.
+- `docs/*`: documentation.
+- `refactor/*`: internal restructuring.
+
+For a small development team, avoid an unnecessarily complicated GitFlow process.
+
+## 12.2 Commit conventions
+
+Use descriptive commit messages.
+
+Examples:
+
+```text
+feat(identity): implement session authentication
+
+feat(simulation): add sigmoid activation
+
+fix(execution): enforce job timeout
+
+test(backprop): add numerical gradient checks
+
+docs(architecture): update worker execution flow
+
+refactor(experiments): separate persistence logic
+```
+
+## 12.3 Pull request requirements
+
+Every pull request should describe:
+
+- Problem being solved.
+- Implementation approach.
+- Architectural impact.
+- Files or domains changed.
+- Tests performed.
+- Security implications.
+- Known limitations.
+
+A pull request must not merge if required checks fail.
+
+---
+
+# 13. DEVELOPMENT ENVIRONMENT
+
+## 13.1 Environment separation
+
+Maintain distinct configurations for:
+
+- Local development.
+- Automated testing.
+- Staging.
+- Production.
+
+Never reuse production credentials in local development or automated tests.
+
+## 13.2 Environment variables
+
+Maintain a documented `.env.example` containing placeholder values, never actual secrets.
+
+Example:
+
+```dotenv
+APP_ENV=development
+
+DATABASE_URL=postgresql+psycopg://academy:password@localhost:5432/academy
+
+REDIS_URL=redis://localhost:6379/0
+
+OBJECT_STORE_DIR=./storage/objects
+
+EXECUTION_WORKER_CONCURRENCY=2
+
+EXECUTION_JOB_TIMEOUT_SECONDS=300
+```
+
+These values are examples. The application configuration code remains authoritative for the exact names, formats, defaults, and validation rules.
+
+## 13.3 Docker Compose
+
+The local development environment should progressively support:
+
+- PostgreSQL.
+- Redis.
+- FastAPI.
+- Frontend.
+- Execution worker.
+
+Do not expose internal databases and queues publicly in production.
+
+## 13.4 Local development commands
+
+Create a Makefile or equivalent task runner.
+
+Example target commands:
+
+```bash
+make install
+make dev
+make test
+make lint
+make format
+make migrate
+make db-up
+make db-down
+```
+
+These commands must be implemented and documented. Do not assume that a command exists merely because it appears in this specification.
+
+---
+
+# 14. CONTINUOUS INTEGRATION
+
+Every pull request should trigger automated quality checks.
+
+Recommended pipeline:
+
+```text
+Code Push
+    |
+    v
+Dependency Installation
+    |
+    v
+Formatting Checks
+    |
+    v
+Linting
+    |
+    v
+Type Checking
+    |
+    v
+Unit Tests
+    |
+    v
+Integration Tests
+    |
+    v
+Security Checks
+    |
+    v
+Build Verification
+    |
+    v
+Merge Eligibility
+```
+
+The pipeline should eventually include:
+
+- Dependency vulnerability scanning.
+- Secret scanning.
+- Container image scanning.
+- Static application security testing.
+- Database migration validation.
+- API contract tests.
+- Simulation numerical tests.
+- Worker isolation tests.
+
+A failed required check must block merging.
+
+---
+
+# 15. ARCHITECTURE DECISION RECORDS
+
+Important technical decisions must be documented.
+
+Use:
+
+```text
+docs/decisions/
+```
+
+Each Architecture Decision Record should include:
+
+1. Decision title.
+2. Context.
+3. Problem.
+4. Options considered.
+5. Decision.
+6. Reasons.
+7. Consequences.
+8. Revisit conditions.
+
+Example decisions:
+
+- ADR-001: Monorepo Architecture.
+- ADR-002: Modular Monolith Backend.
+- ADR-003: PostgreSQL as Authoritative Metadata Store.
+- ADR-004: Redis for Queue Coordination.
+- ADR-005: Browser Simulation and Real PyTorch Execution Separation.
+- ADR-006: Docker-Based Initial Execution Isolation.
+- ADR-007: REST API and Asynchronous Execution Jobs.
+
+Do not silently reverse an established architectural decision.
+
+Record material changes and update affected documentation.
+
+---
+
+# 16. DOCUMENTATION REQUIREMENTS
+
+Every significant module must explain:
+
+- What problem it solves.
+- What it owns.
+- What it depends on.
+- How it is used.
+- How it is tested.
+- What its limitations are.
+
+Documentation must remain synchronized with actual implementation.
+
+Do not document hypothetical functionality as though it has already been built.
+
+The README should explain:
+
+- Product overview.
+- Technology stack.
+- Repository structure.
+- Installation.
+- Environment setup.
+- Development commands.
+- Testing.
+- Deployment.
+- Contribution workflow.
+
+---
+
+# 17. AI DEVELOPMENT AGENT GOVERNANCE
+
+AI development agents may assist with implementation, debugging, testing, documentation, and code review.
+
+They must operate within the established architecture.
+
+## 17.1 Required behavior
+
+Before changing code, an AI development agent must:
+
+1. Inspect the relevant existing files.
+2. Understand the current implementation.
+3. Identify dependencies and architectural boundaries.
+4. Determine the intended behavior.
+5. Identify relevant tests.
+6. Explain material assumptions.
+
+After changing code, it must:
+
+1. Run appropriate tests.
+2. Report files changed.
+3. Report tests executed.
+4. Identify failed or skipped tests.
+5. Explain architectural implications.
+6. Document known limitations.
+
+## 17.2 Prohibited behavior
+
+AI agents must not:
+
+- Invent successful test results.
+- Claim functionality exists without verifying it.
+- Replace working architecture without justification.
+- Introduce unnecessary dependencies.
+- Hardcode secrets.
+- Disable tests to make builds pass.
+- Remove security controls to simplify implementation.
+- Fabricate mathematical outputs.
+- Modify unrelated files without justification.
+- Treat generated code as trusted without testing.
+
+## 17.3 Task boundaries
+
+Each implementation task should have:
+
+- One primary objective.
+- Defined scope.
+- Known dependencies.
+- Acceptance criteria.
+- Required tests.
+- Explicit completion evidence.
+
+Avoid asking an AI agent to build the entire Academy in one enormous operation.
+
+---
+
+# 18. IMPLEMENTATION WORKFLOW
+
+Use the following development lifecycle:
+
+```text
+Understand Requirement
+        |
+        v
+Inspect Existing System
+        |
+        v
+Break Into Subproblems
+        |
+        v
+Design Implementation
+        |
+        v
+Implement Small Change
+        |
+        v
+Run Tests
+        |
+        v
+Inspect Actual Behavior
+        |
+        v
+Debug and Refine
+        |
+        v
+Document
+        |
+        v
+Review and Integrate
+```
+
+Every task should produce an observable result.
+
+For example, when implementing a sigmoid activation function, completion is not simply writing the function.
+
+The developer must also:
+
+1. Define the mathematical behavior.
+2. Implement the numerical operation.
+3. Test positive, negative, and zero inputs.
+4. Test extreme inputs.
+5. Verify expected outputs.
+6. Document numerical limitations.
+7. Integrate it into the simulation engine.
+8. Verify that the visualization consumes its actual output.
+
+---
+
+# 19. DEFINITION OF DONE
+
+A feature is complete only when all applicable conditions are satisfied.
+
+- [ ] Requirement is understood.
+- [ ] Architecture boundaries are respected.
+- [ ] Implementation is complete.
+- [ ] Input validation exists.
+- [ ] Authorization is implemented where required.
+- [ ] Error handling is appropriate.
+- [ ] Unit tests pass.
+- [ ] Integration tests pass where applicable.
+- [ ] Security implications are evaluated.
+- [ ] Documentation is updated.
+- [ ] Code quality checks pass.
+- [ ] No secrets are committed.
+- [ ] Observable behavior matches acceptance criteria.
+- [ ] Known limitations are recorded.
+
+A successful code generation response is not evidence of completion.
+
+---
+
+# 20. DEVELOPMENT PHASES
+
+## Phase 1: Repository foundation
+
+Implement:
+
+- Monorepo.
+- Frontend application.
+- FastAPI backend.
+- Python worker skeleton.
+- Simulation engine package.
+- Docker Compose.
+- Environment configuration.
+- Git conventions.
+- Basic CI.
+
+## Phase 2: Application foundation
+
+Implement:
+
+- Database connection.
+- Redis connection.
+- Backend health checks.
+- Frontend/backend integration.
+- Database migrations.
+- Initial logging.
+- Basic error handling.
+
+## Phase 3: Learning platform
+
+Implement:
+
+- Identity.
+- Dashboard.
+- Curriculum.
+- Lessons.
+- Learner progress.
+- Competency tracking.
+
+## Phase 4: Simulation engine
+
+Implement:
+
+- Tensor operations.
+- Neurons.
+- Activation functions.
+- Network configuration.
+- Forward propagation.
+- Execution tracing.
+- Loss functions.
+- Gradients.
+- Backpropagation.
+- Optimizers.
+
+## Phase 5: Engineering execution
+
+Implement:
+
+- Job submission.
+- Worker communication.
+- Container isolation.
+- Python execution.
+- PyTorch.
+- Logs.
+- Resource limits.
+- Artifacts.
+
+## Phase 6: Experiment and research
+
+Implement:
+
+- Experiment tracking.
+- Dataset versioning.
+- Model versioning.
+- Metrics.
+- Reproducibility manifests.
+- Comparisons.
+- Research workspace.
+
+## Phase 7: Production maturity
+
+Implement:
+
+- Monitoring.
+- Alerting.
+- Backup and recovery.
+- Security hardening.
+- Performance testing.
+- Operational runbooks.
+- Production deployment.
+
+---
+
+# 21. INITIAL REPOSITORY ACCEPTANCE CRITERIA
+
+The initial repository foundation is accepted when:
+
+1. The monorepo exists and is version-controlled.
+2. Frontend and backend start independently.
+3. The backend exposes a health endpoint.
+4. The frontend can communicate with the backend.
+5. PostgreSQL is reachable.
+6. Redis is reachable.
+7. Environment configuration is validated.
+8. Docker Compose starts the required development services.
+9. Basic automated tests run.
+10. CI validates code changes.
+11. Secrets are excluded from version control.
+12. README installation instructions work on a clean development environment.
+
+The initial milestone does not require the complete learning platform, model training system, or research workspace.
+
+---
+
+# 22. FINAL ENGINEERING PRINCIPLES
+
+The Academy must be developed according to these principles:
+
+1. Architecture before uncontrolled implementation.
+2. Small verified changes before large untested changes.
+3. Explicit boundaries before convenient coupling.
+4. Mathematical verification before visual presentation.
+5. Security isolation before accepting untrusted execution.
+6. Reproducibility before trusting experimental results.
+7. Automated evidence before declaring completion.
+8. Documentation that reflects actual implementation.
+9. Progressive complexity instead of premature infrastructure.
+10. Engineering competence over code volume.
+
+**Final principle:**
+
+The repository is not merely a place to store code. It is the engineering environment through which the Academy's architecture, mathematical correctness, security, reproducibility, and long-term maintainability are enforced.
+
+Every component must have a defined responsibility, every important behavior must be verifiable, and every major engineering decision must have a defensible reason.

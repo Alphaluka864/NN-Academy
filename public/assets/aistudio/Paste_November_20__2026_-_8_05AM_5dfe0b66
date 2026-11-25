@@ -1,0 +1,1547 @@
+# DOCUMENT 04: PROGRESSIVE LEARNING EXPERIENCE & LABORATORY DESIGN SPECIFICATION
+## Neural Network Engineering Academy
+
+**Document type:** Product and Learning Experience Technical Specification  
+**Status:** Proposed baseline for implementation  
+**Priority:** Foundational  
+**Applies to:** Learning Engine, Simulation Engine, Engineering Engine, Research Engine  
+**Architecture:** Hybrid Browser Simulation + Real Python/PyTorch Execution
+
+---
+
+# 1. DOCUMENT PURPOSE
+
+This document defines how the Neural Network Engineering Academy must teach, guide, assess, and develop learners through interactive laboratories.
+
+The objective is not simply to make neural network concepts easier to read. The objective is to help learners progressively develop the ability to:
+
+1. Understand a problem before selecting a technical solution.
+2. Explain neural network concepts using their underlying mechanisms.
+3. Predict what a system should do before executing it.
+4. Experiment with parameters and observe actual consequences.
+5. Implement neural network components independently.
+6. Inspect internal computations and system states.
+7. Diagnose incorrect behavior and technical failures.
+8. Evaluate engineering trade-offs.
+9. Design and execute reproducible experiments.
+10. Investigate unfamiliar problems independently.
+
+The laboratory system must accommodate a complete beginner without restricting an advanced learner to beginner-level interactions.
+
+**Core principle: A learner should never be required to understand an unexplained concept merely because it appears in a technical interface.**
+
+The system must progressively remove assistance as demonstrated competence increases.
+
+# 2. LEARNING EXPERIENCE DESIGN PRINCIPLES
+
+Every laboratory must follow these principles.
+
+## 2.1 Context before terminology
+
+Introduce the real problem before introducing the technical vocabulary.
+
+For example, before teaching backpropagation:
+
+- Establish that a neural network makes predictions.
+- Explain that predictions can be incorrect.
+- Demonstrate the difference between predicted and expected outputs.
+- Introduce the need to measure error.
+- Explain why changing parameters may improve predictions.
+- Introduce gradients and backpropagation as mechanisms for determining how parameters should change.
+
+Do not introduce a mathematical expression without explaining what problem it helps solve.
+
+## 2.2 Mechanism before abstraction
+
+Learners should understand what happens inside a system before memorizing formal definitions.
+
+For example, explain an artificial neuron through:
+
+1. Inputs entering the neuron.
+2. Weights determining the influence of each input.
+3. Bias shifting the combined result.
+4. Weighted summation.
+5. Activation function transforming the result.
+6. Output being passed to the next component.
+
+Then introduce the mathematical representation:
+
+\[
+z = \sum_{i=1}^{n}x_iw_i+b
+\]
+
+\[
+a=f(z)
+\]
+
+Explain every symbol, operation, and dependency.
+
+## 2.3 Prediction before execution
+
+Where appropriate, ask learners to predict the outcome before running an experiment.
+
+Compare:
+
+- Their prediction.
+- The actual computation.
+- The difference between both.
+- The reason for that difference.
+
+This develops computational reasoning instead of passive observation.
+
+## 2.4 Actual computation before decorative animation
+
+Interactive visualizations must represent actual underlying computations.
+
+For example:
+
+- Changing a weight must change the computed output.
+- Changing an activation function must change the resulting activation.
+- Changing a learning rate must affect the optimizer update.
+- Changing a dataset must affect training results.
+- Changing model architecture must affect the actual model being executed.
+
+The visual interface must never display fabricated numerical results as though they came from a real execution.
+
+## 2.5 Progressive complexity
+
+Introduce complexity in manageable stages.
+
+A beginner should initially see the essential concepts and controls. Advanced users should be able to inspect equations, tensor shapes, gradients, source code, memory, execution traces, and performance measurements.
+
+Progressive disclosure must simplify the interface without hiding the underlying technical reality.
+
+## 2.6 Competence over completion
+
+Finishing a lesson does not prove mastery.
+
+The system must evaluate whether the learner can independently explain, predict, implement, debug, and validate what they have learned.
+
+---
+
+# 3. FOUR LABORATORY LEARNING MODES
+
+Every laboratory must support four learning modes.
+
+These modes define the level of guidance and the nature of the work. They are not four separate applications.
+
+## MODE 1: LEARN
+
+**Target:** Absolute beginners and learners encountering a new concept.
+
+**Purpose:** Build foundational understanding.
+
+The learner should receive:
+
+- A real-world problem or motivating scenario.
+- A simple explanation of the problem.
+- Concept breakdowns.
+- Definitions of unfamiliar terminology.
+- Visual representations.
+- Step-by-step computational explanations.
+- Small numerical examples.
+- Worked examples.
+- Short knowledge checks.
+
+The learner must be able to pause, revisit explanations, inspect terminology, and repeat demonstrations.
+
+Example: Learning an artificial neuron.
+
+The learner sees two inputs, two weights, a bias, and a weighted sum.
+
+The interface explains what each component does before showing the complete computation.
+
+**Exit evidence:**
+
+The learner can identify the neuron's components, explain their roles, and manually calculate a simple output.
+
+## MODE 2: GUIDED EXPERIMENT
+
+**Target:** Beginners progressing toward intermediate competence.
+
+**Purpose:** Develop understanding through controlled experimentation.
+
+The learner receives:
+
+- An experiment objective.
+- A prepared environment.
+- A starting configuration.
+- Adjustable parameters.
+- A prediction task.
+- An execution control.
+- Actual numerical results.
+- Visual explanations.
+- Guided questions.
+- Progressive hints.
+- An experiment summary.
+
+Example: Investigating how weights and bias affect a neuron's output.
+
+The learner changes one variable at a time, predicts the result, executes the experiment, and compares the outcome.
+
+**Exit evidence:**
+
+The learner can conduct the experiment, explain the observed behavior, and identify the effect of changing individual parameters.
+
+## MODE 3: ENGINEERING
+
+**Target:** Intermediate and advanced learners.
+
+**Purpose:** Develop independent implementation and debugging competence.
+
+The learner receives a problem specification rather than a fully completed solution.
+
+The environment should provide:
+
+- A technical objective.
+- Requirements and constraints.
+- Starter code where appropriate.
+- Architecture and configuration tools.
+- Real Python/PyTorch execution.
+- Execution inspection.
+- Debugging tools.
+- Test cases.
+- Performance measurements.
+- Validation requirements.
+
+Example: Implementing a neural network classifier using PyTorch.
+
+The learner must:
+
+1. Understand the classification problem.
+2. Inspect the dataset.
+3. Design the model.
+4. Implement the architecture.
+5. Select a loss function.
+6. Configure an optimizer.
+7. Train the model.
+8. Inspect training behavior.
+9. Diagnose problems.
+10. Evaluate the model using appropriate metrics.
+
+**Exit evidence:**
+
+The learner can independently implement a working solution, explain important design decisions, and validate its behavior.
+
+## MODE 4: RESEARCH
+
+**Target:** Advanced learners and aspiring AI researchers.
+
+**Purpose:** Develop scientific investigation and original problem-solving ability.
+
+The learner receives an open-ended research problem.
+
+The system should support:
+
+- Research questions.
+- Hypothesis formulation.
+- Literature and reference management.
+- Experiment design.
+- Baseline implementations.
+- Dataset management.
+- Controlled experiments.
+- Ablation studies.
+- Statistical evaluation.
+- Reproducibility.
+- Results visualization.
+- Research notebooks.
+- Technical reporting.
+
+Example: Investigating how learning rate influences model convergence under different optimizers.
+
+The learner must establish a hypothesis, define variables, design controlled experiments, execute them, analyze results, and report limitations.
+
+**Exit evidence:**
+
+The learner can produce a reproducible experiment and defend conclusions using evidence.
+
+---
+
+# 4. SEVEN PROGRESSIVE DIFFICULTY LEVELS
+
+The four modes define the learning environment. The following seven levels define the increasing difficulty of tasks.
+
+A learner may move between levels based on demonstrated competence.
+
+## Level 1: FOUNDATION
+
+**Objective:** Explain.
+
+The learner must:
+
+- Define important concepts.
+- Identify system components.
+- Explain terminology.
+- Understand basic relationships.
+- Interpret simple diagrams.
+
+Assessment: Explanation questions, identification tasks, and basic concept checks.
+
+## Level 2: EXPLORATION
+
+**Objective:** Observe.
+
+The learner must:
+
+- Change parameters.
+- Observe system behavior.
+- Identify patterns.
+- Compare different configurations.
+- Explain simple cause-and-effect relationships.
+
+Assessment: Controlled experiments and prediction questions.
+
+## Level 3: APPLICATION
+
+**Objective:** Apply.
+
+The learner must:
+
+- Select appropriate components.
+- Perform calculations.
+- Apply mathematical concepts.
+- Configure simple systems.
+- Interpret results.
+
+Assessment: Numerical exercises and configuration challenges.
+
+## Level 4: IMPLEMENTATION
+
+**Objective:** Build.
+
+The learner must:
+
+- Write code.
+- Implement components.
+- Connect system operations.
+- Execute programs.
+- Validate outputs.
+
+Assessment: Practical coding tasks and functional tests.
+
+## Level 5: DEBUGGING
+
+**Objective:** Diagnose.
+
+The learner must:
+
+- Identify incorrect behavior.
+- Inspect intermediate computations.
+- Form hypotheses about failures.
+- Isolate the cause.
+- Correct the implementation.
+- Verify the correction.
+
+Assessment: Deliberately broken implementations and debugging challenges.
+
+## Level 6: OPTIMIZATION
+
+**Objective:** Improve.
+
+The learner must:
+
+- Evaluate performance.
+- Identify bottlenecks.
+- Compare alternatives.
+- Measure trade-offs.
+- Optimize relevant components.
+- Validate that improvements are real.
+
+Assessment: Performance comparisons and optimization reports.
+
+## Level 7: RESEARCH
+
+**Objective:** Discover.
+
+The learner must:
+
+- Identify unanswered questions.
+- Form hypotheses.
+- Design experiments.
+- Establish baselines.
+- Analyze evidence.
+- Identify limitations.
+- Communicate defensible conclusions.
+
+Assessment: Independent research projects.
+
+**Important progression rule:** Levels must not become arbitrary access restrictions. Advanced material should remain discoverable. The system may recommend prerequisites and assess readiness, but should explain why a foundational gap matters.
+
+---
+
+# 5. LABORATORY INTERFACE ARCHITECTURE
+
+Every laboratory should use a consistent structure while adapting its visible complexity to the selected learning mode.
+
+## 5.1 Main laboratory layout
+
+The recommended interface contains six functional areas.
+
+### A. Laboratory Header
+
+Displays:
+
+- Laboratory name.
+- Current topic.
+- Learning mode.
+- Difficulty level.
+- Learning objectives.
+- Progress state.
+- Environment status.
+
+### B. Learning Panel
+
+Contains:
+
+- Problem context.
+- Concept explanations.
+- Terminology.
+- Mathematical explanations.
+- Instructions.
+- Hints.
+- Learning checkpoints.
+
+### C. Experiment Panel
+
+Contains:
+
+- Interactive diagrams.
+- Parameter controls.
+- Architecture configuration.
+- Data inputs.
+- Experiment settings.
+- Visualization controls.
+
+### D. Execution Panel
+
+Contains:
+
+- Run and stop controls.
+- Execution status.
+- Numerical outputs.
+- Logs.
+- Errors.
+- Execution history.
+- Runtime information.
+
+### E. Inspection Panel
+
+Contains:
+
+- Intermediate calculations.
+- Tensor shapes.
+- Model parameters.
+- Gradients.
+- Layer outputs.
+- Computational graphs.
+- Performance information.
+
+Not every laboratory needs every inspection feature. Only show information relevant to the current experiment.
+
+### F. Laboratory Notebook
+
+Contains:
+
+- Predictions.
+- Hypotheses.
+- Experiment configurations.
+- Observations.
+- Results.
+- Errors.
+- Conclusions.
+- Saved artifacts.
+
+## 5.2 Progressive interface behavior
+
+In Learn mode:
+
+- Prioritize explanations and visualizations.
+- Keep technical inspection collapsed.
+- Introduce controls gradually.
+
+In Guided Experiment mode:
+
+- Prioritize the experiment and its instructions.
+- Keep the prediction and results visible.
+- Show hints when requested.
+
+In Engineering mode:
+
+- Give greater space to code, execution, debugging, and inspection.
+- Keep technical documentation accessible.
+
+In Research mode:
+
+- Prioritize experiment configuration, notebook, results, comparisons, and reproducibility.
+
+Users must be able to resize, collapse, expand, and rearrange panels where practical.
+
+Do not force every learner to use an identical screen layout.
+
+---
+
+# 6. LABORATORY ONBOARDING AND ORIENTATION
+
+A learner must understand how a laboratory works before being expected to use it effectively.
+
+The first laboratory should include a short interactive orientation.
+
+It must explain:
+
+1. What the laboratory is designed to teach.
+2. What problem is being investigated.
+3. Where explanations appear.
+4. Where experiments are configured.
+5. How execution works.
+6. Where results are displayed.
+7. How to inspect internal computations.
+8. How hints work.
+9. How to save progress.
+10. How to reset an experiment.
+
+The orientation must be dismissible and repeatable.
+
+Do not force users to repeat onboarding every time they enter a laboratory.
+
+Include a persistent help or orientation entry point.
+
+---
+
+# 7. CONTEXTUAL EXPLANATION AND TERMINOLOGY SYSTEM
+
+One of the most important beginner requirements is the ability to understand unfamiliar technical language without abandoning the current laboratory.
+
+## 7.1 Contextual definitions
+
+Technical terms must support an explanation when selected or opened.
+
+Each term should provide:
+
+- Simple definition.
+- Technical definition.
+- Why it matters.
+- How it operates.
+- A practical example.
+- Related concepts.
+- Prerequisite concepts where relevant.
+
+Example: Gradient.
+
+**Simple explanation:** A gradient indicates how a quantity changes when its input variables change.
+
+**Technical explanation:** For a scalar-valued function of several variables, the gradient is a vector containing its partial derivatives with respect to those variables.
+
+**Why it matters in neural networks:** Gradients provide information used by optimization algorithms to update model parameters.
+
+**Related concepts:** Derivatives, partial derivatives, chain rule, loss functions, gradient descent, backpropagation.
+
+## 7.2 Mathematical notation explanations
+
+Every important equation must include an explanation of:
+
+- Each symbol.
+- Each variable.
+- Each operation.
+- Input and output.
+- Assumptions.
+- Practical interpretation.
+
+For example:
+
+\[
+z=xw+b
+\]
+
+Explain:
+
+- \(x\): input.
+- \(w\): weight.
+- \(b\): bias.
+- \(z\): weighted result before activation.
+- Multiplication: determines the contribution of the input.
+- Addition: introduces the bias.
+
+## 7.3 Searchable knowledge glossary
+
+Provide a searchable glossary covering:
+
+- Mathematics.
+- Machine learning.
+- Neural networks.
+- Deep learning.
+- Programming.
+- PyTorch.
+- Hardware.
+- Optimization.
+- MLOps.
+- Research methodology.
+
+Terms must be connected to the curriculum and relevant laboratories.
+
+**Engineering requirement:** The glossary should use reusable concept records rather than separately hardcoding explanations in every lesson.
+
+---
+
+# 8. GUIDED EXPERIMENT ENGINE
+
+The guided experiment engine is responsible for converting explanations into practical understanding.
+
+Every guided experiment must define:
+
+1. Experiment identifier.
+2. Title.
+3. Learning objectives.
+4. Prerequisites.
+5. Problem context.
+6. Starting conditions.
+7. Available controls.
+8. Expected observations.
+9. Execution mechanism.
+10. Result representation.
+11. Guided questions.
+12. Assessment criteria.
+13. Completion conditions.
+
+## 8.1 Experiment interaction sequence
+
+Use this standard sequence:
+
+**Step 1: Understand**
+
+Explain the problem and what the experiment investigates.
+
+**Step 2: Predict**
+
+Ask the learner to predict the outcome.
+
+**Step 3: Configure**
+
+Allow the learner to modify relevant parameters.
+
+**Step 4: Execute**
+
+Run the actual computation using the appropriate execution environment.
+
+**Step 5: Observe**
+
+Display the results and important internal states.
+
+**Step 6: Compare**
+
+Compare the prediction with the actual outcome.
+
+**Step 7: Explain**
+
+Ask the learner to explain why the result occurred.
+
+**Step 8: Validate**
+
+Check whether the learner has achieved the experiment objectives.
+
+## 8.2 Example: Artificial neuron laboratory
+
+Start with:
+
+\[
+z=xw+b
+\]
+
+Assume:
+
+\[
+x=2,\quad w=0.5,\quad b=1
+\]
+
+Therefore:
+
+\[
+z=(2)(0.5)+1=2
+\]
+
+The initial output before activation is 2.
+
+The learner should be able to change:
+
+- Input.
+- Weight.
+- Bias.
+- Activation function, once introduced.
+
+The interface should update the actual computation and display the resulting values.
+
+When the activation function is introduced, distinguish between the pre-activation value \(z\) and the activation output \(a=f(z)\).
+
+Possible investigation questions:
+
+- What happens when the weight increases?
+- What happens when the weight becomes negative?
+- What happens when the bias changes?
+- Can two different parameter configurations produce the same output?
+- Why does an activation function matter?
+
+The learner must be able to inspect both the numerical result and the reasoning behind it.
+
+## 8.3 Experiment execution integrity
+
+Every experiment must identify whether it uses:
+
+- Browser-based educational simulation.
+- Real Python execution.
+- Real PyTorch execution.
+- A prerecorded demonstration.
+
+Never present a prerecorded result as a live computation.
+
+When browser simulation is used, numerical operations must be implemented and tested.
+
+When real Python/PyTorch execution is required, use isolated backend workers rather than executing arbitrary learner code in the main application server.
+
+---
+
+# 9. PROGRESSIVE HINT AND FEEDBACK SYSTEM
+
+The hint system should support learning without creating dependency.
+
+Use five assistance levels.
+
+### Hint 1: Conceptual direction
+
+Explain the relevant concept without revealing the answer.
+
+### Hint 2: Next step
+
+Suggest the next logical action.
+
+### Hint 3: Guided reasoning
+
+Break the problem into smaller reasoning steps.
+
+### Hint 4: Similar worked example
+
+Show a related example that teaches the necessary method without simply solving the original challenge.
+
+### Hint 5: Full explanation
+
+Provide a complete worked solution with reasoning, implementation, and verification.
+
+After providing a hint, ask the learner to complete or explain the next step.
+
+## 9.1 Feedback requirements
+
+Feedback must explain:
+
+- What was correct.
+- What was incorrect.
+- Why it was incorrect.
+- Which concept is involved.
+- How to investigate the problem.
+- What should be tried next.
+
+Avoid feedback such as:
+
+- Wrong.
+- Try again.
+- Incorrect answer.
+
+These provide almost no educational value.
+
+## 9.2 Assistance tracking
+
+Record:
+
+- Number of hints used.
+- Hint level.
+- Attempts.
+- Repeated mistakes.
+- Concepts requiring review.
+- Independent success.
+
+Do not treat hint usage as proof of failure. Hints are a learning instrument.
+
+However, independent performance should be measured separately from assisted performance.
+
+---
+
+# 10. LABORATORY NOTEBOOK AND EXPERIMENT RECORDS
+
+Every learner should have a persistent laboratory notebook.
+
+The notebook must support both educational reflection and professional research practices.
+
+## 10.1 Required notebook sections
+
+Each experiment record should contain:
+
+| Field | Description |
+|---|---|
+| Objective | What the learner is investigating |
+| Context | Why the problem matters |
+| Hypothesis | What the learner expects to happen |
+| Configuration | Parameters and settings |
+| Implementation | Relevant code or model configuration |
+| Prediction | Expected result |
+| Observation | What actually happened |
+| Results | Numerical measurements |
+| Errors | Failures encountered |
+| Diagnosis | Suspected causes |
+| Correction | Changes made |
+| Conclusion | What was learned |
+| Limitations | What the experiment does not establish |
+
+## 10.2 Automatic experiment records
+
+Where possible, automatically capture:
+
+- Experiment ID.
+- Timestamp.
+- Execution ID.
+- Code version or code snapshot.
+- Dataset version or identifier.
+- Model configuration.
+- Hyperparameters.
+- Random seed.
+- Runtime environment.
+- CPU/GPU information when available.
+- Results and metrics.
+- Logs.
+- Generated artifacts.
+
+Sensitive data and secrets must never be included in notebook records or execution logs.
+
+## 10.3 Notebook capabilities
+
+Support:
+
+- Autosave.
+- Manual save.
+- Experiment history.
+- Comparison between runs.
+- Export to Markdown.
+- Export to PDF where implemented.
+- Code and configuration attachments.
+- Reopening previous experiments.
+- Linking experiments to lessons and projects.
+
+An experiment record must be immutable once finalized, except through explicit versioning or correction records. This preserves research integrity.
+
+---
+
+# 11. PRACTICAL CHALLENGE AND ASSESSMENT ENGINE
+
+Each important concept should have practical challenges.
+
+A challenge must test actual competence, not merely recall.
+
+## 11.1 Challenge types
+
+Support:
+
+- Concept explanation.
+- Numerical calculation.
+- Prediction.
+- Parameter investigation.
+- Code implementation.
+- Architecture construction.
+- Debugging.
+- Performance optimization.
+- Experiment design.
+- Research investigation.
+
+## 11.2 Assessment dimensions
+
+Evaluate learners across these dimensions:
+
+| Dimension | What is evaluated |
+|---|---|
+| Conceptual understanding | Can the learner explain the mechanism? |
+| Mathematical reasoning | Can the learner interpret and apply the mathematics? |
+| Prediction | Can the learner anticipate system behavior? |
+| Implementation | Can the learner build the required component? |
+| Debugging | Can the learner identify and correct failures? |
+| Validation | Can the learner prove that the solution works? |
+| Engineering judgment | Can the learner justify design decisions? |
+| Research ability | Can the learner investigate and defend conclusions? |
+
+Not every challenge needs every dimension.
+
+## 11.3 Evidence-based mastery
+
+A mastery decision should use evidence such as:
+
+- Correct explanations.
+- Successful independent attempts.
+- Numerical accuracy.
+- Passing tests.
+- Correct debugging.
+- Reproducible results.
+- Defensible engineering decisions.
+
+Do not use time spent on a lesson or the number of completed screens as the primary mastery measure.
+
+## 11.4 Reassessment
+
+Learners must be able to retry challenges.
+
+When a learner fails, recommend a relevant explanation, prerequisite concept, or smaller exercise.
+
+Reassessment should use a different problem instance where practical, so the learner cannot simply memorize the previous answer.
+
+---
+
+# 12. ADAPTIVE LEARNING AND COMPETENCY GRAPH
+
+The Academy must maintain a structured relationship between concepts, prerequisites, lessons, laboratories, and demonstrated skills.
+
+Example:
+
+Linear algebra
+→ Vectors
+→ Matrices
+→ Matrix multiplication
+→ Tensor operations
+→ Neural network layers
+→ Forward propagation
+→ Backpropagation.
+
+The system should understand these dependencies.
+
+## 12.1 Competency records
+
+Track:
+
+- Concept exposure.
+- Lesson completion.
+- Assessment results.
+- Independent performance.
+- Assisted performance.
+- Implementation performance.
+- Debugging performance.
+- Last demonstrated competence.
+- Recommended review.
+
+## 12.2 Adaptive recommendations
+
+The system should recommend:
+
+- Missing prerequisites.
+- Foundational exercises.
+- Relevant laboratories.
+- Additional practice.
+- Advanced challenges.
+- Research opportunities.
+
+Recommendations must be explainable.
+
+Example:
+
+"Your implementation of matrix multiplication is correct, but your understanding of tensor dimensions needs reinforcement. Review tensor shapes before proceeding to batched neural network operations."
+
+## 12.3 Learner control
+
+The system must not become an inflexible automated teacher.
+
+Learners should be able to:
+
+- Explore advanced topics.
+- Review previous concepts.
+- Skip explanations they already understand.
+- Attempt assessments directly.
+- View prerequisite recommendations.
+- Request additional practice.
+
+The platform may warn about missing prerequisites, but should not unnecessarily block exploration.
+
+---
+
+# 13. CONTEXTUAL AI LEARNING ASSISTANT
+
+The Academy should provide an AI assistant integrated into laboratories.
+
+It must understand:
+
+- Current lesson.
+- Current learning mode.
+- Current difficulty level.
+- Active experiment.
+- Relevant concepts.
+- Available execution results.
+- Learner's demonstrated progress.
+- Relevant errors and logs when explicitly available.
+
+## 13.1 Assistant capabilities
+
+The assistant should:
+
+- Explain unfamiliar concepts.
+- Break down mathematical expressions.
+- Explain code line by line.
+- Interpret execution errors.
+- Help develop debugging hypotheses.
+- Explain engineering trade-offs.
+- Recommend relevant prerequisites.
+- Help structure experiments.
+- Review conclusions.
+- Encourage independent reasoning.
+
+## 13.2 Assistant behavior
+
+The assistant must adapt to the learner's current mode.
+
+In Learn mode, provide detailed explanations.
+
+In Guided Experiment mode, guide the learner through reasoning.
+
+In Engineering mode, prioritize debugging, implementation, and technical correctness.
+
+In Research mode, challenge assumptions, identify methodological weaknesses, and evaluate evidence.
+
+The assistant should not automatically reveal complete solutions to active challenges.
+
+It must distinguish:
+
+- Verified computational results.
+- Explanations based on established knowledge.
+- Hypotheses.
+- Uncertain interpretations.
+
+The assistant must never invent execution results, test outcomes, research references, or performance measurements.
+
+## 13.3 Educational integrity
+
+The assistant should help learners become independent rather than dependent on generated solutions.
+
+When the learner asks for an answer during a challenge, prefer a reasoning-oriented explanation first. Full solutions can be provided when appropriate, but the system should record whether the work was independently completed or assisted.
+
+---
+
+# 14. ACCESSIBILITY AND BEGINNER USABILITY
+
+The interface must accommodate learners with different levels of technical experience.
+
+Requirements:
+
+- Clear navigation.
+- Consistent interface terminology.
+- Responsive desktop and tablet layouts.
+- Mobile-friendly reading and basic interactions.
+- Keyboard accessibility.
+- Visible focus indicators.
+- Appropriate color contrast.
+- Text scaling.
+- Captions or transcripts for instructional media.
+- Explanations for technical icons.
+- Clear error messages.
+- Non-color-only status indicators.
+- Accessible charts and numerical alternatives.
+
+Do not sacrifice technical functionality merely to make the interface look simple.
+
+Instead, control complexity through progressive disclosure and clear organization.
+
+## 14.1 Error communication
+
+Errors must be categorized where possible:
+
+- Conceptual error.
+- Invalid configuration.
+- Syntax error.
+- Runtime error.
+- Shape mismatch.
+- Numerical instability.
+- Resource limitation.
+- Infrastructure failure.
+- Permission or security restriction.
+
+Explain the difference between an error in the learner's implementation and a failure in the execution environment.
+
+---
+
+# 15. LABORATORY STATE, RECOVERY, AND REPRODUCIBILITY
+
+The learner must not lose important work because a browser tab closes or an experiment fails.
+
+The platform should support:
+
+- Automatic progress saving.
+- Experiment configuration persistence.
+- Code snapshots.
+- Execution history.
+- Explicit reset.
+- Recovery after failed execution.
+- Restarting an experiment.
+- Reopening saved experiments.
+- Clear warnings before destructive resets.
+
+For long-running jobs, show:
+
+- Queued.
+- Preparing.
+- Running.
+- Completed.
+- Failed.
+- Cancelled.
+- Timed out.
+
+The interface must accurately reflect the backend execution state.
+
+A failed experiment should not automatically destroy its configuration or notebook.
+
+Reproducibility requires preserving the information necessary to understand how a result was obtained.
+
+---
+
+# 16. SAMPLE LEARNER JOURNEYS
+
+The following journeys demonstrate how the learning system should work across different stages.
+
+## Journey A: Absolute beginner learning an artificial neuron
+
+1. Learner opens the neuron laboratory.
+2. The laboratory explains a simple prediction problem.
+3. The learner encounters the concept of an artificial neuron.
+4. The system explains inputs, weights, bias, and output.
+5. The learner inspects a simple diagram.
+6. The system introduces \(z=xw+b\).
+7. Each symbol and operation is explained.
+8. The learner completes a numerical example.
+9. The learner changes a weight.
+10. The learner predicts the output.
+11. The simulation calculates the actual result.
+12. The learner compares prediction and result.
+13. A short assessment checks understanding.
+
+Expected outcome: The learner can explain and calculate a simple artificial neuron.
+
+## Journey B: Intermediate learner investigating backpropagation
+
+1. Learner reviews forward propagation.
+2. The system introduces a prediction error.
+3. The learner investigates a loss function.
+4. The system explains derivatives and the chain rule.
+5. The learner inspects the computational graph.
+6. The learner follows gradients through the network.
+7. The learner compares numerical and analytical gradients.
+8. The learner investigates incorrect gradient calculations.
+9. The learner corrects an implementation.
+10. The learner validates the result.
+
+Expected outcome: The learner can explain and implement the basic mechanics of backpropagation.
+
+## Journey C: Engineering learner training a PyTorch model
+
+1. Learner receives a classification problem.
+2. The learner inspects the dataset.
+3. The learner selects an architecture.
+4. The learner implements the model.
+5. The learner configures the loss function and optimizer.
+6. The learner executes training using a real Python/PyTorch worker.
+7. The learner inspects losses, predictions, and gradients.
+8. The learner investigates poor performance.
+9. The learner changes the model or training configuration.
+10. The learner evaluates the model using appropriate metrics.
+11. The learner records results.
+
+Expected outcome: The learner can implement, train, debug, and evaluate a real neural network model.
+
+## Journey D: Advanced learner conducting research
+
+1. Learner identifies a research question.
+2. The learner reviews relevant literature.
+3. The learner formulates a hypothesis.
+4. The learner defines variables and controls.
+5. The learner selects a baseline.
+6. The learner creates reproducible experiment configurations.
+7. The learner executes multiple experiments.
+8. The learner compares results.
+9. The learner evaluates statistical and methodological limitations.
+10. The learner writes a technical report.
+
+Expected outcome: The learner can design and conduct a defensible neural network experiment.
+
+---
+
+# 17. FUNCTIONAL REQUIREMENTS
+
+These requirements extend the existing Product Requirements Document.
+
+Do not replace existing FR-001 to FR-020. Add the following requirements.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| FR-021 | Support four laboratory learning modes | P0 |
+| FR-022 | Provide interactive laboratory orientation | P0 |
+| FR-023 | Provide contextual terminology explanations | P0 |
+| FR-024 | Provide mathematical notation breakdowns | P0 |
+| FR-025 | Support guided experiments | P0 |
+| FR-026 | Support prediction-before-execution activities | P0 |
+| FR-027 | Provide progressive hints and feedback | P0 |
+| FR-028 | Support seven difficulty levels | P1 |
+| FR-029 | Provide persistent laboratory notebooks | P1 |
+| FR-030 | Save experiment configurations and results | P1 |
+| FR-031 | Support practical challenge assessment | P1 |
+| FR-032 | Maintain a competency and prerequisite graph | P1 |
+| FR-033 | Provide adaptive learning recommendations | P2 |
+| FR-034 | Integrate a context-aware AI learning assistant | P2 |
+| FR-035 | Support laboratory search and glossary | P1 |
+| FR-036 | Support experiment recovery and history | P1 |
+| FR-037 | Support independent and assisted performance tracking | P1 |
+| FR-038 | Provide laboratory accessibility controls | P1 |
+| FR-039 | Support comparison of experiment runs | P1 |
+| FR-040 | Support research-oriented experiment workflows | P1 |
+
+Priority definitions:
+
+- P0: Essential for the initial functional learning experience.
+- P1: Important for a complete engineering learning environment.
+- P2: Advanced capabilities that can be introduced after the foundation is stable.
+
+# 18. NONFUNCTIONAL REQUIREMENTS
+
+The learning experience must satisfy the following additional requirements.
+
+**NFR-LE-001: Responsiveness**
+
+Laboratory controls and educational simulations must respond within practical interactive time limits.
+
+**NFR-LE-002: Computational accuracy**
+
+Numerical outputs must be derived from verified computations.
+
+**NFR-LE-003: State persistence**
+
+Important learner progress and experiment configurations must survive normal navigation and recoverable failures.
+
+**NFR-LE-004: Explanation consistency**
+
+The same technical concept should not have contradictory explanations across different lessons.
+
+**NFR-LE-005: Accessibility**
+
+Core learning activities must support accessible navigation and presentation.
+
+**NFR-LE-006: Execution transparency**
+
+The interface must distinguish simulations, real execution, and prerecorded demonstrations.
+
+**NFR-LE-007: Assessment integrity**
+
+Mastery decisions must be based on measurable evidence.
+
+**NFR-LE-008: Security**
+
+Learner code execution must follow the isolation and resource-control standards defined in the Advanced Engineering Governance document.
+
+**NFR-LE-009: Reproducibility**
+
+Saved experiments must preserve the information necessary to understand and reproduce their results, subject to available infrastructure and dependencies.
+
+**NFR-LE-010: Maintainability**
+
+Learning content, experiments, glossary entries, and assessments must use reusable structured definitions.
+
+---
+
+# 19. RECOMMENDED TECHNICAL DATA STRUCTURES
+
+The implementation should represent learning content and experiments as structured data rather than tightly coupling them to individual interface components.
+
+The following is a conceptual model, not a mandatory database schema.
+
+## 19.1 Learning content
+
+- LearningMode
+- DifficultyLevel
+- Module
+- Lesson
+- Concept
+- GlossaryTerm
+- MathematicalExplanation
+- LearningObjective
+- Prerequisite
+- Assessment
+
+## 19.2 Laboratory system
+
+- Laboratory
+- LaboratorySession
+- Experiment
+- ExperimentConfiguration
+- ExperimentExecution
+- ExperimentResult
+- ExecutionLog
+- ExperimentArtifact
+- Hint
+- Challenge
+- ChallengeAttempt
+
+## 19.3 Learner progress
+
+- LearnerCompetency
+- LearningProgress
+- AssessmentResult
+- AssistanceRecord
+- LearningRecommendation
+- LaboratoryNotebook
+- NotebookEntry
+
+## 19.4 Research system
+
+- ResearchQuestion
+- Hypothesis
+- ResearchExperiment
+- Baseline
+- ExperimentComparison
+- ResearchReport
+
+## 19.5 Architectural rule
+
+Separate learning content from execution logic.
+
+A lesson should describe what an experiment teaches. The simulation or execution engine should determine how that experiment is calculated.
+
+The frontend should render the resulting state rather than independently inventing computational results.
+
+This separation allows the Academy to reuse experiments across lessons, modes, and assessment activities.
+
+---
+
+# 20. IMPLEMENTATION ROADMAP
+
+Do not attempt to build every learning feature at once.
+
+Implement the learning experience in controlled stages.
+
+## Phase 1: Foundational learning experience
+
+Build:
+
+- Consistent laboratory layout.
+- Learn mode.
+- Basic Guided Experiment mode.
+- Laboratory orientation.
+- Contextual glossary.
+- Mathematical explanations.
+- Simple interactive browser simulations.
+- Prediction and observation activities.
+- Basic assessment.
+
+**Release condition:** A complete beginner can enter a laboratory, understand the objective, perform an experiment, and explain the result.
+
+## Phase 2: Guided competence development
+
+Build:
+
+- Progressive hints.
+- Seven difficulty levels.
+- Practical challenges.
+- Basic competency tracking.
+- Laboratory progress persistence.
+- Experiment history.
+- Basic laboratory notebook.
+
+**Release condition:** The learner can demonstrate increasingly independent competence through measurable exercises.
+
+## Phase 3: Real engineering laboratories
+
+Build:
+
+- Engineering mode.
+- Python/PyTorch execution integration.
+- Code workspace.
+- Execution inspection.
+- Debugging challenges.
+- Model training laboratories.
+- Dataset integration.
+- Real experiment records.
+
+**Release condition:** The learner can independently implement and investigate a working neural network using real computation.
+
+## Phase 4: Research and advanced learning
+
+Build:
+
+- Research mode.
+- Research notebook.
+- Hypothesis management.
+- Experiment comparison.
+- Reproducibility controls.
+- Advanced assessment.
+- Research reporting.
+- Adaptive recommendations.
+- Context-aware AI assistant enhancements.
+
+**Release condition:** The learner can conduct and communicate a reproducible investigation.
+
+---
+
+# 21. ACCEPTANCE TESTS
+
+The learning experience must not be considered complete merely because the interface renders correctly.
+
+The following tests are mandatory.
+
+## Test 1: Beginner comprehension
+
+A new learner enters the artificial neuron laboratory.
+
+Verify that the learner can identify the inputs, weights, bias, and output without external assistance.
+
+## Test 2: Mathematical understanding
+
+Present the equation \(z=xw+b\).
+
+Verify that the learner can identify each variable and calculate a numerical example.
+
+## Test 3: Experiment integrity
+
+Change a neuron's weight.
+
+Verify that the underlying computation and displayed result update consistently.
+
+## Test 4: Prediction assessment
+
+Ask the learner to predict an output before execution.
+
+Verify that the prediction and actual result are separately recorded.
+
+## Test 5: Hint progression
+
+Trigger multiple hints.
+
+Verify that each hint adds useful guidance and does not incorrectly reveal the answer at the earliest level.
+
+## Test 6: Independent performance
+
+Provide a new but related challenge after guided learning.
+
+Verify that the learner can solve it without relying on the previous worked example.
+
+## Test 7: Engineering execution
+
+Run a PyTorch laboratory.
+
+Verify that the result comes from a real execution worker and that the interface reports the actual execution state.
+
+## Test 8: Failure recovery
+
+Intentionally trigger an execution failure.
+
+Verify that the learner receives a useful error explanation and can recover without losing the experiment configuration.
+
+## Test 9: Research reproducibility
+
+Save an experiment.
+
+Verify that its configuration, relevant code version, dataset reference, environment information, seed, and results are preserved where available.
+
+## Test 10: Competency progression
+
+Complete several challenges with different levels of assistance.
+
+Verify that the system distinguishes independent success from assisted success.
+
+## Test 11: Accessibility
+
+Navigate the main laboratory functions using a keyboard.
+
+Verify that controls, focus indicators, and status messages are accessible.
+
+## Test 12: Learning mode consistency
+
+Open the same laboratory in different learning modes.
+
+Verify that the learning objectives remain consistent while guidance, interface emphasis, and technical depth adapt appropriately.
+
+---
+
+# 22. MVP SCOPE AND SCOPE CONTROL
+
+The first release should not attempt to implement every advanced feature.
+
+The initial learning experience should include:
+
+1. Learn mode.
+2. Basic Guided Experiment mode.
+3. Interactive orientation.
+4. Contextual glossary.
+5. Mathematical explanations.
+6. Verified browser-based simulations.
+7. Prediction-before-execution activities.
+8. Basic hints and feedback.
+9. Basic progress tracking.
+10. A small number of practical assessments.
+
+Engineering mode should be introduced when real execution infrastructure is ready.
+
+Research mode should follow after experiment tracking and reproducibility are reliable.
+
+Do not simulate advanced capabilities merely to make the product appear complete.
+
+A small number of technically correct, well-designed laboratories is more valuable than dozens of shallow laboratories.
+
+---
+
+# 23. DOCUMENT GOVERNANCE AND IMPLEMENTATION RULES
+
+This document complements the existing:
+
+- Project Custom Instructions.
+- Advanced Engineering Governance and Technical Standards.
+- Product Requirements Document.
+
+If requirements conflict, identify the conflict and propose an explicit resolution rather than silently changing an established decision.
+
+Every new laboratory must have:
+
+1. A defined problem.
+2. Learning objectives.
+3. Prerequisites.
+4. Learning mode support.
+5. Appropriate difficulty.
+6. Explanation content.
+7. Experiment or practical activity.
+8. Assessment criteria.
+9. Technical validation.
+10. Acceptance tests.
+
+Every new learning feature must have:
+
+- A clear educational purpose.
+- A defined user workflow.
+- A technical implementation plan.
+- Measurable acceptance criteria.
+- An explanation of its dependencies.
+- A documented MVP or later-phase classification.
+
+Do not build interface features simply because they look impressive.
+
+Do not use animations as a substitute for computational correctness.
+
+Do not treat AI-generated explanations as automatically correct. Mathematical explanations, numerical examples, and executable demonstrations must be verified.
+
+Do not prioritize visual complexity over learning clarity.
+
+---
+
+# 24. FINAL PRODUCT STANDARD
+
+The Neural Network Engineering Academy must create an environment in which a learner can move through the following progression:
+
+**Understand → Predict → Experiment → Observe → Explain → Implement → Debug → Optimize → Investigate → Research.**
+
+The platform should make complex neural network engineering understandable without making the underlying engineering artificially simple.
+
+A beginner must be able to understand the first principles. An intermediate learner must be able to build working systems. An advanced learner must be able to inspect, optimize, and investigate those systems. A researcher must be able to formulate questions and produce defensible experimental evidence.
+
+The Academy should measure progress through demonstrated competence, not the number of lessons opened, animations watched, or code snippets copied.
+
+**The ultimate acceptance criterion is independent problem-solving ability.**
+
+A learner should eventually be able to encounter an unfamiliar neural network problem, understand its context, identify the relevant concepts, design an approach, implement a solution, inspect its behavior, diagnose failures, evaluate trade-offs, and defend the result using evidence.
+
+That is the standard this learning environment must be designed to achieve.
+
+---
+
+**END OF DOCUMENT 04**  
+**Next document: DOCUMENT 05: SYSTEM ARCHITECTURE AND TECHNICAL DESIGN SPECIFICATION**

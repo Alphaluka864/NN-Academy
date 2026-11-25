@@ -1,0 +1,90 @@
+name: Neural Network Engineering Academy Quality Gates (Doc 15 §20)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # Nightly deep reliability, cross-runtime, and security benchmark run (03:15 UTC)
+    - cron: '15 3 * * *'
+
+concurrency:
+  group: qa-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-fast-quality-gates:
+    name: Pull Request Fast Gates (§20.1)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript static typecheck (lint)
+        run: npm run lint
+      - name: Production Vite bundle build
+        run: npm run build
+      - name: Mathematical & simulation reference verification (§10)
+        run: npm run test:simulation
+      - name: Security, BOLA/IDOR, RBAC & sandbox isolation verification (§8, §11, §12)
+        run: npm run test:security
+      - name: Document 18 repository boundary & workflow standards verification
+        run: npm run test:standards
+      - name: Document 19 environment setup, preflight & troubleshooting runbook verification
+        run: npm run test:environment
+
+  main-integration-and-e2e-gates:
+    name: Main Branch Integration, Resilience & E2E Gates (§20.2)
+    needs: pr-fast-quality-gates
+    if: github.event_name == 'push' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: npm ci
+      - name: Resilience, E2E critical journeys & release readiness gates
+        run: npm run test:resilience
+      - name: Full platform regression suite
+        run: npx tsx --test --test-force-exit tests/*.test.ts
+
+  nightly-deep-verification:
+    name: Nightly Deep Cross-Runtime & Release Gate Audit (§20.3)
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: npm ci
+      - name: Full Quality Gate (`npm run qa:gate`)
+        run: npm run qa:gate

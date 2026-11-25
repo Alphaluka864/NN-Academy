@@ -1,0 +1,18 @@
+{
+  "policyVersion": "1.0",
+  "containerDefaults": {
+    "user": "65534:65534",
+    "privileged": false,
+    "capDrop": ["ALL"],
+    "noNewPrivileges": true,
+    "readonlyRootfs": true,
+    "networkMode": "none",
+    "mountDockerSocket": false,
+    "autoRemove": true
+  },
+  "limitsByProfile": {
+    "python_basics": { "cpus": 1, "memoryMb": 512, "pidsLimit": 32, "timeoutSeconds": 6 },
+    "scientific_python": { "cpus": 1, "memoryMb": 1024, "pidsLimit": 32, "timeoutSeconds": 8 },
+    "pytorch_cpu": { "cpus": 2, "memoryMb": 2048, "pidsLimit": 48, "timeoutSeconds": 10 }
+  }
+}

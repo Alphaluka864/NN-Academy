@@ -1,0 +1,1528 @@
+# DOCUMENT 07: API ARCHITECTURE & INTEGRATION SPECIFICATION
+
+**Product:** Neural Network Engineering Academy  
+**Document Type:** Technical Architecture Specification  
+**Version:** 1.0  
+**Status:** Proposed Engineering Baseline  
+**Depends On:** Document 05: System Architecture; Document 06: Database Architecture & Data Model Specification  
+**Primary Backend:** Python + FastAPI  
+**Primary Database:** PostgreSQL  
+**API Style:** RESTful HTTP API with JSON  
+**API Version:** `/api/v1`
+
+---
+
+# 1. Purpose
+
+This document defines how the Neural Network Engineering Academy's frontend, backend, database, simulation engine, Python/PyTorch execution infrastructure, learning systems, and research components communicate.
+
+Its purpose is to establish consistent, secure, testable, and maintainable API contracts before implementation.
+
+The API architecture must support four connected product capabilities:
+
+1. **Learning:** Courses, lessons, concepts, prerequisites, learner progress, and competencies.
+2. **Simulation:** Interactive mathematical computations, neural network simulations, and execution inspection.
+3. **Engineering:** Real Python/PyTorch execution, datasets, model training, evaluations, and artifacts.
+4. **Research:** Hypotheses, experiments, reproducibility, notebooks, and research evidence.
+
+The API must support a beginner learning a single neuron and an advanced researcher running a complex training experiment without creating disconnected applications.
+
+# 2. Architectural Principles
+
+The following principles govern API design.
+
+## 2.1 Contract-first development
+
+Every API endpoint must have a documented request schema, response schema, authorization requirement, validation rule, and expected failure behavior.
+
+The frontend and backend must agree on contracts before implementing dependent features.
+
+## 2.2 Domain ownership
+
+API routes should reflect the domain boundaries defined in Document 05.
+
+Initial domain ownership:
+
+| Domain | Responsibility |
+|---|---|
+| Identity | Users, authentication, sessions, roles |
+| Learning | Courses, lessons, concepts, progress |
+| Laboratory | Labs, sessions, simulations, experiments |
+| Assessment | Challenges, attempts, hints, evaluations |
+| Engineering | Datasets, models, training, execution jobs |
+| Research | Projects, hypotheses, research experiments |
+| Storage | Uploads, downloads, artifact metadata |
+| Audit | Security events and administrative activity |
+
+These are logical modules inside the initial modular monolith, not separate microservices.
+
+## 2.3 Explicit authorization
+
+Authentication establishes who a user is. Authorization establishes what that user is allowed to do.
+
+Never assume that an authenticated user is authorized to access a requested resource.
+
+Every resource access must verify ownership, membership, or an explicit administrative permission.
+
+## 2.4 Separation of simulation and real execution
+
+Browser simulations and backend Python/PyTorch jobs must have different API contracts.
+
+A lightweight neuron calculation should not require starting an isolated Python worker.
+
+A real model training operation should not pretend that a browser simulation is equivalent to executing PyTorch.
+
+## 2.5 Reproducibility
+
+Operations that create experiments, train models, evaluate datasets, or generate research results must preserve the relevant configuration, inputs, execution environment, and outputs.
+
+## 2.6 Observable operations
+
+Long-running jobs must expose status, progress, logs, timestamps, errors, and completion information through controlled API interfaces.
+
+## 2.7 Backward compatibility
+
+Existing API consumers must not unexpectedly break when new features are introduced.
+
+Changes to public request and response contracts must follow a documented compatibility policy.
+
+# 3. API Technology and Communication Model
+
+## 3.1 Core decisions
+
+| Concern | Decision |
+|---|---|
+| Backend framework | FastAPI |
+| API protocol | HTTPS |
+| API style | REST |
+| Data format | JSON |
+| API prefix | `/api/v1` |
+| API documentation | OpenAPI |
+| Request validation | Pydantic |
+| Database access | SQLAlchemy |
+| Database migrations | Alembic |
+| Authentication | Secure server-side sessions |
+| Long-running jobs | Asynchronous job submission |
+| Job status updates | Server-Sent Events (SSE), with polling fallback |
+| File storage | S3-compatible object storage |
+| Background processing | Queue-backed isolated workers |
+
+The initial architecture should remain a modular monolith. Separate services should only be introduced when measurable operational or scaling requirements justify them.
+
+## 3.2 Base URL
+
+Development:
+
+`http://localhost:8000/api/v1`
+
+Production:
+
+`https://api.example.com/api/v1`
+
+The production hostname is illustrative and must be replaced with the actual deployment domain.
+
+All production API traffic must use HTTPS.
+
+# 4. Authentication and Session Architecture
+
+## 4.1 Authentication strategy
+
+The initial application is browser-first. Use secure, server-managed sessions rather than introducing JWT complexity without a demonstrated requirement.
+
+The backend creates a session after successful authentication and sends an opaque session identifier through a cookie.
+
+Recommended cookie configuration:
+
+- `HttpOnly`: JavaScript cannot read the session cookie.
+- `Secure`: transmitted only over HTTPS in production.
+- `SameSite=Lax` or a stricter appropriate setting.
+- Appropriate cookie expiration.
+- Session identifier rotated after authentication and privilege changes.
+- Session invalidation supported on logout and account security events.
+
+State-changing cookie-authenticated requests must have CSRF protection.
+
+CORS must allow only explicitly configured frontend origins. Do not combine permissive wildcard origins with credentialed requests.
+
+## 4.2 Authentication endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/auth/register` | Register a user |
+| POST | `/auth/login` | Authenticate a user |
+| POST | `/auth/logout` | End current session |
+| GET | `/auth/me` | Retrieve current identity |
+| GET | `/auth/csrf` | Obtain CSRF protection token |
+| POST | `/auth/password/forgot` | Initiate password recovery |
+| POST | `/auth/password/reset` | Reset password |
+| POST | `/auth/password/change` | Change authenticated user's password |
+| GET | `/auth/sessions` | List active sessions |
+| DELETE | `/auth/sessions/{session_id}` | Revoke a session |
+
+Passwords must never be returned by any API.
+
+Authentication errors must not reveal whether an account exists when that information could enable account enumeration.
+
+## 4.3 Authorization model
+
+Use role-based access control combined with resource-level authorization.
+
+Initial roles:
+
+- Student
+- Instructor
+- Researcher
+- Administrator
+
+Roles define general capabilities, but they do not automatically grant access to every resource.
+
+For example:
+
+A student may have permission to create a personal experiment but must not be able to read another student's private experiment simply by changing an identifier in the URL.
+
+The backend must validate:
+
+1. The authenticated user's identity.
+2. The requested action.
+3. The resource's ownership or membership.
+4. The user's role and relevant permissions.
+5. Any additional restrictions on the resource.
+
+Apply the principle of least privilege.
+
+# 5. API Naming and Endpoint Conventions
+
+Use plural resource names and predictable HTTP methods.
+
+| HTTP method | Meaning |
+|---|---|
+| GET | Retrieve a resource or collection |
+| POST | Create a resource or initiate an operation |
+| PUT | Replace a resource |
+| PATCH | Partially update a resource |
+| DELETE | Delete or revoke a resource |
+
+Examples:
+
+`GET /api/v1/courses`
+
+`GET /api/v1/courses/{course_id}`
+
+`GET /api/v1/courses/{course_id}/lessons`
+
+`POST /api/v1/laboratories/{laboratory_id}/sessions`
+
+`POST /api/v1/execution-jobs`
+
+`GET /api/v1/execution-jobs/{job_id}`
+
+Avoid inconsistent endpoint naming, unnecessary verbs in resource URLs, and deeply nested routes that make authorization difficult.
+
+For operations that are not naturally CRUD operations, use an explicit action endpoint when appropriate.
+
+Example:
+
+`POST /api/v1/execution-jobs/{job_id}/cancel`
+
+# 6. Standard Request and Response Contracts
+
+## 6.1 Request structure
+
+Example:
+
+```json
+{
+  "name": "First Neural Network",
+  "description": "A beginner classification experiment",
+  "configuration": {
+    "learning_rate": 0.01,
+    "epochs": 20
+  }
+}
+```
+
+Every request must be validated against its declared schema.
+
+The backend must reject:
+
+- Missing required fields.
+- Invalid field types.
+- Unsupported values.
+- Out-of-range numerical parameters.
+- Unexpected or prohibited configuration properties.
+- Invalid resource identifiers.
+
+Do not trust frontend validation as a security boundary.
+
+## 6.2 Successful response structure
+
+Example:
+
+```json
+{
+  "data": {
+    "id": "uuid",
+    "name": "First Neural Network",
+    "status": "created"
+  },
+  "meta": {
+    "request_id": "request-identifier"
+  }
+}
+```
+
+Collections should return pagination metadata.
+
+Example:
+
+```json
+{
+  "data": [],
+  "meta": {
+    "request_id": "request-identifier",
+    "pagination": {
+      "limit": 20,
+      "next_cursor": null,
+      "has_more": false
+    }
+  }
+}
+```
+
+## 6.3 Error response structure
+
+Use a consistent error format.
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The supplied configuration is invalid.",
+    "details": [
+      {
+        "field": "learning_rate",
+        "issue": "Value must be greater than zero."
+      }
+    ],
+    "request_id": "request-identifier"
+  }
+}
+```
+
+Do not expose internal stack traces, secrets, database connection details, filesystem paths, or worker environment variables to clients.
+
+Detailed diagnostic information belongs in protected server logs.
+
+# 7. HTTP Status Code Standards
+
+| Status | Meaning | Example |
+|---|---|---|
+| 200 | Successful retrieval or update | Retrieve lesson |
+| 201 | Resource created | Create experiment |
+| 202 | Accepted for asynchronous processing | Submit training job |
+| 204 | Successful operation without response body | Revoke session |
+| 400 | Invalid request | Malformed request |
+| 401 | Authentication required | Missing or invalid session |
+| 403 | Permission denied | Access to unauthorized resource |
+| 404 | Resource not found | Unknown resource |
+| 409 | Resource conflict | Conflicting state transition |
+| 413 | Request too large | Oversized upload |
+| 415 | Unsupported media type | Invalid upload format |
+| 422 | Semantic validation failure | Invalid training configuration |
+| 429 | Rate limit exceeded | Excessive requests |
+| 500 | Unexpected server failure | Unhandled internal exception |
+| 503 | Service temporarily unavailable | Execution capacity unavailable |
+
+Use 404 where appropriate to avoid disclosing the existence of resources that the user is not authorized to discover.
+
+# 8. Pagination, Filtering, and Sorting
+
+Collection endpoints must support pagination.
+
+Example:
+
+`GET /api/v1/courses?limit=20&cursor=abc`
+
+Recommended conventions:
+
+- Default limit: 20.
+- Maximum limit: 100, adjustable per endpoint.
+- Cursor-based pagination for large or changing collections.
+- Filtering must be explicitly supported by each endpoint.
+- Sorting must use an allowlist of supported fields.
+
+Example:
+
+`GET /api/v1/execution-jobs?status=completed&sort=-created_at&limit=20`
+
+Never accept arbitrary SQL field names, SQL fragments, or expressions from client-supplied sorting parameters.
+
+# 9. Identity and User APIs
+
+## 9.1 User resources
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/users/me` | Retrieve profile |
+| PATCH | `/users/me` | Update profile |
+| GET | `/users/me/preferences` | Retrieve preferences |
+| PATCH | `/users/me/preferences` | Update preferences |
+| GET | `/users/me/competencies` | Retrieve competence overview |
+
+Administrative user management must use separate protected endpoints.
+
+Example:
+
+`GET /api/v1/admin/users`
+
+`PATCH /api/v1/admin/users/{user_id}/status`
+
+Users must not be allowed to change their own privileged roles through ordinary profile updates.
+
+# 10. Learning Domain APIs
+
+## 10.1 Curriculum resources
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/courses` | List available courses |
+| GET | `/courses/{course_id}` | Retrieve course |
+| GET | `/courses/{course_id}/modules` | Retrieve modules |
+| GET | `/modules/{module_id}` | Retrieve module |
+| GET | `/modules/{module_id}/lessons` | Retrieve lessons |
+| GET | `/lessons/{lesson_id}` | Retrieve lesson |
+| GET | `/lessons/{lesson_id}/concepts` | Retrieve related concepts |
+| GET | `/concepts/{concept_id}` | Retrieve concept |
+| GET | `/glossary` | Search terminology |
+| GET | `/glossary/{term_id}` | Retrieve terminology |
+
+Lesson content must support structured educational sections such as:
+
+- Learning objectives.
+- Problem context.
+- Concept explanation.
+- Mathematical foundations.
+- Visual demonstrations.
+- Worked examples.
+- Practical exercises.
+- Engineering considerations.
+- Failure analysis.
+- Assessment criteria.
+
+The API should return structured content rather than forcing the frontend to infer lesson structure from large unstructured text fields.
+
+## 10.2 Learning progress
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/learning/progress` | Retrieve overall progress |
+| GET | `/learning/progress/lessons` | Retrieve lesson progress |
+| PUT | `/learning/progress/lessons/{lesson_id}` | Update lesson progress |
+| GET | `/learning/competencies` | Retrieve competency records |
+| GET | `/learning/competencies/{competency_id}` | Retrieve competency evidence |
+| GET | `/learning/recommendations` | Retrieve next learning recommendations |
+
+Progress should distinguish between:
+
+- Lesson opened.
+- Lesson completed.
+- Exercise attempted.
+- Exercise passed.
+- Competence demonstrated.
+- Competence independently demonstrated.
+
+Simply opening a lesson must not count as proof of engineering competence.
+
+# 11. Laboratory and Simulation APIs
+
+## 11.1 Laboratory resources
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/laboratories` | List laboratories |
+| GET | `/laboratories/{lab_id}` | Retrieve laboratory |
+| GET | `/laboratories/{lab_id}/experiments` | List laboratory experiments |
+| POST | `/laboratories/{lab_id}/sessions` | Create laboratory session |
+| GET | `/laboratory-sessions/{session_id}` | Retrieve session |
+| PATCH | `/laboratory-sessions/{session_id}` | Update session state |
+| POST | `/laboratory-sessions/{session_id}/complete` | Complete session |
+
+Laboratory sessions must be linked to the authenticated user and the relevant laboratory.
+
+## 11.2 Browser simulation API
+
+Browser simulations should use deterministic educational calculations where practical.
+
+Examples include:
+
+- Weighted sums.
+- Activation functions.
+- Forward propagation.
+- Loss calculations.
+- Gradient calculations.
+- Small matrix operations.
+- Basic optimization demonstrations.
+
+For simple simulations, the browser can calculate results locally using the TypeScript simulation engine.
+
+For simulations requiring a shared, authoritative backend result, expose a separate simulation endpoint.
+
+Example:
+
+`POST /api/v1/simulations/forward-pass`
+
+Request:
+
+```json
+{
+  "network": {
+    "layers": [2, 3, 1],
+    "activation": "relu"
+  },
+  "inputs": [0.5, 0.8],
+  "weights": {
+    "layer_1": [[0.2, 0.3], [0.4, 0.1], [0.5, 0.6]],
+    "layer_2": [[0.3, 0.7, 0.2]]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "data": {
+    "output": [0.64],
+    "intermediate_values": {
+      "layer_1": [],
+      "layer_2": []
+    },
+    "calculation_trace": []
+  }
+}
+```
+
+The numerical values above are illustrative, not a verified output for the example configuration.
+
+The actual contract must specify tensor shapes, numerical precision, activation behavior, and error handling.
+
+## 11.3 Simulation correctness
+
+Simulation APIs must enforce:
+
+- Valid tensor dimensions.
+- Valid weight and bias shapes.
+- Supported activation functions.
+- Numerical stability constraints.
+- Deterministic behavior where expected.
+- Input size and computational limits.
+
+For mathematically sensitive operations, test the implementation against independently verified numerical examples.
+
+The browser simulation engine and Python implementation should be tested against shared reference cases to detect differences in their outputs.
+
+# 12. Experiment APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/experiments` | List user's experiments |
+| POST | `/experiments` | Create experiment |
+| GET | `/experiments/{experiment_id}` | Retrieve experiment |
+| PATCH | `/experiments/{experiment_id}` | Update experiment |
+| DELETE | `/experiments/{experiment_id}` | Delete eligible experiment |
+| GET | `/experiments/{experiment_id}/results` | Retrieve results |
+| GET | `/experiments/{experiment_id}/predictions` | Retrieve predictions |
+| POST | `/experiments/{experiment_id}/duplicate` | Duplicate configuration |
+
+Experiments must preserve:
+
+- Configuration.
+- Inputs.
+- Expected outputs where available.
+- Actual outputs.
+- Execution method.
+- Relevant software version.
+- Creation and completion timestamps.
+- Linked artifacts.
+- Validation evidence.
+
+An experiment should distinguish between a predicted result and an observed result.
+
+The system must never label an unexecuted prediction as a verified experimental result.
+
+# 13. Assessment and Challenge APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/challenges` | List challenges |
+| GET | `/challenges/{challenge_id}` | Retrieve challenge |
+| POST | `/challenges/{challenge_id}/attempts` | Submit attempt |
+| GET | `/challenge-attempts/{attempt_id}` | Retrieve attempt |
+| GET | `/challenges/{challenge_id}/hints` | Retrieve available hints |
+| POST | `/challenge-attempts/{attempt_id}/hints` | Request a hint |
+| GET | `/challenge-attempts/{attempt_id}/evaluation` | Retrieve evaluation |
+
+Challenge attempts must preserve the submitted solution or response, evaluation outcome, feedback, and relevant evidence.
+
+Hints may be progressive. The API should record hint usage so the learning system can distinguish independent performance from heavily assisted performance.
+
+Assessment results should not automatically be treated as proof of mastery unless the assessment meets the relevant competency criteria.
+
+# 14. Dataset APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/datasets` | List accessible datasets |
+| POST | `/datasets` | Create dataset metadata |
+| GET | `/datasets/{dataset_id}` | Retrieve dataset |
+| PATCH | `/datasets/{dataset_id}` | Update metadata |
+| GET | `/datasets/{dataset_id}/versions` | List dataset versions |
+| POST | `/datasets/{dataset_id}/versions` | Create new version |
+| GET | `/dataset-versions/{version_id}` | Retrieve version metadata |
+| POST | `/dataset-versions/{version_id}/validate` | Validate dataset |
+| GET | `/dataset-versions/{version_id}/statistics` | Retrieve statistics |
+
+Dataset metadata should include:
+
+- Name and description.
+- Owner or organization.
+- Source and provenance.
+- Version.
+- File format.
+- Size.
+- Feature information.
+- Label information.
+- Split configuration.
+- Validation status.
+- Access permissions.
+- Licensing and usage restrictions where applicable.
+
+Dataset contents should be stored in object storage, not directly inside PostgreSQL.
+
+The API must not expose unrestricted filesystem paths or direct storage credentials.
+
+# 15. Model and Evaluation APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/models` | List models |
+| POST | `/models` | Register model |
+| GET | `/models/{model_id}` | Retrieve model |
+| GET | `/models/{model_id}/versions` | List model versions |
+| POST | `/models/{model_id}/versions` | Register new version |
+| GET | `/model-versions/{version_id}` | Retrieve version |
+| POST | `/model-versions/{version_id}/evaluations` | Start evaluation |
+| GET | `/model-evaluations/{evaluation_id}` | Retrieve evaluation |
+
+Model metadata must be separated from model binary files.
+
+Model versions should preserve:
+
+- Architecture configuration.
+- Framework and version.
+- Weights or checkpoint reference.
+- Dataset version reference.
+- Training configuration.
+- Evaluation results.
+- Provenance.
+- Artifact checksums.
+
+# 16. Python/PyTorch Execution APIs
+
+This is one of the most important API boundaries in the entire Academy.
+
+The API must distinguish between submitting a computation and executing it.
+
+The backend must never execute arbitrary user Python directly inside the main FastAPI application process.
+
+## 16.1 Execution job endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/execution-jobs` | Submit execution job |
+| GET | `/execution-jobs` | List user's jobs |
+| GET | `/execution-jobs/{job_id}` | Retrieve job status |
+| POST | `/execution-jobs/{job_id}/cancel` | Request cancellation |
+| GET | `/execution-jobs/{job_id}/events` | Retrieve job events |
+| GET | `/execution-jobs/{job_id}/logs` | Retrieve permitted logs |
+| GET | `/execution-jobs/{job_id}/artifacts` | List generated artifacts |
+| GET | `/execution-jobs/{job_id}/results` | Retrieve results |
+
+## 16.2 Job submission contract
+
+Example:
+
+`POST /api/v1/execution-jobs`
+
+Request:
+
+```json
+{
+  "job_type": "model_training",
+  "environment": {
+    "runtime": "python",
+    "framework": "pytorch"
+  },
+  "configuration": {
+    "epochs": 10,
+    "batch_size": 32,
+    "learning_rate": 0.001
+  },
+  "dataset_version_id": "dataset-version-uuid",
+  "code_artifact_id": "code-artifact-uuid"
+}
+```
+
+Response:
+
+```json
+{
+  "data": {
+    "job_id": "job-uuid",
+    "status": "queued",
+    "submitted_at": "2026-11-20T12:00:00Z"
+  },
+  "meta": {
+    "request_id": "request-identifier"
+  }
+}
+```
+
+Return HTTP 202 Accepted when a job has been accepted for asynchronous processing.
+
+Acceptance does not mean execution has started or succeeded.
+
+## 16.3 Job lifecycle
+
+Supported job states:
+
+- `queued`
+- `scheduled`
+- `starting`
+- `running`
+- `cancelling`
+- `cancelled`
+- `completed`
+- `failed`
+- `timed_out`
+- `resource_exhausted`
+
+Only valid state transitions should be accepted.
+
+Example:
+
+```text
+queued
+  |
+scheduled
+  |
+starting
+  |
+running
+  |--------> completed
+  |--------> failed
+  |--------> timed_out
+  |--------> resource_exhausted
+  |
+cancelling
+  |
+cancelled
+```
+
+The backend must enforce state transitions. The frontend must not directly assign job status.
+
+## 16.4 Execution architecture
+
+The execution flow:
+
+1. User submits a job.
+2. API authenticates and authorizes the request.
+3. Request schema and resource limits are validated.
+4. Job metadata is stored in PostgreSQL.
+5. Job is added to the execution queue.
+6. An isolated worker receives the job.
+7. Worker obtains permitted input artifacts.
+8. Worker executes the approved workload.
+9. Logs, events, metrics, and artifacts are collected.
+10. Job status is updated.
+11. Frontend receives progress updates.
+12. User retrieves results and permitted artifacts.
+
+The execution worker must be isolated from the main application.
+
+Minimum controls:
+
+- Non-root execution.
+- Per-job isolation.
+- CPU limits.
+- Memory limits.
+- Execution time limits.
+- Disk quotas.
+- Restricted network access.
+- Controlled dependencies.
+- Restricted filesystem access.
+- Cancellation support.
+- Resource cleanup.
+- Output size limits.
+- Job-level audit records.
+
+The initial system should not promise unrestricted GPU execution. GPU support should be introduced only after the infrastructure, scheduling, resource isolation, and cost controls are validated.
+
+## 16.5 Job progress contract
+
+Example event:
+
+```json
+{
+  "event": "training_progress",
+  "job_id": "job-uuid",
+  "timestamp": "2026-11-20T12:02:00Z",
+  "data": {
+    "epoch": 4,
+    "total_epochs": 10,
+    "training_loss": 0.42,
+    "validation_loss": 0.51
+  }
+}
+```
+
+Progress values must originate from actual execution telemetry.
+
+Do not fabricate progress percentages or training metrics.
+
+# 17. Real-Time Communication
+
+## 17.1 Server-Sent Events
+
+Use SSE for server-to-client progress updates where the client mainly needs to receive job events.
+
+Example:
+
+`GET /api/v1/execution-jobs/{job_id}/events`
+
+Possible events:
+
+- `job_queued`
+- `job_started`
+- `training_progress`
+- `validation_completed`
+- `artifact_created`
+- `job_completed`
+- `job_failed`
+- `job_cancelled`
+
+The endpoint must authenticate the user and verify access to the specific job.
+
+SSE should support reconnection and event identifiers so clients can recover after temporary network interruptions.
+
+## 17.2 Polling fallback
+
+The frontend may poll:
+
+`GET /api/v1/execution-jobs/{job_id}`
+
+Polling must use a reasonable interval and stop when the job reaches a terminal state.
+
+## 17.3 When WebSockets are justified
+
+WebSockets are not required for the first release.
+
+Introduce them only when a demonstrated use case requires sustained bidirectional communication, such as collaborative real-time editing or interactive remote execution controls.
+
+Do not add protocol complexity merely because it sounds more advanced.
+
+# 18. Artifact and File Storage APIs
+
+Large files must be stored outside PostgreSQL.
+
+PostgreSQL stores metadata and references. Object storage holds the actual binary content.
+
+## 18.1 Artifact endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/artifacts/upload-requests` | Request an upload |
+| POST | `/artifacts/{artifact_id}/complete-upload` | Confirm upload completion |
+| GET | `/artifacts/{artifact_id}` | Retrieve artifact metadata |
+| GET | `/artifacts/{artifact_id}/download` | Request authorized download |
+| DELETE | `/artifacts/{artifact_id}` | Delete eligible artifact |
+
+## 18.2 Upload flow
+
+1. User requests an upload.
+2. API authenticates and authorizes the operation.
+3. API validates file size, type, and applicable restrictions.
+4. API generates a short-lived upload authorization.
+5. Client uploads directly to object storage.
+6. Client confirms completion.
+7. Backend verifies the object exists and validates its metadata.
+8. Artifact becomes available according to its validation state.
+
+The system must use short-lived, scoped upload/download permissions.
+
+Never expose permanent object storage credentials to the browser.
+
+File validation must consider actual file content, not only filename extensions or user-supplied MIME types.
+
+Malware scanning and dataset-specific validation should be applied where appropriate.
+
+# 19. Research APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/research/projects` | List accessible projects |
+| POST | `/research/projects` | Create project |
+| GET | `/research/projects/{project_id}` | Retrieve project |
+| PATCH | `/research/projects/{project_id}` | Update project |
+| GET | `/research/projects/{project_id}/questions` | List research questions |
+| POST | `/research/projects/{project_id}/questions` | Create research question |
+| GET | `/research/projects/{project_id}/hypotheses` | List hypotheses |
+| POST | `/research/projects/{project_id}/hypotheses` | Create hypothesis |
+| GET | `/research/projects/{project_id}/experiments` | List research experiments |
+| POST | `/research/projects/{project_id}/experiments` | Create research experiment |
+| GET | `/research/experiments/{experiment_id}` | Retrieve experiment |
+
+Research records must preserve the distinction between:
+
+- Research question.
+- Hypothesis.
+- Experimental design.
+- Independent variables.
+- Dependent variables.
+- Controlled variables.
+- Observations.
+- Analysis.
+- Conclusion.
+- Limitations.
+
+The system must not automatically turn correlation into causation or treat an unverified hypothesis as an established result.
+
+# 20. Laboratory Notebook APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/notebooks` | List accessible notebooks |
+| POST | `/notebooks` | Create notebook |
+| GET | `/notebooks/{notebook_id}` | Retrieve notebook |
+| PATCH | `/notebooks/{notebook_id}` | Update notebook metadata |
+| GET | `/notebooks/{notebook_id}/entries` | List entries |
+| POST | `/notebooks/{notebook_id}/entries` | Create entry |
+| PATCH | `/notebook-entries/{entry_id}` | Update entry |
+| DELETE | `/notebook-entries/{entry_id}` | Delete eligible entry |
+
+Notebook entries should support:
+
+- Written observations.
+- Hypotheses.
+- Experiment references.
+- Code references.
+- Result references.
+- Artifact references.
+- Timestamps.
+- Revision history where needed.
+
+Research-critical records should preserve historical versions or immutable evidence when reproducibility requires it.
+
+# 21. Audit and Administration APIs
+
+Administrative endpoints must be separated from normal user endpoints.
+
+Examples:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/admin/users` | Manage users |
+| GET | `/admin/execution-jobs` | Inspect execution jobs |
+| GET | `/admin/system/health` | Retrieve operational health |
+| GET | `/admin/audit-events` | Review audit records |
+| GET | `/admin/worker-status` | Inspect worker availability |
+
+Audit events should record security-relevant actions, including:
+
+- Authentication failures.
+- Session revocations.
+- Role changes.
+- Permission changes.
+- Sensitive resource access.
+- Execution job submissions.
+- Job cancellation.
+- Administrative actions.
+- Artifact access where required.
+
+Audit records must be protected from unauthorized modification and access.
+
+Do not log passwords, session cookies, access tokens, or sensitive user data unnecessarily.
+
+# 22. Idempotency, Retries, and Concurrency
+
+## 22.1 Idempotency
+
+Operations that create expensive or long-running jobs must support idempotency keys.
+
+Example:
+
+`Idempotency-Key: unique-client-generated-key`
+
+If a client retries a request after a network timeout, the backend should avoid creating duplicate jobs when the same valid key and equivalent request are received.
+
+Idempotency records must have a defined retention period and be scoped to the authenticated principal and operation.
+
+## 22.2 Retry behavior
+
+Retry only operations that are safe to retry.
+
+Examples:
+
+- GET requests are generally safe to retry.
+- A job submission requires idempotency protection.
+- A destructive operation requires careful conflict handling.
+
+The frontend must not automatically retry every failed request.
+
+## 22.3 Concurrent updates
+
+Use database transactions and appropriate concurrency controls.
+
+For mutable resources, consider optimistic concurrency using a version field or ETag.
+
+Example:
+
+`If-Match: "resource-version-5"`
+
+If the resource changed after the client retrieved it, reject the stale update with HTTP 409 or 412 according to the chosen contract.
+
+# 23. Rate Limiting and Resource Protection
+
+Rate limits should be based on the risk and cost of each operation.
+
+Examples:
+
+- Login attempts: strict rate limits.
+- Password recovery: strict rate limits.
+- Read-only curriculum requests: relatively generous limits.
+- Simulation requests: computational limits.
+- Execution job submissions: quota and concurrency limits.
+- Dataset uploads: file-size and bandwidth restrictions.
+
+Execution quotas should consider:
+
+- Maximum concurrent jobs.
+- CPU time.
+- Memory consumption.
+- Disk usage.
+- Execution duration.
+- Artifact storage.
+- GPU allocation when supported.
+
+Rate limiting must not be the only defense against expensive workloads. Worker isolation and resource quotas remain necessary.
+
+# 24. Internal Domain Integration
+
+Within the modular monolith, domain modules should communicate through explicit interfaces.
+
+Avoid unrestricted access to another module's internal database models.
+
+For example:
+
+- Learning owns lesson and progress logic.
+- Laboratory owns laboratory session logic.
+- Engineering owns execution and model workflows.
+- Research owns research project workflows.
+- Storage owns artifact lifecycle logic.
+
+When a cross-domain operation is needed, use a defined application service or event contract.
+
+Example:
+
+An execution job completes:
+
+1. Engineering updates the job state.
+2. Engineering records the result metadata.
+3. Storage registers generated artifacts.
+4. Research or Laboratory can reference those results through authorized domain interfaces.
+5. Learning may receive evidence for a relevant competency.
+
+Do not allow one domain to silently modify another domain's private records.
+
+# 25. Event Architecture
+
+Use internal domain events for significant state changes.
+
+Initial event examples:
+
+- `user.registered`
+- `lesson.completed`
+- `competency.evidence_recorded`
+- `laboratory.session_created`
+- `experiment.completed`
+- `execution_job.submitted`
+- `execution_job.started`
+- `execution_job.completed`
+- `execution_job.failed`
+- `artifact.created`
+- `dataset.version_created`
+- `model.version_registered`
+
+Events should contain stable identifiers and the minimum information needed by subscribers.
+
+For events that must not be lost when the database transaction commits, consider a transactional outbox pattern.
+
+Do not introduce a distributed message broker in the MVP unless real throughput or integration requirements justify it. A queue-backed worker system is sufficient initially.
+
+# 26. Frontend and Backend Integration Rules
+
+The frontend must:
+
+1. Use a centralized API client.
+2. Use typed request and response contracts.
+3. Handle authentication expiration consistently.
+4. Display validation errors in context.
+5. Handle loading, empty, error, and success states.
+6. Avoid trusting client-side authorization decisions.
+7. Never store privileged secrets in frontend code.
+8. Avoid direct database access.
+9. Avoid direct access to worker infrastructure.
+10. Retrieve large files through authorized artifact workflows.
+
+Suggested frontend organization:
+
+```text
+src/
+├── api/
+│   ├── client.ts
+│   ├── auth.ts
+│   ├── learning.ts
+│   ├── laboratories.ts
+│   ├── experiments.ts
+│   ├── execution.ts
+│   ├── datasets.ts
+│   ├── models.ts
+│   ├── research.ts
+│   └── artifacts.ts
+├── features/
+├── components/
+├── hooks/
+├── types/
+└── utils/
+```
+
+The frontend should not duplicate backend business rules in ways that create conflicting behavior.
+
+Client-side validation improves usability. Server-side validation enforces correctness and security.
+
+# 27. OpenAPI and API Documentation
+
+FastAPI should generate OpenAPI documentation from the implemented schemas and routes.
+
+Required documentation:
+
+- Endpoint description.
+- HTTP method.
+- Authentication requirement.
+- Authorization requirements.
+- Request schema.
+- Response schema.
+- Error responses.
+- Pagination behavior.
+- Example requests.
+- Example responses.
+- Rate limits where applicable.
+- Idempotency requirements.
+
+Documentation must describe actual implementation behavior, not merely planned behavior.
+
+Separate internal administrative API documentation from public-facing user API documentation where appropriate.
+
+# 28. API Testing Strategy
+
+API quality must be established through automated tests.
+
+## 28.1 Unit tests
+
+Test:
+
+- Schema validation.
+- Domain services.
+- Permission evaluation.
+- State transitions.
+- Numerical input constraints.
+- Error mapping.
+
+## 28.2 Integration tests
+
+Test:
+
+- API and PostgreSQL interaction.
+- Authentication and sessions.
+- Resource creation and retrieval.
+- Domain boundaries.
+- Queue submission.
+- Artifact registration.
+- Job status updates.
+
+## 28.3 Authorization tests
+
+Test that:
+
+- Unauthenticated users cannot access protected endpoints.
+- User A cannot access User B's private resources.
+- Changing an identifier does not bypass ownership checks.
+- Instructors cannot access administrative operations without permission.
+- Revoked sessions no longer authenticate.
+- Unauthorized users cannot retrieve execution logs or artifacts.
+
+## 28.4 Execution tests
+
+Test:
+
+- Successful job submission.
+- Invalid job configuration.
+- Duplicate submissions.
+- Worker startup failure.
+- Execution timeout.
+- Memory exhaustion.
+- Cancellation.
+- Artifact creation.
+- Worker cleanup.
+- Job ownership enforcement.
+
+## 28.5 Contract tests
+
+The frontend and backend must be tested against the same API contracts.
+
+Use OpenAPI-generated client types or another consistent schema-sharing mechanism.
+
+## 28.6 Performance tests
+
+Measure:
+
+- API response latency.
+- Database query performance.
+- Pagination performance.
+- Concurrent requests.
+- Job submission throughput.
+- Event delivery latency.
+- Artifact upload/download behavior.
+
+Do not optimize based on assumptions alone. Record a baseline, identify bottlenecks, and measure improvements.
+
+# 29. API Observability
+
+Every API request should have a request identifier.
+
+Record:
+
+- Request ID.
+- HTTP method.
+- Route.
+- Response status.
+- Duration.
+- Authenticated principal identifier where appropriate.
+- Error category.
+- Relevant trace identifiers.
+
+Monitor:
+
+- Request volume.
+- Error rates.
+- Latency percentiles.
+- Database failures.
+- Authentication failures.
+- Queue depth.
+- Worker availability.
+- Job completion and failure rates.
+- Artifact storage failures.
+
+Never expose internal monitoring information to unauthorized users.
+
+# 30. Versioning and Change Management
+
+The initial public API version is `/api/v1`.
+
+Backward-compatible additions may be introduced without creating a new major API version.
+
+Breaking changes require a new version or a documented migration strategy.
+
+Examples of breaking changes:
+
+- Removing a response field.
+- Changing a field's data type.
+- Changing authentication semantics.
+- Changing required request fields.
+- Changing resource ownership behavior.
+
+Maintain a change log and update OpenAPI documentation whenever contracts change.
+
+# 31. API Security Requirements
+
+The API must enforce:
+
+- HTTPS in production.
+- Secure session handling.
+- CSRF protection for cookie-authenticated state changes.
+- Strict CORS configuration.
+- Authentication on protected endpoints.
+- Resource-level authorization.
+- Input validation.
+- Output filtering.
+- Rate limiting.
+- Request-size limits.
+- Upload validation.
+- Safe error handling.
+- Audit logging.
+- Secret management.
+- Dependency security checks.
+- Execution worker isolation.
+
+Explicitly test for common API risks:
+
+- Broken Object Level Authorization (BOLA/IDOR).
+- Broken Authentication.
+- Broken Object Property Level Authorization.
+- Unrestricted Resource Consumption.
+- Broken Function Level Authorization.
+- Server-Side Request Forgery where URL-fetching functionality exists.
+- Security misconfiguration.
+- Unsafe file handling.
+
+Use OWASP API Security guidance as a security review reference.
+
+# 32. Backend Project Structure
+
+Suggested FastAPI organization:
+
+```text
+backend/
+├── app/
+│   ├── main.py
+│   ├── core/
+│   │   ├── config.py
+│   │   ├── security.py
+│   │   ├── exceptions.py
+│   │   └── middleware.py
+│   ├── api/
+│   │   └── v1/
+│   │       ├── router.py
+│   │       ├── auth.py
+│   │       ├── users.py
+│   │       ├── learning.py
+│   │       ├── laboratories.py
+│   │       ├── simulations.py
+│   │       ├── experiments.py
+│   │       ├── assessments.py
+│   │       ├── datasets.py
+│   │       ├── models.py
+│   │       ├── execution.py
+│   │       ├── artifacts.py
+│   │       ├── research.py
+│   │       └── notebooks.py
+│   ├── domains/
+│   │   ├── identity/
+│   │   ├── learning/
+│   │   ├── laboratory/
+│   │   ├── assessment/
+│   │   ├── engineering/
+│   │   ├── research/
+│   │   ├── storage/
+│   │   └── audit/
+│   ├── infrastructure/
+│   │   ├── database/
+│   │   ├── queue/
+│   │   ├── object_storage/
+│   │   └── telemetry/
+│   └── schemas/
+├── migrations/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── authorization/
+│   ├── contracts/
+│   └── performance/
+├── workers/
+├── pyproject.toml
+└── README.md
+```
+
+This is a proposed organization, not a requirement to create every module immediately.
+
+# 33. Implementation Roadmap
+
+Implementation must follow dependencies and deliver working vertical slices.
+
+## Phase 1: API Foundation
+
+Implement:
+
+- FastAPI application.
+- API versioning.
+- Configuration management.
+- PostgreSQL integration.
+- SQLAlchemy.
+- Alembic.
+- Standard error handling.
+- Request IDs.
+- OpenAPI documentation.
+- Basic health endpoint.
+
+**Exit criteria:** The application starts, connects to PostgreSQL, validates requests, and exposes documented API contracts.
+
+## Phase 2: Identity and Authorization
+
+Implement:
+
+- Registration.
+- Login.
+- Logout.
+- Secure sessions.
+- CSRF protection.
+- User profile.
+- Roles and permissions.
+- Resource ownership checks.
+
+**Exit criteria:** Authentication and authorization tests demonstrate that unauthorized users cannot access protected resources.
+
+## Phase 3: Learning APIs
+
+Implement:
+
+- Courses.
+- Modules.
+- Lessons.
+- Concepts.
+- Glossary.
+- Learning progress.
+- Competency records.
+
+**Exit criteria:** A learner can retrieve a course, study a lesson, record progress, and retrieve their progress.
+
+## Phase 4: Laboratory and Simulation APIs
+
+Implement:
+
+- Laboratory resources.
+- Laboratory sessions.
+- Experiment records.
+- Simulation contracts.
+- Numerical validation.
+- Simulation reference tests.
+
+**Exit criteria:** A learner can perform a documented simulation and inspect reproducible results.
+
+## Phase 5: Assessment APIs
+
+Implement:
+
+- Challenges.
+- Attempts.
+- Hints.
+- Evaluation records.
+- Competency evidence.
+
+**Exit criteria:** Challenge results and hint usage are recorded and can be retrieved securely.
+
+## Phase 6: Engineering Execution APIs
+
+Implement:
+
+- Dataset metadata.
+- Artifact workflows.
+- Execution job submission.
+- Queue integration.
+- Isolated Python workers.
+- Job status and logs.
+- Cancellation.
+- SSE updates.
+
+**Exit criteria:** A learner can submit a controlled Python/PyTorch job, monitor actual execution, retrieve results, and access generated artifacts.
+
+## Phase 7: Research APIs
+
+Implement:
+
+- Research projects.
+- Questions.
+- Hypotheses.
+- Research experiments.
+- Notebooks.
+- Model and evaluation records.
+
+**Exit criteria:** Research workflows preserve experimental configuration, results, and evidence.
+
+## Phase 8: Operational Maturity
+
+Implement:
+
+- Performance testing.
+- Advanced monitoring.
+- API abuse testing.
+- Backup and recovery validation.
+- Rate-limit tuning.
+- API compatibility checks.
+- Security review.
+
+**Exit criteria:** API reliability, security, and operational behavior are supported by measurable evidence.
+
+# 34. MVP API Scope
+
+Do not implement every endpoint in the first development cycle.
+
+The MVP should contain:
+
+| Area | Initial scope |
+|---|---|
+| Identity | Registration, login, logout, current user |
+| Learning | Courses, modules, lessons, progress |
+| Simulation | Forward pass, activation, loss, basic gradients |
+| Laboratories | Lab sessions and experiment records |
+| Assessment | Basic challenges and attempts |
+| Engineering | Basic Python job submission and job status |
+| Storage | Controlled artifact upload and retrieval |
+| Observability | Request IDs, logs, health checks |
+
+Advanced research collaboration, distributed execution, sophisticated model registries, GPU scheduling, and complex administrative workflows can follow after the core architecture is validated.
+
+# 35. Acceptance Criteria
+
+The API architecture is ready for implementation when:
+
+1. All core domains have clear ownership.
+2. Every MVP endpoint has an agreed contract.
+3. Authentication and authorization are explicitly defined.
+4. Resource ownership is enforced on the backend.
+5. Simulation and real execution have separate workflows.
+6. Long-running jobs use asynchronous execution.
+7. Job lifecycle states and transitions are defined.
+8. Artifact access is authorized and controlled.
+9. Error responses are consistent.
+10. API documentation can be generated from implemented contracts.
+11. Core endpoints have automated tests.
+12. Cross-domain communication follows explicit interfaces.
+13. Security and resource limits are defined.
+14. The API can evolve without unnecessary breaking changes.
+
+# 36. Final Engineering Decisions
+
+The Academy should begin with:
+
+- One FastAPI backend organized as a modular monolith.
+- PostgreSQL as the authoritative relational database.
+- Secure server-managed browser sessions.
+- REST APIs under `/api/v1`.
+- Pydantic schemas for request and response validation.
+- Browser-based TypeScript simulations for lightweight learning computations.
+- Isolated Python/PyTorch workers for real execution.
+- Queue-backed asynchronous jobs.
+- SSE for job progress, with polling fallback.
+- S3-compatible object storage for datasets, checkpoints, and artifacts.
+- OpenAPI for contract documentation.
+- Automated authorization, integration, and numerical correctness tests.
+
+The objective is not to create the largest possible API. It is to create the smallest coherent API architecture capable of supporting the Academy's real educational, engineering, and research requirements while leaving room for controlled expansion.
+
+---
+
+**Next document: DOCUMENT 08: NEURAL NETWORK SIMULATION ENGINE TECHNICAL SPECIFICATION**
+
+Document 08 will define the computational heart of the browser learning environment: how neurons, tensors, layers, forward propagation, activation functions, loss functions, backpropagation, gradient descent, and visual execution traces are represented and calculated.
+
+It must establish numerical correctness, simulation interfaces, shared reference tests, performance limits, and the boundary between educational simulation and real framework execution.

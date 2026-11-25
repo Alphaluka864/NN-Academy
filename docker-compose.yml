@@ -1,0 +1,98 @@
+# Root Docker Compose Topology for Local Development (Document 19 §10)
+# Usage:
+#   docker compose up -d postgres
+#   docker compose --profile redis up -d postgres redis
+#   docker compose up -d
+# Never pass `down -v` casually in development as it deletes persistent DB volumes.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SQL_DB_NAME:-nna_dev}
+      POSTGRES_USER: ${SQL_USER:?Set SQL_USER in local .env}
+      POSTGRES_PASSWORD: ${SQL_PASSWORD:?Set SQL_PASSWORD in local .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - nna_pg_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_USER} -d ${SQL_DB_NAME:-nna_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - nna_redis_dev:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/app/Dockerfile
+    environment:
+      APP_ENV: development
+      NODE_ENV: development
+      PORT: 3000
+      SQL_HOST: postgres
+      SQL_USER: ${SQL_USER:?Set SQL_USER in local .env}
+      SQL_PASSWORD: ${SQL_PASSWORD:?Set SQL_PASSWORD in local .env}
+      SQL_DB_NAME: ${SQL_DB_NAME:-nna_dev}
+      OBJECT_STORE_DIR: /app/.nna-object-store
+      EXECUTION_WORKER_CONCURRENCY: 3
+      EXECUTION_JOB_TIMEOUT_SECONDS: 10
+      REDIS_URL: ${REDIS_URL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - nna_objects_dev:/app/.nna-object-store
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1024M
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  worker-sandbox:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/worker/Dockerfile
+    profiles: ["worker-image"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    network_mode: "none"
+    user: "65534:65534"
+    pids_limit: 48
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+volumes:
+  nna_pg_dev:
+  nna_redis_dev:
+  nna_objects_dev:

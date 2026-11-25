@@ -1,0 +1,1640 @@
+# DOCUMENT 09: PYTHON/PYTORCH EXECUTION INFRASTRUCTURE & ISOLATED COMPUTATION ENVIRONMENT SPECIFICATION
+
+**Product:** Neural Network Engineering Academy  
+**Document Number:** 09  
+**Version:** 1.0  
+**Status:** Proposed Engineering Baseline  
+**Architecture:** Hybrid Browser Simulation + Real Python/PyTorch Execution  
+**Primary Runtime:** Python  
+**ML Framework:** PyTorch  
+**Container Technology:** Docker  
+**Backend:** FastAPI  
+**Database:** PostgreSQL  
+**Queue:** Redis-backed job queue  
+**Storage:** S3-compatible object storage  
+**Execution Model:** Asynchronous isolated workers  
+**Related Documents:** 01–08
+
+---
+
+# 1. Executive Summary
+
+The Python/PyTorch Execution Infrastructure provides the Academy's real computational environment.
+
+It allows learners to move from understanding neural network mathematics to implementing, executing, training, debugging, evaluating, and optimizing actual machine learning systems.
+
+The infrastructure must support:
+
+- Python code execution.
+- NumPy numerical computation.
+- PyTorch model construction.
+- Dataset loading and processing.
+- Model training.
+- Model evaluation.
+- Experiment execution.
+- Checkpoint generation.
+- Artifact collection.
+- Execution logs.
+- Resource monitoring.
+- Reproducible experiments.
+- Controlled GPU execution when supported.
+
+The system must also protect the Academy's application infrastructure, other learners, datasets, and stored artifacts from potentially unsafe workloads.
+
+The execution platform is not simply a Python terminal embedded in a website.
+
+It is a controlled workload execution system with authentication, authorization, isolation, scheduling, resource management, observability, and lifecycle management.
+
+# 2. Product Objectives
+
+The execution infrastructure must satisfy eight objectives.
+
+## 2.1 Real computational capability
+
+Learners must be able to execute actual Python and PyTorch programs.
+
+The platform must not substitute simulated outputs when a user requests real execution.
+
+## 2.2 Secure isolation
+
+Each execution workload must operate within an isolated environment.
+
+A learner's code must not gain unrestricted access to:
+
+- The host filesystem.
+- Other learners' files.
+- Application secrets.
+- Database credentials.
+- Internal infrastructure.
+- Other execution environments.
+- Privileged host resources.
+
+## 2.3 Reproducibility
+
+Experiments must preserve their relevant code, configuration, dataset versions, software dependencies, random seeds, and results.
+
+## 2.4 Resource control
+
+Every workload must have enforceable resource limits.
+
+The system must prevent one learner from consuming all available CPU, memory, disk, or execution capacity.
+
+## 2.5 Execution transparency
+
+Learners must be able to inspect actual execution progress, logs, errors, resource usage, and generated artifacts.
+
+## 2.6 Progressive engineering capability
+
+The environment must support a progression from:
+
+- Basic Python experiments.
+- NumPy calculations.
+- Single-neuron implementations.
+- Small PyTorch models.
+- Dataset pipelines.
+- Model training.
+- Model evaluation.
+- Advanced architectures.
+- Performance optimization.
+- Research workloads.
+
+## 2.7 Operational reliability
+
+Jobs must have explicit states, recoverable failure behavior, cancellation support, and cleanup procedures.
+
+## 2.8 Extensibility
+
+The initial architecture must support future GPU execution, distributed workers, and larger research workloads without requiring a complete redesign.
+
+# 3. Architectural Decisions
+
+The following decisions establish the initial implementation baseline.
+
+| Concern | Initial decision |
+|---|---|
+| Backend API | FastAPI |
+| Execution language | Python |
+| ML framework | PyTorch |
+| Container runtime | Docker |
+| Worker architecture | Asynchronous workers |
+| Job queue | Redis-backed queue |
+| Job metadata | PostgreSQL |
+| Large artifact storage | S3-compatible object storage |
+| Execution isolation | One isolated container per job |
+| Default execution privilege | Non-root |
+| Network access | Disabled by default |
+| Resource management | CPU, memory, disk, and time limits |
+| GPU | Future controlled extension |
+| Deployment | Single-machine development deployment initially |
+| Scaling | Multiple workers after validation |
+
+The initial implementation should use a modular monolith for the application backend and a separate execution-worker subsystem.
+
+Do not introduce Kubernetes, distributed scheduling, or complex microservices before the single-machine execution architecture is validated.
+
+# 4. System Architecture
+
+## 4.1 High-level architecture
+
+```mermaid
+flowchart TD
+    A[Learner] --> B[Academy Frontend]
+    B --> C[FastAPI Backend]
+
+    C --> D[Authentication and Authorization]
+    C --> E[Job Validation]
+    C --> F[Job Metadata]
+
+    F --> G[PostgreSQL]
+    E --> H[Job Queue]
+
+    H --> I[Worker Scheduler]
+    I --> J[Execution Worker]
+
+    J --> K[Isolated Docker Container]
+    K --> L[Python Runtime]
+    L --> M[NumPy]
+    L --> N[PyTorch]
+
+    K --> O[Temporary Workspace]
+    O --> P[Dataset Inputs]
+
+    K --> Q[Execution Logs]
+    K --> R[Model Checkpoints]
+    K --> S[Generated Artifacts]
+
+    Q --> T[Execution Collector]
+    R --> T
+    S --> T
+
+    T --> U[Object Storage]
+    T --> V[PostgreSQL Job Updates]
+
+    V --> C
+    C --> B
+```
+
+## 4.2 Trust boundaries
+
+The architecture must distinguish between trusted application infrastructure and untrusted execution workloads.
+
+| Component | Trust classification |
+|---|---|
+| Frontend | Untrusted client |
+| FastAPI application | Trusted application boundary |
+| PostgreSQL | Trusted data infrastructure |
+| Job queue | Trusted internal infrastructure |
+| Worker scheduler | Privileged infrastructure component |
+| Execution container | Untrusted workload environment |
+| User-submitted code | Untrusted input |
+| Uploaded datasets | Untrusted input until validated |
+| Generated artifacts | Untrusted output until validated |
+| Object storage | Protected infrastructure |
+
+The execution container must not be trusted merely because it was created by the Academy.
+
+The code running inside it remains untrusted.
+
+# 5. Execution Job Lifecycle
+
+Every execution must have a defined lifecycle.
+
+## 5.1 Job states
+
+The platform should support:
+
+- `created`
+- `queued`
+- `scheduled`
+- `starting`
+- `running`
+- `cancelling`
+- `cancelled`
+- `completed`
+- `failed`
+- `timed_out`
+- `resource_exhausted`
+
+Terminal states are:
+
+- `cancelled`
+- `completed`
+- `failed`
+- `timed_out`
+- `resource_exhausted`
+
+A job must not move arbitrarily between states.
+
+## 5.2 Job lifecycle diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> created
+    created --> queued
+    queued --> scheduled
+    scheduled --> starting
+    starting --> running
+
+    running --> completed
+    running --> failed
+    running --> timed_out
+    running --> resource_exhausted
+    running --> cancelling
+
+    cancelling --> cancelled
+
+    queued --> cancelled
+    scheduled --> cancelled
+    starting --> failed
+
+    completed --> [*]
+    failed --> [*]
+    timed_out --> [*]
+    resource_exhausted --> [*]
+    cancelled --> [*]
+```
+
+The backend must validate every state transition.
+
+For example, a completed job must not be returned to the running state.
+
+## 5.3 Execution workflow
+
+1. Learner creates an execution request.
+2. Backend authenticates the user.
+3. Backend checks resource ownership and permissions.
+4. Backend validates the requested runtime and workload configuration.
+5. Backend checks user quotas.
+6. Job metadata is persisted.
+7. Job is submitted to the queue.
+8. Scheduler selects an available worker.
+9. Worker obtains the permitted input artifacts.
+10. Worker creates the isolated execution environment.
+11. Runtime executes the workload.
+12. Worker collects logs, metrics, and generated artifacts.
+13. Results are validated.
+14. Job state is updated.
+15. Temporary resources are cleaned up.
+16. Learner receives the final status and authorized results.
+
+A successful API response means the job was accepted, not that execution succeeded.
+
+# 6. Job Submission Contract
+
+The execution API defined in Document 07 should be extended with explicit runtime and resource configuration.
+
+Example request:
+
+```json
+{
+  "job_type": "model_training",
+  "runtime": {
+    "language": "python",
+    "python_version": "supported-runtime",
+    "framework": "pytorch",
+    "framework_version": "approved-version"
+  },
+  "configuration": {
+    "entrypoint": "train.py",
+    "timeout_seconds": 300,
+    "cpu_limit": 2,
+    "memory_limit_mb": 2048
+  },
+  "inputs": {
+    "dataset_version_id": "dataset-version-uuid",
+    "code_artifact_id": "code-artifact-uuid"
+  },
+  "reproducibility": {
+    "random_seed": 42
+  }
+}
+```
+
+The version and resource values above are illustrative.
+
+The backend must resolve user-supplied runtime requests against an approved configuration allowlist.
+
+Users must not be able to request arbitrary host paths, privileged container settings, arbitrary runtime executables, or unrestricted resource allocation.
+
+## 6.1 Job types
+
+Initial supported job types:
+
+| Job type | Purpose |
+|---|---|
+| `python_script` | Execute a Python program |
+| `numerical_experiment` | Run NumPy-based calculations |
+| `model_training` | Train a PyTorch model |
+| `model_evaluation` | Evaluate a registered model |
+| `dataset_analysis` | Analyze a permitted dataset |
+| `model_inference` | Execute model predictions |
+| `benchmark` | Run controlled performance measurements |
+
+Each job type should have a defined execution policy.
+
+# 7. Worker Architecture
+
+The worker subsystem is responsible for receiving jobs and executing them safely.
+
+It must not share the FastAPI request lifecycle.
+
+## 7.1 Worker responsibilities
+
+The worker must:
+
+- Retrieve authorized job metadata.
+- Verify job state.
+- Resolve approved runtime configuration.
+- Obtain permitted input artifacts.
+- Create the execution environment.
+- Apply resource limits.
+- Start execution.
+- Collect output.
+- Record status changes.
+- Enforce timeout and cancellation.
+- Validate generated artifacts.
+- Clean up temporary resources.
+
+## 7.2 Worker responsibilities that are prohibited
+
+A worker must not:
+
+- Accept arbitrary container configuration from the user.
+- Expose Docker daemon control to executed code.
+- Share unrestricted host filesystem access.
+- Reuse a user's execution environment for another user's workload.
+- Store permanent application secrets inside a container.
+- Allow a job to modify another job's files.
+- Report successful completion before result collection and final validation.
+
+## 7.3 Worker pool
+
+The first deployment can use one worker process.
+
+The architecture should nevertheless support multiple independent workers later.
+
+Each worker should advertise:
+
+- Worker identifier.
+- Runtime capabilities.
+- Available execution slots.
+- Resource capacity.
+- Health status.
+- Supported framework versions.
+
+The scheduler should only assign a workload to a worker capable of executing it.
+
+# 8. Docker Isolation Architecture
+
+Docker provides the initial container isolation mechanism.
+
+However, containers share the host kernel. Docker isolation alone is not an absolute security boundary against hostile code.
+
+The threat model must assume that a sufficiently determined attacker may target the container runtime, kernel, mounted resources, or infrastructure configuration.
+
+For higher-risk multi-tenant deployments, evaluate stronger isolation technologies such as:
+
+- gVisor.
+- Kata Containers.
+- MicroVM-based execution.
+- Dedicated virtual machines.
+
+The selected isolation strength must reflect the actual threat model.
+
+## 8.1 Container creation policy
+
+Every job must use a controlled container configuration.
+
+Minimum security controls:
+
+- Run as a non-root user.
+- Drop unnecessary Linux capabilities.
+- Enable `no-new-privileges`.
+- Do not use privileged mode.
+- Do not mount the Docker socket.
+- Do not mount host system directories.
+- Use a read-only root filesystem where practical.
+- Provide a dedicated temporary workspace.
+- Apply CPU limits.
+- Apply memory limits.
+- Apply process limits.
+- Apply disk and output quotas.
+- Set an execution timeout.
+- Disable network access by default.
+- Remove the container after execution.
+- Avoid persistent writable state across users.
+
+## 8.2 Container configuration baseline
+
+Conceptual Docker execution policy:
+
+```text
+Image:
+    Approved Python/PyTorch image
+
+User:
+    Non-root
+
+Privileges:
+    Privileged mode disabled
+
+Capabilities:
+    Drop all unnecessary capabilities
+
+Privilege escalation:
+    Disabled
+
+Network:
+    Disabled by default
+
+Filesystem:
+    Read-only root filesystem
+    Dedicated temporary writable workspace
+
+CPU:
+    Explicit quota
+
+Memory:
+    Explicit limit
+
+Processes:
+    PID limit
+
+Execution:
+    Wall-clock timeout
+
+Lifecycle:
+    One job per container
+
+Cleanup:
+    Remove container and temporary files
+```
+
+The actual Docker implementation must use explicit runtime settings and be tested against the deployed Docker version.
+
+## 8.3 Host security
+
+The Docker daemon is a highly privileged component.
+
+Therefore:
+
+- Do not expose the Docker socket to the frontend.
+- Do not expose the Docker socket to user code.
+- Do not expose an unauthenticated Docker TCP endpoint.
+- Keep the worker's Docker access narrowly scoped.
+- Separate worker credentials from application credentials.
+- Patch the host operating system and container runtime.
+- Monitor container creation and termination.
+- Protect host logs and runtime configuration.
+
+The worker that controls Docker must itself be treated as privileged infrastructure.
+
+# 9. Python Runtime Management
+
+The platform must maintain approved runtime images.
+
+A runtime image should define:
+
+- Base operating system.
+- Python version.
+- Approved system libraries.
+- Installed packages.
+- Framework versions.
+- Runtime entrypoint.
+- Non-root user.
+- Security configuration.
+- Image version.
+- Image digest.
+
+## 9.1 Initial runtime profiles
+
+| Runtime profile | Purpose |
+|---|---|
+| Python Basics | Core Python learning |
+| Scientific Python | NumPy and basic scientific computation |
+| PyTorch CPU | Neural network implementation and CPU training |
+| PyTorch GPU | Future GPU-enabled execution |
+| Research Runtime | Approved additional research dependencies |
+
+The MVP should initially support a small number of fixed, maintained images.
+
+## 9.2 Dependency management
+
+The platform must not allow arbitrary package installation into shared host environments.
+
+For the initial release:
+
+- Provide curated dependency sets.
+- Pin approved package versions.
+- Build and scan runtime images before release.
+- Record image digests.
+- Restrict dependency changes to controlled image updates.
+- Preserve runtime versions for reproducibility.
+
+Later, introduce approved per-project dependency specifications through controlled image-building workflows.
+
+Arbitrary user-defined package installation must not be enabled inside production workers without a separate security design.
+
+## 9.3 Reproducibility metadata
+
+Every job should record:
+
+- Python version.
+- PyTorch version.
+- NumPy version.
+- Runtime image identifier.
+- Runtime image digest.
+- Dependency manifest.
+- Operating system information.
+- Hardware information where relevant.
+- Random seed.
+- Relevant environment configuration.
+
+The system must distinguish between reproducible configuration and guaranteed bit-for-bit reproducibility. GPU operations and nondeterministic algorithms can produce different outcomes even with fixed seeds.
+
+# 10. Code Submission and Execution Model
+
+The Academy should support two initial code workflows.
+
+## 10.1 Code editor workflow
+
+The learner writes code inside the Academy.
+
+The frontend sends code to the backend as a controlled source artifact.
+
+The backend validates the request and creates an execution job.
+
+The worker retrieves the source and executes the approved entrypoint.
+
+## 10.2 Project upload workflow
+
+The learner uploads a project containing source files and approved resources.
+
+The backend must:
+
+- Validate file size.
+- Validate file structure.
+- Reject prohibited archive contents.
+- Prevent path traversal.
+- Reject unsafe symbolic-link behavior.
+- Validate file types.
+- Store the uploaded project as an artifact.
+- Associate it with the authenticated owner.
+
+The worker receives only the files explicitly authorized for that job.
+
+## 10.3 Entrypoint control
+
+The entrypoint must be validated against the uploaded project structure.
+
+Do not pass unvalidated filesystem paths into privileged worker commands.
+
+The runtime must execute within its designated workspace.
+
+## 10.4 Output handling
+
+The execution system must capture:
+
+- Standard output.
+- Standard error.
+- Exit code.
+- Execution timestamps.
+- Runtime metrics.
+- Generated artifacts.
+- Failure classification.
+
+Output must be size-limited to prevent excessive memory use and storage consumption.
+
+# 11. Dataset Access and Mounting
+
+Datasets should remain in object storage or another controlled storage layer.
+
+Workers must receive only the dataset versions required for a job.
+
+## 11.1 Dataset execution workflow
+
+1. Learner selects an authorized dataset version.
+2. Backend validates dataset ownership or access permission.
+3. Job records the exact dataset version.
+4. Worker obtains a temporary authorized copy or read-only mount.
+5. Execution code accesses the permitted dataset.
+6. Worker releases temporary dataset resources after completion.
+
+## 11.2 Dataset isolation
+
+A job must not be able to:
+
+- Access another user's private datasets.
+- Discover arbitrary object storage keys.
+- Obtain permanent storage credentials.
+- Modify the original dataset through an execution mount.
+
+Where practical, provide datasets as read-only execution inputs.
+
+## 11.3 Dataset validation
+
+Before execution, validate:
+
+- Dataset existence.
+- File integrity.
+- File format.
+- Size limits.
+- Expected structure.
+- Schema where available.
+- Access authorization.
+
+Dataset loading errors must be reported without exposing internal storage credentials or infrastructure paths.
+
+# 12. Artifact Collection
+
+The execution environment must support output collection.
+
+Common artifacts:
+
+- Trained model weights.
+- Checkpoints.
+- Evaluation results.
+- Training metrics.
+- Generated plots.
+- Notebooks.
+- Reports.
+- Model metadata.
+- Exported predictions.
+
+## 12.1 Artifact collection workflow
+
+1. Job begins execution.
+2. Worker creates an isolated output directory.
+3. User code writes permitted outputs.
+4. Worker enumerates generated files.
+5. Worker validates file size and allowed paths.
+6. Worker computes checksums.
+7. Worker uploads approved artifacts.
+8. Backend registers artifact metadata.
+9. Job result references the registered artifacts.
+
+The platform must not automatically trust every file generated by user code.
+
+Apply file-type, size, and content validation appropriate to the artifact.
+
+## 12.2 Artifact metadata
+
+Each artifact should record:
+
+- Artifact identifier.
+- Owner.
+- Execution job identifier.
+- File name.
+- File type.
+- File size.
+- Checksum.
+- Storage reference.
+- Creation timestamp.
+- Validation status.
+
+## 12.3 Storage separation
+
+PostgreSQL stores artifact metadata.
+
+Object storage holds the actual binary data.
+
+Never store large model weights or datasets directly inside ordinary relational database records.
+
+# 13. Resource Management
+
+Resource controls are mandatory.
+
+Without them, one learner can unintentionally or deliberately exhaust the entire execution platform.
+
+## 13.1 Resource categories
+
+| Resource | Control |
+|---|---|
+| CPU | CPU quota or equivalent runtime limit |
+| Memory | Hard memory limit |
+| Disk | Workspace and storage quota |
+| Processes | PID limit |
+| Execution time | Wall-clock timeout |
+| Network | Default-deny network policy |
+| Output | Log and artifact size limits |
+| Concurrency | Per-user and system job limits |
+| GPU | Explicit allocation when supported |
+
+## 13.2 Initial development limits
+
+The following values are starting proposals for local development, not universal production limits.
+
+| Workload | Initial proposal |
+|---|---|
+| Basic Python | 1 CPU, 512 MB RAM |
+| NumPy experiment | 1 CPU, 1 GB RAM |
+| Small PyTorch training | 2 CPUs, 2 GB RAM |
+| Maximum basic job duration | 5 minutes |
+| Maximum source upload | 10 MB |
+| Maximum standard output | 5 MB |
+| Concurrent jobs per learner | 1 |
+
+These values must be adjusted based on hardware capacity, workload benchmarks, and user experience testing.
+
+The production configuration must distinguish per-job limits from global worker capacity.
+
+## 13.3 Resource enforcement
+
+Resource limits must be enforced by the execution infrastructure.
+
+A Python variable that claims a job may use only 1 GB of memory is not a security control.
+
+Use operating-system and container-runtime enforcement.
+
+## 13.4 Quota management
+
+Track:
+
+- Submitted jobs.
+- Running jobs.
+- Completed jobs.
+- Failed jobs.
+- CPU time.
+- Memory usage.
+- Storage consumption.
+- Execution duration.
+- GPU usage where applicable.
+
+Quota enforcement must be implemented server-side.
+
+# 14. Job Scheduling and Queue Management
+
+The queue coordinates asynchronous job execution.
+
+## 14.1 Queue responsibilities
+
+- Accept validated jobs.
+- Preserve job identifiers.
+- Support retry policies.
+- Support worker assignment.
+- Track delivery attempts.
+- Handle worker failure.
+- Support cancellation.
+- Prevent uncontrolled duplicate execution.
+
+## 14.2 Job priority
+
+Initial priorities may include:
+
+- Interactive educational execution.
+- Standard model training.
+- Background dataset processing.
+- Administrative maintenance.
+
+Priority rules must not allow users to bypass quotas or monopolize execution capacity.
+
+## 14.3 Retry policy
+
+Not all failures should be retried.
+
+Retryable examples:
+
+- Temporary worker unavailability.
+- Recoverable queue communication failure.
+- Temporary storage service failure.
+
+Non-retryable examples:
+
+- Invalid Python source.
+- Invalid configuration.
+- Resource limit exceeded.
+- Unsupported runtime.
+- Explicit user cancellation.
+
+A retry must not create duplicate externally visible artifacts or inconsistent job records.
+
+## 14.4 Job delivery guarantees
+
+The architecture should assume that queue messages may be delivered more than once.
+
+Workers must therefore verify the persisted job state before beginning execution.
+
+Job claiming should use atomic state transitions or equivalent locking.
+
+The system should use idempotent result collection and artifact registration.
+
+Do not assume exactly-once execution merely because a queue library offers a convenient task abstraction.
+
+# 15. Cancellation and Timeout Handling
+
+## 15.1 Cancellation
+
+When a learner cancels a job:
+
+1. Backend verifies ownership or administrative permission.
+2. Backend changes the job state to `cancelling`.
+3. Scheduler or worker receives the cancellation request.
+4. Execution process is terminated.
+5. Container cleanup begins.
+6. Temporary resources are released.
+7. Job state becomes `cancelled`.
+
+Cancellation must be effective even if the Python program ignores normal termination signals.
+
+The worker must have a controlled process termination and container cleanup strategy.
+
+## 15.2 Timeout
+
+Every execution must have a maximum wall-clock duration.
+
+When the timeout is exceeded:
+
+- Execution is terminated.
+- Logs are collected where possible.
+- Job status becomes `timed_out`.
+- Temporary resources are cleaned.
+- A safe diagnostic message is recorded.
+
+Timeout behavior must not depend solely on Python-level timers because arbitrary code can block or ignore them.
+
+# 16. GPU Execution Strategy
+
+GPU support is a future capability, not an MVP requirement.
+
+The system must establish a clean architecture boundary so GPU execution can be added without changing the fundamental job API.
+
+## 16.1 GPU prerequisites
+
+Before enabling GPU execution, validate:
+
+- Compatible hardware.
+- Host drivers.
+- NVIDIA Container Toolkit or the selected GPU runtime integration.
+- Supported CUDA runtime.
+- Compatible PyTorch build.
+- GPU allocation and visibility controls.
+- Memory isolation or allocation limits.
+- Scheduling policy.
+- Hardware monitoring.
+- Cost controls.
+
+## 16.2 GPU job configuration
+
+A future job configuration may specify:
+
+```json
+{
+  "compute": {
+    "accelerator": "gpu",
+    "gpu_count": 1,
+    "preferred_memory_mb": 4096
+  }
+}
+```
+
+This is a conceptual contract.
+
+The backend must decide whether the user is authorized to request the accelerator and whether capacity is available.
+
+A requested memory amount must not be mistaken for an enforceable hardware isolation boundary.
+
+## 16.3 GPU scheduling
+
+The scheduler should consider:
+
+- Available GPU devices.
+- Available memory.
+- Existing allocations.
+- Framework compatibility.
+- Job priority.
+- User quotas.
+- Expected execution duration.
+
+Do not expose GPU devices to containers indiscriminately.
+
+## 16.4 Future scaling
+
+Possible progression:
+
+1. CPU-only local worker.
+2. Single GPU worker.
+3. Multiple GPU workers.
+4. Dedicated worker pools.
+5. Distributed training infrastructure.
+
+Introduce each stage only when actual workload demand justifies it.
+
+# 17. Execution Monitoring and Observability
+
+The platform must expose meaningful execution telemetry.
+
+## 17.1 Job metrics
+
+Record:
+
+- Queue wait duration.
+- Startup duration.
+- Execution duration.
+- CPU usage.
+- Peak memory usage.
+- Disk consumption.
+- Process count.
+- Exit code.
+- Artifact count.
+- Output size.
+
+GPU metrics can be added when GPU execution is supported.
+
+## 17.2 Logs
+
+Capture:
+
+- Standard output.
+- Standard error.
+- Worker lifecycle events.
+- Runtime startup events.
+- Execution errors.
+- Resource-limit events.
+- Cleanup results.
+
+Logs must be associated with the correct job and user.
+
+## 17.3 Sensitive information
+
+Logs may contain user-generated content.
+
+Therefore:
+
+- Restrict log access by ownership and role.
+- Avoid recording infrastructure secrets.
+- Apply retention policies.
+- Protect stored logs.
+- Avoid logging authentication credentials.
+- Sanitize dangerous terminal control sequences in rendered output.
+- Limit output volume.
+
+## 17.4 Monitoring dashboard
+
+Administrators should be able to inspect:
+
+- Queue depth.
+- Active jobs.
+- Worker health.
+- Failed jobs.
+- Average execution duration.
+- Resource consumption.
+- Capacity utilization.
+- Cleanup failures.
+- Runtime image versions.
+
+The learner dashboard should display only information relevant to their own jobs.
+
+# 18. Failure Recovery
+
+The execution infrastructure must assume that failures will occur.
+
+Examples:
+
+- Worker process crashes.
+- Container startup failure.
+- Host restart.
+- Queue outage.
+- Database connection failure.
+- Object storage outage.
+- Runtime image corruption.
+- Resource exhaustion.
+- User cancellation.
+- Unexpected Python exception.
+
+## 18.1 Recovery principles
+
+- Persist job state before dispatch.
+- Make worker claims atomic.
+- Track worker heartbeats.
+- Detect abandoned running jobs.
+- Recover or mark interrupted jobs.
+- Preserve partial diagnostic information where possible.
+- Prevent duplicate artifact registration.
+- Clean up orphaned containers.
+- Reconcile queue and database state after failures.
+
+## 18.2 Interrupted jobs
+
+If the host restarts during execution, the system must not falsely report success.
+
+A job with uncertain execution outcome should enter a controlled recovery state and eventually be marked failed or interrupted according to documented policy.
+
+Automatic retry should occur only when the workload is safe to rerun and idempotency requirements are satisfied.
+
+# 19. Security Threat Model
+
+The execution environment is one of the highest-risk components of the Academy.
+
+The system must consider hostile or malformed code, malicious uploaded files, resource exhaustion, and infrastructure attacks.
+
+## 19.1 Threats and controls
+
+| Threat | Example | Primary controls |
+|---|---|---|
+| Container escape | Code attempts to access host resources | Runtime hardening, least privilege, stronger isolation |
+| Filesystem access | Code attempts to read host secrets | Restricted mounts, isolated workspace |
+| Network abuse | Code attempts to reach internal services | Default-deny network policy |
+| Resource exhaustion | Infinite loop or memory allocation | CPU, memory, PID and time limits |
+| Cross-user access | Job accesses another learner's files | Per-job isolation and authorization |
+| Docker abuse | Code attempts Docker daemon access | No socket mount, restricted worker privileges |
+| Malicious uploads | Crafted archives or malformed files | File validation and safe extraction |
+| Dependency attacks | Compromised package | Approved dependencies, scanning and pinning |
+| Artifact abuse | Generated file contains unsafe content | Output validation and safe download handling |
+| Log injection | Terminal escape sequences or forged records | Output sanitization and structured logs |
+| Queue abuse | Duplicate or excessive submissions | Quotas, idempotency and rate limits |
+| Secret exposure | Runtime inherits application credentials | Minimal environment and secret separation |
+
+## 19.2 Network isolation
+
+Network access must be disabled by default.
+
+If a future educational task requires downloading an approved dataset or accessing an external resource, implement an explicit controlled mechanism.
+
+Do not enable unrestricted outbound access simply because a learner's Python code uses `requests`.
+
+Potential future controls include:
+
+- Allowlisted outbound destinations.
+- Controlled download services.
+- Proxy-based access.
+- DNS restrictions.
+- Egress monitoring.
+
+Execution workloads must not be able to access internal application services or cloud metadata endpoints.
+
+## 19.3 Secret management
+
+Application secrets must never be passed wholesale into execution containers.
+
+The execution environment should receive only the minimum job-specific information needed to access authorized inputs and publish permitted outputs.
+
+Use short-lived, narrowly scoped authorization where possible.
+
+## 19.4 Security verification
+
+Before accepting untrusted multi-user workloads, conduct controlled isolation testing.
+
+Test:
+
+- Host filesystem access attempts.
+- Environment variable inspection.
+- Network access attempts.
+- Process inspection.
+- Resource exhaustion.
+- Container cleanup.
+- Cancellation resistance.
+- Cross-user artifact access.
+- Container configuration enforcement.
+- Runtime image integrity.
+
+For a production service accepting arbitrary code from unrelated users, consider independent security review and stronger isolation than ordinary shared-kernel containers.
+
+# 20. Database Integration
+
+The execution infrastructure must integrate with Document 06.
+
+Relevant records include:
+
+- `execution_jobs`
+- `execution_job_events`
+- `execution_logs`
+- `storage_objects`
+- `artifact_references`
+- `datasets`
+- `dataset_versions`
+- `models`
+- `model_versions`
+- `model_evaluations`
+
+## 20.1 Execution job metadata
+
+The database should preserve:
+
+- Job identifier.
+- Owner identifier.
+- Job type.
+- Runtime configuration.
+- Execution state.
+- Submission timestamp.
+- Start timestamp.
+- Completion timestamp.
+- Worker identifier.
+- Resource allocation.
+- Exit code.
+- Failure classification.
+- Input references.
+- Output references.
+- Runtime image digest.
+
+Do not store large logs, datasets, or model binaries directly in ordinary job records.
+
+## 20.2 Event history
+
+Execution state transitions should be recorded.
+
+For example:
+
+```text
+Job created
+Job queued
+Job scheduled
+Worker started
+Container created
+Execution started
+Training completed
+Artifacts collected
+Container removed
+Job completed
+```
+
+Events should be timestamped and associated with the relevant job.
+
+The event history should provide enough evidence to investigate failures and reconstruct the execution lifecycle.
+
+# 21. Backend and Worker Communication
+
+The application backend and execution workers must communicate through controlled internal interfaces.
+
+The worker must not accept arbitrary unauthenticated instructions from the public internet.
+
+Internal communication should use:
+
+- Authenticated service communication.
+- Queue permissions.
+- Restricted network access.
+- Validated message schemas.
+- Stable job identifiers.
+- Explicit state transitions.
+
+Queue messages should contain identifiers and approved configuration references rather than unnecessary copies of sensitive data.
+
+The worker should retrieve authoritative job information through a controlled internal mechanism.
+
+# 22. API Integration
+
+The execution infrastructure must implement the contracts established in Document 07.
+
+Required endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/execution-jobs` | Submit a job |
+| GET | `/execution-jobs` | List authorized jobs |
+| GET | `/execution-jobs/{job_id}` | Retrieve job status |
+| POST | `/execution-jobs/{job_id}/cancel` | Cancel a job |
+| GET | `/execution-jobs/{job_id}/events` | Retrieve events |
+| GET | `/execution-jobs/{job_id}/logs` | Retrieve logs |
+| GET | `/execution-jobs/{job_id}/artifacts` | Retrieve artifact metadata |
+| GET | `/execution-jobs/{job_id}/results` | Retrieve results |
+
+The backend must verify ownership or administrative authorization on every resource access.
+
+The API must never expose direct Docker control to the browser.
+
+# 23. Reproducibility Architecture
+
+The execution platform must make it possible to reconstruct an experiment.
+
+A reproducibility record should include:
+
+- Source code reference.
+- Code checksum.
+- Runtime image digest.
+- Dependency manifest.
+- Python version.
+- PyTorch version.
+- Dataset version.
+- Training configuration.
+- Random seed.
+- Hardware information.
+- Execution timestamp.
+- Results.
+- Artifact checksums.
+
+## 23.1 Reproducibility levels
+
+Distinguish three levels:
+
+**Configuration reproducibility**
+
+The same configuration, source code, dataset version, and runtime can be reconstructed.
+
+**Computational reproducibility**
+
+Repeated executions produce results within an explicitly defined numerical tolerance.
+
+**Bitwise reproducibility**
+
+Repeated executions produce exactly identical outputs and artifacts.
+
+Bitwise reproducibility is not guaranteed across all hardware, CUDA versions, kernels, or nondeterministic operations.
+
+The platform must communicate which level is supported for each execution environment.
+
+# 24. Development and Deployment Environments
+
+## 24.1 Development environment
+
+The initial local development setup should include:
+
+- FastAPI.
+- PostgreSQL.
+- Redis.
+- One execution worker.
+- Docker runtime.
+- Approved CPU-based Python image.
+- Local object storage or a controlled development storage adapter.
+- Basic logging and monitoring.
+
+Development containers must use the same essential isolation rules as production.
+
+Do not normalize unsafe shortcuts that later become production defaults.
+
+## 24.2 Production environment
+
+Production deployment must separate:
+
+- Public frontend.
+- Public API.
+- Database infrastructure.
+- Queue infrastructure.
+- Worker management.
+- Execution containers.
+- Object storage.
+- Monitoring and audit infrastructure.
+
+The worker environment should not be exposed directly to public traffic.
+
+## 24.3 Deployment progression
+
+**Stage 1:** One host, one worker, CPU execution.
+
+**Stage 2:** Dedicated execution host separated from the application host.
+
+**Stage 3:** Multiple worker hosts with scheduling.
+
+**Stage 4:** Dedicated GPU workers.
+
+**Stage 5:** Stronger isolation and distributed execution where required.
+
+Each stage requires capacity testing, security validation, and operational documentation.
+
+# 25. Testing Strategy
+
+Testing must verify actual execution behavior, not merely whether an API returns HTTP 202.
+
+## 25.1 Worker unit tests
+
+Test:
+
+- Job validation.
+- Runtime resolution.
+- Job state transitions.
+- Artifact metadata creation.
+- Resource configuration.
+- Failure classification.
+
+## 25.2 Integration tests
+
+Test:
+
+- API submission.
+- Queue dispatch.
+- Worker claiming.
+- Container creation.
+- Python execution.
+- Log collection.
+- Artifact upload.
+- Database updates.
+- Cleanup.
+
+## 25.3 Isolation tests
+
+Test controlled attempts to:
+
+- Access restricted filesystem paths.
+- Inspect host environment information.
+- Reach blocked network destinations.
+- Access another job's workspace.
+- Access the Docker socket.
+- Spawn excessive processes.
+- Consume excessive memory.
+- Exceed execution time.
+- Continue after cancellation.
+
+Tests must be conducted in a disposable, controlled environment.
+
+## 25.4 Failure tests
+
+Simulate:
+
+- Worker crash.
+- Queue interruption.
+- Database interruption.
+- Storage failure.
+- Container startup failure.
+- Execution timeout.
+- Artifact upload failure.
+- Host restart.
+
+Verify that the job lifecycle and cleanup behavior remain correct.
+
+## 25.5 Reproducibility tests
+
+Run the same supported experiment multiple times under controlled conditions.
+
+Compare:
+
+- Configuration.
+- Input data.
+- Runtime metadata.
+- Output values.
+- Checksums where applicable.
+
+Document any nondeterministic behavior.
+
+# 26. Recommended Project Structure
+
+Suggested backend organization:
+
+```text
+backend/
+├── app/
+│   ├── api/
+│   ├── core/
+│   ├── domains/
+│   │   └── engineering/
+│   │       ├── jobs/
+│   │       ├── datasets/
+│   │       ├── models/
+│   │       └── artifacts/
+│   └── infrastructure/
+│       ├── database/
+│       ├── queue/
+│       └── storage/
+│
+├── workers/
+│   ├── scheduler/
+│   ├── execution/
+│   ├── runtime/
+│   ├── isolation/
+│   ├── monitoring/
+│   ├── collection/
+│   └── cleanup/
+│
+├── runtime-images/
+│   ├── python-base/
+│   ├── scientific-python/
+│   └── pytorch-cpu/
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── isolation/
+│   ├── failure/
+│   └── reproducibility/
+│
+├── migrations/
+├── docker/
+├── deployment/
+└── README.md
+```
+
+This is a proposed organization. Avoid creating empty abstractions before their responsibilities exist.
+
+# 27. Implementation Roadmap
+
+## Phase 1: Execution Foundation
+
+Implement:
+
+- Runtime image.
+- Basic Docker integration.
+- Non-root execution.
+- Dedicated workspace.
+- Controlled Python entrypoint.
+- CPU and memory limits.
+- Execution timeout.
+- Standard output and error collection.
+
+**Exit criteria:** A controlled Python program can execute inside a restricted container and return its actual result.
+
+## Phase 2: Backend Integration
+
+Implement:
+
+- FastAPI job submission.
+- Job metadata persistence.
+- Redis queue.
+- Worker process.
+- Job state management.
+- Job status retrieval.
+
+**Exit criteria:** A learner can submit a job through the API and retrieve its actual execution status.
+
+## Phase 3: Artifact Management
+
+Implement:
+
+- Source code artifacts.
+- Input dataset retrieval.
+- Output directory.
+- Artifact validation.
+- Object storage integration.
+- Artifact metadata.
+- Authorized download.
+
+**Exit criteria:** A job can read an authorized dataset, generate an output artifact, and make that artifact available to its owner.
+
+## Phase 4: Operational Controls
+
+Implement:
+
+- Cancellation.
+- Worker heartbeat.
+- Job timeout.
+- Resource monitoring.
+- Cleanup procedures.
+- Queue recovery.
+- Failure classification.
+
+**Exit criteria:** Jobs can be safely cancelled, timed out, and recovered from controlled failures without leaving unmanaged execution resources.
+
+## Phase 5: PyTorch Runtime
+
+Implement:
+
+- Approved PyTorch CPU image.
+- Model training.
+- Model evaluation.
+- Checkpoint generation.
+- Training metrics.
+- Runtime metadata.
+- Reproducibility records.
+
+**Exit criteria:** A learner can execute an actual PyTorch training experiment and retrieve the model and evaluation results.
+
+## Phase 6: Security Hardening
+
+Implement:
+
+- Isolation verification.
+- Network restrictions.
+- Restricted mounts.
+- Secret separation.
+- Output validation.
+- Upload security.
+- Abuse controls.
+- Security monitoring.
+
+**Exit criteria:** The system passes the defined security and isolation test suite and has a documented residual-risk assessment.
+
+## Phase 7: Multi-worker Scaling
+
+Implement:
+
+- Multiple workers.
+- Worker capability registration.
+- Scheduling.
+- Queue capacity management.
+- Fair resource allocation.
+- Operational monitoring.
+
+**Exit criteria:** Multiple workers can process jobs without violating ownership, scheduling, or resource limits.
+
+## Phase 8: GPU Execution
+
+Only after the CPU execution platform is stable:
+
+- GPU runtime integration.
+- Hardware compatibility.
+- GPU scheduling.
+- Device allocation.
+- Monitoring.
+- Quotas.
+- GPU-specific reproducibility testing.
+
+**Exit criteria:** Authorized GPU workloads can execute with controlled resource allocation and observable results.
+
+# 28. MVP Definition
+
+The MVP must prove that the Academy can safely execute actual Python code.
+
+A learner should be able to:
+
+1. Open the Python workspace.
+2. Write a Python program.
+3. Submit it for execution.
+4. Have the backend validate the request.
+5. Have a worker receive the job.
+6. Execute the program inside an isolated container.
+7. Observe execution status.
+8. Retrieve standard output and errors.
+9. Generate a file or model artifact.
+10. Retrieve that artifact through an authorized API.
+11. Cancel an active job.
+12. Review execution metadata.
+
+The first PyTorch demonstration should train a small model on a controlled dataset using CPU execution.
+
+GPU support, distributed execution, arbitrary package installation, and unrestricted internet access are not MVP requirements.
+
+# 29. Acceptance Criteria
+
+The infrastructure is ready for its initial release when:
+
+- Jobs are executed outside the FastAPI application process.
+- Execution environments are isolated per job.
+- User code runs as a non-root user.
+- Privileged container execution is disabled.
+- The Docker socket is unavailable to user code.
+- Host filesystem access is restricted.
+- Network access is disabled by default.
+- CPU and memory limits are enforced.
+- Process and execution-time limits are enforced.
+- Job states are persisted.
+- Duplicate job execution is controlled.
+- Cancellation works.
+- Worker failures are detected.
+- Temporary resources are cleaned up.
+- Logs are collected securely.
+- Artifacts are validated.
+- Artifact access is authorized.
+- Python and PyTorch runtimes are versioned.
+- Execution metadata supports reproducibility.
+- Cross-user isolation tests pass.
+- Actual PyTorch training succeeds in the CPU runtime.
+
+# 30. Engineering Governance
+
+The execution platform must follow these rules:
+
+1. User code is untrusted.
+2. A container is not automatically a sufficient security boundary for every threat model.
+3. The application server must never directly execute arbitrary learner code.
+4. Resource limits must be enforced outside the user's Python process.
+5. Execution environments must not share writable state across users.
+6. Application secrets must not be inherited by execution containers.
+7. Network access must be disabled by default.
+8. Runtime dependencies must be controlled and versioned.
+9. Execution results must originate from actual workloads.
+10. Cleanup must be part of the execution lifecycle.
+11. Security tests must be performed before accepting untrusted multi-user workloads.
+12. GPU support must follow validated CPU execution infrastructure.
+13. Scaling decisions must be supported by workload measurements.
+14. Execution failures must be observable and diagnosable.
+15. Reproducibility metadata must be preserved.
+
+# 31. Final Architectural Decision
+
+The Neural Network Engineering Academy will use an asynchronous, Docker-based Python/PyTorch execution subsystem separated from its primary application backend.
+
+The initial architecture will consist of:
+
+- FastAPI for job management.
+- PostgreSQL for authoritative job metadata.
+- Redis-backed queueing.
+- A separate worker process.
+- One isolated container per job.
+- Approved Python and PyTorch CPU runtime images.
+- Object storage for datasets and generated artifacts.
+- Structured logging and execution monitoring.
+- Enforced resource and time limits.
+- Explicit security and cleanup policies.
+
+The initial deployment will target a single-machine CPU execution environment.
+
+Multiple workers, dedicated execution hosts, GPU support, and stronger isolation technologies will be introduced as actual operational requirements demand them.
+
+The objective is a safe, observable, reproducible execution platform that can grow into a genuine AI engineering and research environment.
+
+---
+
+# NEXT DOCUMENT
+
+**DOCUMENT 10: AI LEARNING ASSISTANT & INTELLIGENT TUTORING SYSTEM ARCHITECTURE**
+
+This document will define the intelligent educational layer of the Academy.
+
+It will cover:
+
+- AI tutor architecture.
+- Context-aware tutoring.
+- Beginner-to-advanced explanations.
+- Concept dependency tracking.
+- Learner knowledge modeling.
+- Adaptive learning paths.
+- Socratic questioning.
+- Step-by-step problem solving.
+- Code explanation and debugging.
+- Mathematical reasoning support.
+- Experiment interpretation.
+- Research assistance.
+- Retrieval-augmented generation.
+- Curriculum-grounded responses.
+- Hallucination controls.
+- Learning assessment.
+- AI evaluation and safety.
+- Privacy and data governance.
+
+The assistant must not simply become a chatbot placed beside the lessons. It must understand the Academy's curriculum, laboratory state, computational evidence, and learner progress, while distinguishing verified results from its own explanations.
